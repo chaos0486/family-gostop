@@ -18,7 +18,10 @@
   <figcaption>iPhone 14 세로 (390 × 844)</figcaption>
   <iframe id="f1" width="390" height="844"></iframe>
 </figure>
-<div id="log">기다리는 중…</div>
+<div>
+  <button id="auto" style="padding:8px 12px;font-size:13px;border-radius:8px;border:0;background:#f7e9c8;color:#2b2721;font-weight:700;cursor:pointer">자동으로 10턴 두기</button>
+  <div id="log">기다리는 중…</div>
+</div>
 <script>
   const log = document.getElementById('log');
   const f = document.getElementById('f1');
@@ -41,6 +44,17 @@
   }
   setInterval(tick, 700);
   tick();
+  document.getElementById('auto').addEventListener('click', () => {
+    const d = f.contentDocument;
+    let n = 0;
+    const step = () => {
+      const btn = [...d.querySelectorAll('.hand .card')].find((b) => b.classList.contains('playable') && !b.disabled);
+      if (btn) { btn.click(); n += 1; }
+      if (n < 10) setTimeout(step, 1300);
+      else { log.textContent += '\n자동 ' + n + '턴 완료'; }
+    };
+    step();
+  });
 </script>
 </body>
 </html>
