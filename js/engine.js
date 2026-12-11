@@ -96,13 +96,20 @@ export function createGame({ mode = 'matgo', seats = [], bonus = 0 } = {}) {
     lastAction: null,
   };
 
-  // 바닥 4장 → 손패 5장 → 바닥 4장 → 손패 5장 (맞고) / 바닥 3장·손패 4장 ×2 (3인)
-  const half = info.floor / 2;
-  const handHalf = info.hand / 2;
-  for (let round = 0; round < 2; round += 1) {
-    for (let i = 0; i < half; i += 1) state.floor.push(state.deck.pop());
-    for (const p of players) for (let i = 0; i < handHalf; i += 1) p.hand.push(state.deck.pop());
-  }
+  // 바닥 절반 → 손패 절반 → 바닥 나머지 → 손패 나머지
+  // (맞고 4·5 / 4·5, 3인 3·4 / 3·3)
+  const floorFirst = Math.ceil(info.floor / 2);
+  const floorSecond = info.floor - floorFirst;
+  const handFirst = Math.ceil(info.hand / 2);
+  const handSecond = info.hand - handFirst;
+  const rounds = [
+    { floor: floorFirst, hand: handFirst },
+    { floor: floorSecond, hand: handSecond },
+  ];
+  rounds.forEach((r) => {
+    for (let i = 0; i < r.floor; i += 1) state.floor.push(state.deck.pop());
+    for (const p of players) for (let i = 0; i < r.hand; i += 1) p.hand.push(state.deck.pop());
+  });
 
   // 보너스피: 바닥에 깔리거나 손에 들어오면 바로 제 피로 먹고 더미에서 1장 보넁
   collectInitialBonus(state);
