@@ -1,4 +1,4 @@
-/* 화투 48장 — 전통 화투 그림 SVG (v4, 2026-12-12 전면 개편)
+/* 화투 48장 — 전통 화투 그림 SVG (v5, 2026-12-12 제미나이 아트 레이어 교체)
    구성(표준): 광 5 / 열끗 9 / 띠 10 / 피 24(쌍피 2장은 피 2장으로 셈)
    1월 송학   : 광(두루미) · 띠(홍단) · 피 · 피
    2월 매조   : 열끗(꾀꼬리, 고도리) · 띠(홍단) · 피 · 피
@@ -12,8 +12,8 @@
    10월 단풍  : 열끗(사슴) · 띠(청단) · 피 · 피
    11월 오동  : 광(봉황) · 피 · 피 · 쌍피
    12월 비    : 광(비광) · 열끗(제비) · 띠(비띠) · 쌍피
+   그림: Gemini(Neon)가 작성한 ART LAYER 1~6월 + 7~12월 코드. 달/종류 배지·카드 껍데기는 기존 유지.
 */
-
 export const MONTHS = {
   0:  { name: '보너스', plant: '꽃',     tint: '#f8eef4' },
   1:  { name: '송학',   plant: '소나무', tint: '#e9f1e2' },
@@ -105,666 +105,959 @@ export const CARDS = [
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 export const GODORI_MONTHS = [2, 4, 8];
 
-/* ══ 그리기 도구 ═══════════════════════════════════════════ */
+/* ==== ART LAYER (1~6월) ==== */
 const P = {
-  paper: '#fdf8ea',
-  ink: '#1c1814',
-  red: '#c31226', red2: '#e0533c', deep: '#8d1b1f',
-  gold: '#e6ac2c', goldD: '#a9761a', goldL: '#f7d879',
-  green: '#1f6d3f', green2: '#3f9152', greenD: '#113f24',
-  blue: '#1f5fa8', blue2: '#4f8ecf',
-  violet: '#6f4a9c', violet2: '#9678c4',
-  pink: '#e86a86', pink2: '#f7b9c6',
-  brown: '#7a4a24', brownD: '#43280f', tan: '#c99a5e',
-  gray: '#5c5a55', silver: '#cfd6d8',
-  white: '#fffdf7',
+  ink: '#1a1512',
+  red: '#c9212b',
+  crimson: '#8a1220',
+  yellow: '#e8b324',
+  gold: '#c9962b',
+  green: '#1d6b3d',
+  darkGreen: '#124728',
+  teal: '#2f7a6a',
+  navy: '#23407a',
+  purple: '#6b3f8f',
+  pink: '#df6b87',
+  cream: '#f7f0dd',
+  white: '#fffdf5',
+  bi: '#49667d',
 };
 
 const R = (n) => Math.round(n * 10) / 10;
 
-function circ(cx, cy, r, fill, stroke, sw = 1.2) {
-  return `<circle cx="${R(cx)}" cy="${R(cy)}" r="${R(r)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''}/>`;
-}
-function ell(cx, cy, rx, ry, fill, rot = 0, stroke, sw = 1.2) {
-  return `<ellipse cx="${R(cx)}" cy="${R(cy)}" rx="${R(rx)}" ry="${R(ry)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''} transform="rotate(${rot} ${R(cx)} ${R(cy)})"/>`;
-}
-function ln(x1, y1, x2, y2, c = P.ink, w = 1.4) {
-  return `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-}
-function pth(d, fill = 'none', c = P.ink, w = 1.6) {
-  return `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-}
-
-/* 솔잎 다발 — 부채꼴로 뻗는 잎 */
-function pineTuft(cx, cy, s = 1, col = P.green) {
-  let o = '';
-  for (let i = 0; i < 11; i += 1) {
-    const a = ((-170 + i * 16) * Math.PI) / 180;
-    o += ln(cx, cy, cx + Math.cos(a) * 10 * s, cy + Math.sin(a) * 9 * s, col, 2.4 * s);
-  }
-  return o + circ(cx, cy, 1.9 * s, P.greenD);
-}
-
-/* 꽃잎 여러 장 */
-function bloom(cx, cy, r, petal, core, n = 5, rot = 0, stroke = P.ink) {
-  let o = '';
-  for (let i = 0; i < n; i += 1) {
-    const a = ((360 / n) * i + rot) * (Math.PI / 180);
-    o += circ(cx + Math.cos(a) * r * 0.58, cy + Math.sin(a) * r * 0.58, r * 0.55, petal, stroke, 0.8);
-  }
-  return o + circ(cx, cy, r * 0.28, core);
-}
-
-/* 벚꽃 */
-function cherryBlossom(cx, cy, r, rot = 0) {
-  let o = '';
-  for (let i = 0; i < 5; i += 1) {
-    const a = ((360 / 5) * i + rot) * (Math.PI / 180);
-    const px = cx + Math.cos(a) * r * 0.56;
-    const py = cy + Math.sin(a) * r * 0.56;
-    o += ell(px, py, r * 0.5, r * 0.42, '#fbd3de', (a * 180) / Math.PI, P.ink, 0.75);
-    o += circ(px + Math.cos(a) * r * 0.36, py + Math.sin(a) * r * 0.36, r * 0.15, '#f28aa4');
-  }
-  return o + circ(cx, cy, r * 0.18, P.red2);
-}
-
-/* 띠(리본) */
-function ribbon(color, opts = {}) {
-  const y = opts.y != null ? opts.y : 76;
-  const h = opts.h != null ? opts.h : 19;
-  const rot = opts.rot != null ? opts.rot : -12;
-  const w = opts.w != null ? opts.w : 98;
-  const x = opts.x != null ? opts.x : 1;
-  return `<g transform="rotate(${rot} 50 ${R(y + h / 2)})">
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${color}" stroke="${P.ink}" stroke-width="1.6"/>
-    <path d="M${x} ${R(y + h * 0.3)} H${x + w}" stroke="rgba(255,255,255,.5)" stroke-width="1.3"/>
-    <path d="M${x} ${R(y + h * 0.68)} H${x + w}" stroke="rgba(0,0,0,.2)" stroke-width="1.3"/>
-    <path d="M${x + 4} ${R(y + h * 0.45)} l5 5 l-5 5" stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none"/>
-    <path d="M${x + w - 9} ${R(y + h * 0.45)} l-5 5 l5 5" stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none"/>
-  </g>`;
-}
-
-/* 두루미 */
-function crane(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-8 10 L-11 28 M5 10 L8 28', 'none', P.ink, 2.2)}
-    ${pth('M-18 28 H-6 M2 28 H13', 'none', P.ink, 1.8)}
-    ${pth('M-15 2 C-25 -4 -33 1 -31 7 C-26 10 -18 8 -14 5', P.white, P.ink, 1.5)}
-    ${ell(0, 4, 18, 11, P.white, -5, P.ink, 1.7)}
-    ${pth('M-11 -2 C-2 -8 9 -7 14 -1 C9 5 -3 6 -11 3 Z', '#efe4cd', P.ink, 1.3)}
-    ${pth('M-5 1 L5 5 M-4 3 L4 6', 'none', P.ink, 0.7)}
-    ${pth('M12 0 C18 -9 16 -19 10 -26', 'none', P.ink, 4.6)}
-    ${circ(9, -28, 4.3, P.white, P.ink, 1.3)}
-    ${circ(9.6, -31.6, 2.1, P.red)}
-    ${pth('M13 -28 L22 -26.5 L13 -24.5', P.red, P.ink, 0.9)}
-    ${circ(11, -29, 0.9, P.ink)}
-  </g>`;
-}
-
-/* 작은 새 (휘파람새·두견) — 나뭇가지에 앉은 모습 */
-function smallBird(x, y, s = 1, body = '#c8d94a', wing = P.brownD, rot = 0, longTail = false) {
-  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth(longTail
-    ? 'M-10 2 C-20 6 -30 12 -34 18 C-26 16 -18 12 -12 7 Z'
-    : 'M-10 2 C-18 4 -24 8 -26 12 C-20 12 -14 9 -10 6 Z', wing, P.ink, 1.2)}
-    ${pth('M-12 -1 C-10 -9 2 -11 9 -5 C8 3 0 7 -7 6 C-11 5 -13 2 -12 -1 Z', body, P.ink, 1.5)}
-    ${circ(9, -7, 4.6, body, P.ink, 1.4)}
-    ${pth('M13 -8 L19 -6 L13 -4 Z', P.gold, P.ink, 0.9)}
-    ${circ(10.5, -8, 0.9, P.ink)}
-    ${pth('M-11 2 C-16 4 -20 8 -20 12 C-14 10 -10 7 -8 4 Z', '#e8e2d0', P.ink, 1.1)}
-    ${pth('M-6 -4 C-2 -9 4 -9 7 -5 C3 -1 -2 0 -6 -1 Z', '#f2ecd8', P.ink, 0.9)}
-    ${pth('M-7 6 l-1 7 M2 6 l1 7', 'none', P.ink, 1.4)}
-    ${pth('M-9 13 h5 M1 13 h5', 'none', P.ink, 1.2)}
-  </g>`;
-}
-
-/* 나비 */
-function butterfly(cx, cy, s = 1, col = P.gold) {
-  return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    ${ell(-7, -6, 7.5, 5.6, col, -24, P.ink, 1.3)}
-    ${ell(7, -6, 7.5, 5.6, col, 24, P.ink, 1.3)}
-    ${ell(-6, 5, 5.4, 4.2, P.pink2, 18, P.ink, 1.1)}
-    ${ell(6, 5, 5.4, 4.2, P.pink2, -18, P.ink, 1.1)}
-    ${circ(-7, -6, 1.9, P.red)}${circ(7, -6, 1.9, P.red)}
-    ${circ(-6, 5, 1.2, P.deep)}${circ(6, 5, 1.2, P.deep)}
-    ${pth('M0 -11 V8', 'none', P.ink, 2.2)}
-    ${pth('M0 -11 l-4 -6 M0 -11 l4 -6', 'none', P.ink, 1.1)}
-  </g>`;
-}
-
-/* 멧돼지 */
-function boar(x, y, s = 1) {
-  const body = '#4a3a28';
-  const dark = '#2f2418';
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-20 8 L-18 22 M-6 9 L-5 22 M8 8 L10 21 M16 6 L19 20', 'none', P.ink, 2.8)}
-    ${pth('M-18 -2 C-20 -12 -10 -18 2 -17 C14 -16 21 -9 20 1 C18 10 4 13 -7 12 C-16 11 -21 6 -18 -2 Z', body, P.ink, 1.9)}
-    ${pth('M-17 -12 C-14 -18 -8 -19 -5 -16 C-8 -13 -12 -11 -15 -10 Z', body, P.ink, 1.6)}
-    ${pth('M-16 2 C-25 1 -34 5 -33 12 C-31 18 -21 19 -13 13 Z', dark, P.ink, 1.7)}
-    ${pth('M-33 12 C-38 12 -41 15 -38 18 C-34 21 -30 18 -29 15', 'none', P.ink, 1.5)}
-    ${pth('M-29 16 C-25 15 -22 17 -21 20 C-25 22 -28 21 -29 18 Z', P.white, P.ink, 1)}
-    ${circ(-25, 7, 2.2, P.white)}${circ(-25, 7, 1, P.ink)}
-    ${pth('M-4 -18 l-1 -8 M5 -18 l1 -8 M13 -15 l2 -7', 'none', P.ink, 1.7)}
-    ${pth('M19 0 C28 -6 32 1 26 6 C24 4 22 3 20 3', 'none', P.ink, 1.7)}
-    ${pth('M-13 3 C-5 8 8 8 16 2', 'none', 'rgba(255,255,255,.2)', 2.4)}
-    ${pth('M-2 -8 C4 -11 10 -10 13 -7', 'none', 'rgba(255,255,255,.16)', 1.8)}
-  </g>`;
-}
-
-/* 사슴 */
-function deer(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-6 14 l-2 18 M6 15 l0 17 M16 11 l4 21', 'none', '#6b4419', 3.2)}
-    ${pth('M-6 32 h6 M6 32 h6 M20 32 h6', 'none', P.ink, 1.6)}
-    ${ell(6, 8, 20, 10, '#b8763a', -5, P.ink, 1.8)}
-    ${pth('M-8 4 C-15 -5 -16 -13 -10 -17', 'none', '#a4692f', 6.4)}
-    ${ell(-13, -20, 8, 5, '#b8763a', -18, P.ink, 1.5)}
-    ${pth('M-18 -18 l-5 -4 l6 -2 Z', '#b8763a', P.ink, 1.1)}
-    ${circ(-8.5, -21, 1.2, P.ink)}
-    ${circ(-8.5, -21, 0.5, P.white)}
-    ${pth('M-17 -24 l-2 -9 M-19 -29 l-7 -2 M-19 -27 l3 -6 M-16 -33 l4 -5 M-15 -30 l6 -3', 'none', '#5a3a14', 1.8)}
-    ${pth('M19 2 C25 -2 27 -8 24 -13', 'none', P.ink, 1.5)}
-    ${[[-2, 5], [3, 10], [-9, 11], [9, 4], [13, 10]].map(([x1, y1]) => circ(x1, y1, 1.7, '#f1d5a8')).join('')}
-  </g>`;
-}
-
-/* 제비 — 날개 편 모습 */
-function swallow(x, y, s = 1, rot = 0) {
-  const body = '#2b4568';
-  const wing = '#1b3350';
-  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M-3 0 C-11 -3 -17 -9 -18 -17 C-10 -16 -3 -10 1 -3 Z', wing, P.ink, 1.4)}
-    ${pth('M1 -1 C3 -9 9 -16 17 -18 C17 -10 12 -3 5 0 Z', wing, P.ink, 1.4)}
-    ${ell(1, 3, 13, 5, body, -6, P.ink, 1.5)}
-    ${circ(12, 0, 3.8, body, P.ink, 1.3)}
-    ${pth('M15 -1 L21 1 L15 3 Z', P.gold, P.ink, 0.9)}
-    ${circ(13, -1, 1, P.white)}
-    ${pth('M-9 5 L-23 -2 L-13 6 L-23 11 Z', body, P.ink, 1.4)}
-    ${pth('M-3 2 C3 1 8 1 10 2', 'none', '#e8e4d4', 1.2)}
-    ${pth('M-7 6 C-7 10 -6 13 -4 15 M0 6 C0 10 1 13 2 15', 'none', P.ink, 1.4)}
-  </g>`;
-}
-
-/* 개구리 */
-function frog(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-10 2 l-6 6 M10 2 l6 6 M-4 8 l-2 6 M4 8 l2 6', 'none', P.ink, 1.8)}
-    ${ell(0, 0, 11, 7, P.green2, 0, P.ink, 1.4)}
-    ${circ(-4.2, -6, 3.4, P.green2, P.ink, 1.1)}
-    ${circ(4.2, -6, 3.4, P.green2, P.ink, 1.1)}
-    ${circ(-4.2, -6.2, 1.3, P.ink)}${circ(4.2, -6.2, 1.3, P.ink)}
-    ${circ(-4.2, -6.2, 0.5, P.white)}${circ(4.2, -6.2, 0.5, P.white)}
-    ${pth('M-3 4 C-1 6 1 6 3 4', 'none', P.ink, 1)}
-    ${ell(-7, -1, 3, 1.6, 'rgba(255,255,255,.3)')}
-  </g>`;
-}
-
-/* 봉황 */
-function phoenix(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-2 4 C-10 -4 -9 -16 1 -20 C11 -19 15 -8 8 2 Z', P.red, P.ink, 1.5)}
-    ${circ(8, -21, 5, P.red, P.ink, 1.3)}
-    ${pth('M12 -22 L19 -20 L12 -18 Z', P.gold, P.ink, 0.9)}
-    ${circ(9.5, -22, 0.9, P.ink)}
-    ${pth('M5 -25 l2 -6 M1.5 -25 l-1 -6 M8.5 -25 l3 -5', 'none', P.gold, 2)}
-    ${pth('M-2 -4 C-14 0 -20 9 -14 15 C-6 11 0 5 4 -1 Z', P.blue, P.ink, 1.3)}
-    ${pth('M3 3 C-5 11 -11 20 -7 26 C2 21 6 13 6 5 Z', P.gold, P.ink, 1.3)}
-    ${pth('M-7 26 C-15 28 -20 35 -17 39 C-9 37 -5 32 -3 27 Z', P.red, P.ink, 1.3)}
-    ${pth('M-4 8 C1 15 0 22 -3 26', 'none', P.ink, 1)}
-    ${pth('M-10 6 C-6 12 -4 18 -5 22', 'none', P.ink, 0.9)}
-  </g>`;
-}
-
-/* 장막(3월 광) */
-function curtain() {
+// 광 카드용 금박 테두리
+function gwangFrame() {
   return `
-    ${ln(8, 30, 92, 30, P.ink, 3.6)}
-    ${ln(8, 27, 8, 37, P.ink, 2.2)}${ln(92, 27, 92, 37, P.ink, 2.2)}
-    <rect x="16" y="32" width="21" height="62" fill="${P.red}" stroke="${P.ink}" stroke-width="1.5"/>
-    <rect x="38" y="32" width="24" height="62" fill="${P.white}" stroke="${P.ink}" stroke-width="1.5"/>
-    <rect x="63" y="32" width="21" height="62" fill="${P.red}" stroke="${P.ink}" stroke-width="1.5"/>
-    ${[0, 1, 2].map((i) => ln(20 + i * 6.5, 34, 20 + i * 6.5, 92, P.white, 1.7)).join('')}
-    ${[0, 1, 2, 3].map((i) => ln(43 + i * 6, 34, 43 + i * 6, 92, P.red, 1.7)).join('')}
-    ${[0, 1, 2].map((i) => ln(67 + i * 6.5, 34, 67 + i * 6.5, 92, P.white, 1.7)).join('')}
-    ${pth('M16 96 C26 102 48 102 62 96 C72 91 82 93 85 96', 'none', P.ink, 2)}`;
+    <rect x="6" y="6" width="88" height="128" rx="3" fill="none" stroke="${P.gold}" stroke-width="2.4"/>
+    <rect x="9.5" y="9.5" width="81" height="121" rx="2" fill="none" stroke="${P.yellow}" stroke-width="1"/>
+  `;
 }
 
-/* 다리(5월 열끗) */
-function bridgeDeck() {
+// 띠(단자쿠): hong(홍단) | cheong(청단) | cho(초단) | bi(비띠)
+function ttiBand(type, y = 78, rot = -8) {
+  const fillMap = {
+    hong: P.red,
+    cheong: P.navy,
+    cho: P.green,
+    bi: P.bi,
+  };
+  const fill = fillMap[type] || P.red;
+  const lineCol = type === 'hong' ? P.white : P.cream;
   return `
-    ${pth('M2 66 H98', 'none', P.ink, 3.6)}
-    ${[8, 24, 40, 56, 72, 88].map((x) => ln(x, 58, x, 92, P.ink, 3.2)).join('')}
-    ${ln(2, 58, 98, 58, P.ink, 2.8)}
-    ${pth('M2 92 C18 86 32 96 48 91 C64 86 78 95 98 90', 'none', P.blue2, 2.8)}
-    ${pth('M2 100 C18 95 32 104 48 99 C64 94 78 102 98 97', 'none', P.blue2, 2)}`;
+    <g transform="translate(50 ${y}) rotate(${rot})">
+      <rect x="-47" y="-9.5" width="94" height="19" rx="2" fill="${fill}" stroke="${P.ink}" stroke-width="2.8"/>
+      <line x1="-44" y1="-4.5" x2="44" y2="-4.5" stroke="${lineCol}" stroke-width="1.4"/>
+      <line x1="-44" y1="4.5" x2="44" y2="4.5" stroke="${lineCol}" stroke-width="1.4"/>
+      <path d="M-34 -9.5 L-28 9.5 M30 -9.5 L36 9.5" stroke="${P.ink}" stroke-width="1.8" opacity="0.65"/>
+      ${type === 'hong' || type === 'cheong'
+        ? `<path d="M-16 0 L-4 0 M6 0 L18 0" stroke="${lineCol}" stroke-width="2.2" stroke-linecap="round"/>`
+        : ''}
+    </g>
+  `;
 }
 
-/* 술잔(9월 열끗) */
-function sakeCup(cx, cy, s = 1) {
-  return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    ${pth('M-13 12 H13 L9 15 H-9 Z', P.goldD, P.ink, 1.3)}
-    ${pth('M-20 -6 C-20 4 -12 13 0 13 C12 13 20 4 20 -6 Z', P.gold, P.ink, 1.7)}
-    <ellipse cx="0" cy="-6" rx="20" ry="6.5" fill="#f7dc9b" stroke="${P.ink}" stroke-width="1.7"/>
-    <ellipse cx="0" cy="-5.4" rx="15" ry="4.2" fill="${P.red}" opacity=".92"/>
-    <ellipse cx="0" cy="-5.4" rx="15" ry="4.2" fill="none" stroke="${P.deep}" stroke-width="1"/>
-    <ellipse cx="-4" cy="-6" rx="4" ry="1.6" fill="rgba(255,255,255,.6)"/>
-    ${pth('M-2 27 C-10 20 -6 13 0 11 C6 13 10 20 2 27 Z', 'none', P.silver, 1.5)}
-    ${pth('M-14 2 C-8 8 -4 10 0 11', 'none', P.goldD, 0.9)}
-  </g>`;
+// 1월 공용: 소나무 솔잎 뭉치(부채꼴)
+function pineFan(cx, cy, s = 1, rot = 0) {
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
+      <path d="M0 12 L-24 -6 Q-14 -20 0 -22 Q14 -20 24 -6 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M0 10 L-16 -6 M0 10 L-7 -15 M0 10 L0 -18 M0 10 L7 -15 M0 10 L16 -6" stroke="${P.ink}" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  `;
 }
 
-/* 국화 */
-function chrysanth(cx, cy, r, petal = P.goldL, core = P.gold) {
-  let o = '';
-  for (let i = 0; i < 14; i += 1) {
-    const a = (i * (360 / 14)) * (Math.PI / 180);
-    o += ell(cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6, r * 0.3, r * 0.52, petal, i * (360 / 14), P.goldD, 0.55);
+// 2월 공용: 5잎 매화꽃
+function plumFlower(cx, cy, r = 12, fill = P.red) {
+  let petals = '';
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 72 - 90) * Math.PI / 180;
+    const px = R(cx + Math.cos(a) * r * 0.62);
+    const py = R(cy + Math.sin(a) * r * 0.62);
+    petals += `<circle cx="${px}" cy="${py}" r="${R(r * 0.52)}" fill="${fill}" stroke="${P.ink}" stroke-width="2.2"/>`;
   }
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i * 45 + 20) * (Math.PI / 180);
-    o += ell(cx + Math.cos(a) * r * 0.32, cy + Math.sin(a) * r * 0.32, r * 0.2, r * 0.3, '#f9e7a8', P.goldD, 0.45);
-  }
-  return o + circ(cx, cy, r * 0.24, core, P.goldD, 0.7);
+  return `
+    <g>
+      ${petals}
+      <circle cx="${cx}" cy="${cy}" r="${R(r * 0.34)}" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
+    </g>
+  `;
 }
 
-/* 매화 가지 */
-function plumBranch() {
-  return pth('M-4 116 C14 102 24 88 36 76 C46 66 58 58 74 52', 'none', P.brownD, 3.8)
-    + pth('M32 78 C40 70 44 60 46 50', 'none', P.brownD, 2.4)
-    + pth('M54 64 C60 58 64 50 65 42', 'none', P.brownD, 2.2)
-    + pth('M18 100 C22 92 22 84 20 76', 'none', P.brownD, 2);
+// 3월 공용: 5잎 벚꽃(끝이 갈라진 형태)
+function cherryFlower(cx, cy, r = 13, fill = P.pink) {
+  let petals = '';
+  for (let i = 0; i < 5; i++) {
+    const deg = i * 72 - 90;
+    petals += `
+      <g transform="translate(${cx} ${cy}) rotate(${deg})">
+        <path d="M0 0 C-6 -4 -8 -12 -3 -16 L0 -12 L3 -16 C8 -12 6 -4 0 0 Z"
+          transform="scale(${R(r / 15)})"
+          fill="${fill}" stroke="${P.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+    `;
+  }
+  return `
+    <g>
+      ${petals}
+      <circle cx="${cx}" cy="${cy}" r="${R(r * 0.28)}" fill="${P.crimson}" stroke="${P.ink}" stroke-width="1.5"/>
+    </g>
+  `;
 }
 
-/* 등나무(4월) */
-function wisteria(x, y, s = 1, n = 5) {
-  let o = pth(`M${x} ${y} C${x + 4} ${y + 12} ${x - 3} ${y + 22} ${x + 1} ${y + 34}`, 'none', P.greenD, 2.4 * s);
-  for (let i = 0; i < n; i += 1) {
-    const yy = y + 6 + i * 5.8;
-    o += ell(x - 3.8, yy, 3.8, 2.8, P.violet2, -12, P.ink, 0.65);
-    o += ell(x + 3.8, yy + 1.8, 3.8, 2.8, P.violet, 12, P.ink, 0.65);
-  }
-  return o;
+// 4월 공용: 흑싸리(등나무) 늘어지는 줄기+잎
+function wisteriaVine(x, y, len = 68, flip = 1) {
+  return `
+    <g transform="translate(${x} ${y}) scale(${flip} 1)">
+      <path d="M0 0 Q6 ${R(len * 0.45)} -2 ${len}" fill="none" stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="-8" cy="14" rx="9" ry="5" transform="rotate(-25 -8 14)" fill="${P.ink}"/>
+      <ellipse cx="9" cy="20" rx="9" ry="5" transform="rotate(22 9 20)" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      <ellipse cx="-9" cy="34" rx="9.5" ry="5.5" transform="rotate(-20 -9 34)" fill="${P.ink}"/>
+      <ellipse cx="10" cy="40" rx="9.5" ry="5.5" transform="rotate(20 10 40)" fill="${P.ink}"/>
+      <ellipse cx="-7" cy="54" rx="8.5" ry="5" transform="rotate(-18 -7 54)" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      <ellipse cx="7" cy="60" rx="8" ry="4.5" transform="rotate(18 7 60)" fill="${P.ink}"/>
+    </g>
+  `;
 }
 
-/* 억새(8월) */
-function pampas(x, y, s = 1, flip = false) {
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
-    ${pth('M0 32 C3 18 0 6 -3 -4', 'none', P.greenD, 2.2)}
-    ${[-5, -2, 1, 4].map((dx) => pth(`M-3 -4 C${-10 + dx} -12 ${-8 + dx} -22 ${dx - 3} -30 C${dx + 4} -22 ${dx + 5} -12 ${-3 + dx} -4 Z`, P.silver, P.ink, 0.9)).join('')}
-    ${[-6, -2, 2, 6].map((dx) => ln(-3 + dx, -8, -3 + dx * 1.6, -27, 'rgba(95,100,105,.5)', 0.9)).join('')}
-    ${pth('M0 32 C-6 22 -13 18 -18 12', 'none', P.green2, 1.6)}
-    ${pth('M0 32 C6 22 13 18 18 14', 'none', P.green2, 1.6)}
-  </g>`;
+// 5월 공용: 붓꽃(난초) 꽃송이
+function irisBloom(cx, cy, s = 1, main = P.purple) {
+  return `
+    <g transform="translate(${cx} ${cy}) scale(${s})">
+      <path d="M0 4 C-14 -4 -22 -14 -12 -22 C-4 -26 0 -14 0 -6 Z" fill="${main}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M0 4 C14 -4 22 -14 12 -22 C4 -26 0 -14 0 -6 Z" fill="${main}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M0 -4 C-8 -18 -6 -30 0 -32 C6 -30 8 -18 0 -4 Z" fill="${P.navy}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M0 2 C-10 6 -16 18 -4 22 C4 24 8 14 0 2 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.2"/>
+      <ellipse cx="0" cy="-2" rx="4" ry="7" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.6"/>
+    </g>
+  `;
 }
 
-/* 단풍잎 */
-function maple(cx, cy, s = 1, rot = 0, fill = P.red) {
-  return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
-    ${pth('M0 -15 L4 -6 L11 -10 L9 -1 L17 3 L9 7 L11 15 L3 12 L0 21 L-3 12 L-11 15 L-9 7 L-17 3 L-9 -1 L-11 -10 L-4 -6 Z', fill, P.ink, 1.3)}
-    ${pth('M0 -13 V19', 'none', P.brownD, 1.3)}
-    ${pth('M0 2 l7 -5 M0 7 l-7 -5 M0 -4 l5 -5 M0 -4 l-5 -5', 'none', P.brownD, 0.9)}
-  </g>`;
+// 6월 공용: 모란꽃
+function peonyBloom(cx, cy, r = 20, fill = P.red) {
+  const s = R(r / 20);
+  return `
+    <g transform="translate(${cx} ${cy}) scale(${s})">
+      <circle cx="-12" cy="-6" r="12" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2.6"/>
+      <circle cx="12" cy="-6" r="12" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2.6"/>
+      <circle cx="-10" cy="10" r="12" fill="${fill}" stroke="${P.ink}" stroke-width="2.6"/>
+      <circle cx="10" cy="10" r="12" fill="${fill}" stroke="${P.ink}" stroke-width="2.6"/>
+      <circle cx="0" cy="-12" r="12" fill="${fill}" stroke="${P.ink}" stroke-width="2.6"/>
+      <circle cx="0" cy="2" r="11" fill="${P.pink}" stroke="${P.ink}" stroke-width="2.4"/>
+      <circle cx="0" cy="2" r="5.5" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
+    </g>
+  `;
 }
 
-/* 오동잎 */
-function paulownia(cx, cy, s = 1, rot = 0) {
-  return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
-    ${pth('M0 19 C-7 13 -18 8 -19 -3 C-18 -12 -7 -16 0 -13 C7 -16 18 -12 19 -3 C18 8 7 13 0 19 Z', P.violet2, P.ink, 1.5)}
-    ${pth('M0 17 V-12', 'none', P.ink, 1.2)}
-    ${pth('M0 6 l-10 -7 M0 6 l10 -7 M0 -1 l-8 -8 M0 -1 l8 -8 M0 12 l-6 -5 M0 12 l6 -5', 'none', P.ink, 0.95)}
-  </g>`;
+/* ==== 1월: 송학 (소나무 + 두루미) ==== */
+function art1(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'gwang') {
+    // 붉은 해 + 소나무 + 두루미
+    s += `
+      <circle cx="34" cy="44" r="22" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6"/>
+      <!-- 소나무 기둥 및 가지 -->
+      <path d="M-2 138 L-2 86 L24 92 L40 138 Z" fill="${P.ink}"/>
+      <path d="M68 138 L80 96 L102 90 L102 138 Z" fill="${P.ink}"/>
+      ${pineFan(20, 96, 1.15, -18)}
+      ${pineFan(82, 102, 1.1, 20)}
+      ${pineFan(50, 128, 1.25, 0)}
+      <!-- 두루미 -->
+      <g transform="translate(56 76)">
+        <path d="M-24 6 C-18 -14 4 -18 22 -8 C32 -2 34 10 20 16 C4 22 -18 18 -24 6 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.8"/>
+        <path d="M-6 2 C8 0 18 4 24 12 C12 18 -4 18 -12 10 Z" fill="${P.ink}"/>
+        <path d="M-16 -2 C-22 -18 -20 -30 -10 -34 C-4 -36 0 -30 -4 -22 C-8 -14 -8 -4 -8 2" fill="${P.white}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="-11" cy="-32" r="4.5" fill="${P.red}" stroke="${P.ink}" stroke-width="1.6"/>
+        <polygon points="-16,-31 -30,-27 -16,-24" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
+        <path d="M-4 16 L-10 38 M6 16 L12 38" stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      ${gwangFrame()}
+    `;
+    return s;
+  }
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M22 138 L34 86 L68 50 L82 138 Z" fill="${P.ink}"/>
+      ${pineFan(32, 48, 1.3, -12)}
+      ${pineFan(72, 42, 1.25, 16)}
+      ${pineFan(24, 114, 1.3, -15)}
+      ${pineFan(74, 118, 1.35, 14)}
+      ${ttiBand(card.tti || 'hong', 78, -8)}
+    `;
+    return s;
+  }
+
+  // 피 (p0 / p1 구도 분리)
+  if (card.art === 'p1') {
+    s += `
+      <path d="M102 138 L66 138 L46 78 L8 52 L16 40 L58 64 L102 102 Z" fill="${P.ink}"/>
+      ${pineFan(26, 48, 1.35, -22)}
+      ${pineFan(72, 62, 1.4, 18)}
+      ${pineFan(34, 108, 1.4, -10)}
+      ${pineFan(78, 118, 1.35, 12)}
+    `;
+  } else {
+    s += `
+      <path d="M-2 138 L34 138 L52 74 L92 48 L84 36 L44 60 L-2 98 Z" fill="${P.ink}"/>
+      ${pineFan(74, 46, 1.35, 22)}
+      ${pineFan(28, 62, 1.4, -18)}
+      ${pineFan(66, 108, 1.4, 10)}
+      ${pineFan(24, 120, 1.35, -14)}
+    `;
+  }
+  return s;
 }
 
-/* 비(12월) */
-function rainStreaks(x1 = 6, y1 = 26, x2 = 94, y2 = 30, n = 8, col = P.blue2) {
-  let o = '';
-  for (let i = 0; i < n; i += 1) {
-    const x = x1 + ((x2 - x1) / (n - 1)) * i;
-    o += ln(x, y1 + (i % 3) * 7, x - 5, y1 + 17 + (i % 3) * 7, col, 1.7);
+/* ==== 2월: 매조 (매화 + 꾀꼬리) ==== */
+function art2(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    // 굵은 매화 가지 + 꾀꼬리 + 매화꽃
+    s += `
+      <path d="M-2 126 Q34 94 64 96 T102 68" fill="none" stroke="${P.ink}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M36 102 Q26 66 14 48" fill="none" stroke="${P.ink}" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- 꾀꼬리 -->
+      <g transform="translate(52 62)">
+        <path d="M-18 14 C-16 -6 4 -18 22 -14 C28 -12 30 -4 20 6 C10 16 -6 22 -18 14 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.8"/>
+        <path d="M-14 14 C-4 6 8 6 16 10 C6 20 -8 22 -14 14 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="2"/>
+        <path d="M-18 12 L-34 26 L-22 28 L-10 18 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="18" cy="-8" r="9.5" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+        <circle cx="21" cy="-10" r="2.6" fill="${P.ink}"/>
+        <polygon points="27,-9 39,-6 27,-3" fill="${P.red}" stroke="${P.ink}" stroke-width="1.8"/>
+        <path d="M-2 18 L-6 34 M8 16 L8 34" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      ${plumFlower(22, 48, 13, P.red)}
+      ${plumFlower(24, 114, 15, P.red)}
+      ${plumFlower(78, 108, 14, P.pink)}
+      ${plumFlower(82, 46, 12, P.red)}
+    `;
+    return s;
   }
-  return o;
-}
-function umbrellaMan(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-24 -4 C-24 -22 0 -31 17 -20 L17 -4 Z', P.red, P.ink, 1.6)}
-    ${ln(-24, -4, 17, -4, P.ink, 1.7)}
-    ${[0, 1, 2].map((i) => pth(`M${-18 + i * 13} -6 C${-20 + i * 13} -18 ${-11 + i * 13} -23 ${-9 + i * 13} -10`, 'none', P.ink, 0.85)).join('')}
-    ${ln(0, -25, 0, -3, P.ink, 2)}
-    ${pth('M-7 2 C-10 11 -8 19 0 21 L10 19 C11 11 8 6 4 2 Z', P.gold, P.ink, 1.4)}
-    ${circ(1, -1, 3.6, '#f2d3a8', P.ink, 1.2)}
-    ${pth('M-4 -4 C-1 -9 6 -9 9 -6', P.silver, P.ink, 1.1)}
-    ${pth('M-7 21 l-4 9 M4 21 l2 9', 'none', P.ink, 1.7)}
-  </g>`;
-}
-function willow(x, y, s = 1) {
-  return pth(`M${x} ${y} C${x - 7} ${y + 12} ${x + 7} ${y + 22} ${x} ${y + 34}`, 'none', P.green, 1.9 * s)
-    + pth(`M${x + 8} ${y + 2} C${x + 15} ${y + 14} ${x + 6} ${y + 24} ${x + 11} ${y + 34}`, 'none', P.green2, 1.7 * s)
-    + pth(`M${x - 7} ${y + 4} C${x - 13} ${y + 16} ${x - 5} ${y + 24} ${x - 9} ${y + 34}`, 'none', P.green2, 1.5 * s);
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M-2 134 Q36 88 54 64 T96 34" fill="none" stroke="${P.ink}" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M44 74 Q74 96 98 118" fill="none" stroke="${P.ink}" stroke-width="6" stroke-linecap="round"/>
+      ${plumFlower(32, 44, 14, P.red)}
+      ${plumFlower(74, 42, 13, P.pink)}
+      ${plumFlower(26, 116, 15, P.red)}
+      ${plumFlower(76, 114, 14, P.red)}
+      ${ttiBand(card.tti || 'hong', 78, -8)}
+    `;
+    return s;
+  }
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M102 134 Q64 98 44 74 T8 36" fill="none" stroke="${P.ink}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M56 84 Q24 98 4 118" fill="none" stroke="${P.ink}" stroke-width="6" stroke-linecap="round"/>
+      ${plumFlower(26, 48, 15, P.red)}
+      ${plumFlower(68, 52, 14, P.pink)}
+      ${plumFlower(54, 88, 16, P.red)}
+      ${plumFlower(24, 114, 14, P.red)}
+      ${plumFlower(78, 118, 15, P.red)}
+    `;
+  } else {
+    s += `
+      <path d="M-2 134 Q38 96 58 70 T92 34" fill="none" stroke="${P.ink}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M44 82 Q76 96 96 116" fill="none" stroke="${P.ink}" stroke-width="6" stroke-linecap="round"/>
+      ${plumFlower(74, 46, 15, P.red)}
+      ${plumFlower(32, 54, 14, P.pink)}
+      ${plumFlower(48, 86, 16, P.red)}
+      ${plumFlower(76, 114, 14, P.red)}
+      ${plumFlower(24, 118, 15, P.red)}
+    `;
+  }
+  return s;
 }
 
-/* 배경 원 (인쇄 느낌) */
-function wash(cx, cy, r, col = '#ffffff', op = 0.55) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" opacity="${op}"/>`;
+/* ==== 3월: 벚꽃 (장막 + 벚꽃) ==== */
+function art3(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'gwang') {
+    // 벚꽃 배경 + 상단~하단 전통 장막(만막)
+    s += `
+      <path d="M-2 74 Q42 54 102 64" fill="none" stroke="${P.ink}" stroke-width="6.5"/>
+      ${cherryFlower(22, 46, 14, P.pink)}
+      ${cherryFlower(56, 40, 15, P.white)}
+      ${cherryFlower(82, 52, 13, P.pink)}
+      <!-- 장막(커튼) -->
+      <path d="M2.5 76 L97.5 76 L97.5 137.5 L2.5 137.5 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.6"/>
+      <rect x="2.5" y="76" width="95" height="14" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+      <rect x="2.5" y="90" width="95" height="12" fill="${P.ink}"/>
+      <rect x="2.5" y="102" width="95" height="14" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+      <!-- 장막 묶음 끈 및 문양 -->
+      <path d="M2.5 78 Q26 92 50 78 Q74 92 97.5 78" fill="none" stroke="${P.yellow}" stroke-width="3.2"/>
+      <circle cx="26" cy="126" r="6" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      <circle cx="50" cy="126" r="6" fill="${P.ink}"/>
+      <circle cx="74" cy="126" r="6" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      ${gwangFrame()}
+    `;
+    return s;
+  }
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M-2 54 Q46 38 102 58" fill="none" stroke="${P.ink}" stroke-width="6.5"/>
+      <path d="M-2 126 Q54 104 102 122" fill="none" stroke="${P.ink}" stroke-width="6.5"/>
+      ${cherryFlower(28, 46, 15, P.pink)}
+      ${cherryFlower(72, 46, 15, P.white)}
+      ${cherryFlower(28, 118, 15, P.white)}
+      ${cherryFlower(74, 116, 15, P.pink)}
+      ${ttiBand(card.tti || 'hong', 80, -8)}
+    `;
+    return s;
+  }
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M102 42 Q58 64 12 118" fill="none" stroke="${P.ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M58 64 Q82 92 94 124" fill="none" stroke="${P.ink}" stroke-width="5.5" stroke-linecap="round"/>
+      ${cherryFlower(74, 46, 16, P.pink)}
+      ${cherryFlower(30, 56, 14, P.white)}
+      ${cherryFlower(54, 84, 16, P.pink)}
+      ${cherryFlower(24, 114, 15, P.pink)}
+      ${cherryFlower(78, 116, 15, P.white)}
+    `;
+  } else {
+    s += `
+      <path d="M-2 44 Q44 68 88 122" fill="none" stroke="${P.ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M46 68 Q22 94 10 124" fill="none" stroke="${P.ink}" stroke-width="5.5" stroke-linecap="round"/>
+      ${cherryFlower(26, 46, 16, P.pink)}
+      ${cherryFlower(72, 56, 14, P.white)}
+      ${cherryFlower(48, 84, 16, P.pink)}
+      ${cherryFlower(76, 114, 15, P.pink)}
+      ${cherryFlower(24, 116, 15, P.white)}
+    `;
+  }
+  return s;
 }
 
-/* ══ 월별 그림 ═════════════════════════════════════════════ */
-function m1(c) {
-  const bough = `
-    ${pth('M-6 74 C16 68 34 62 54 60 C76 58 90 62 106 58', 'none', P.brown, 5.8)}
-    ${pth('M-4 62 C16 57 30 51 48 49', 'none', P.brown, 2.6)}
-    ${pineTuft(10, 60, 1.05)} ${pineTuft(32, 54, 1.2)} ${pineTuft(58, 54, 1.15)} ${pineTuft(88, 54, 1.05)}
-    ${pineTuft(22, 42, 0.9)} ${pineTuft(72, 40, 0.85)}`;
-  if (c.kind === 'gwang') {
-    return `${wash(50, 74, 46, '#fff8e2', 0.7)}
-      ${circ(78, 44, 17, P.red)}${circ(78, 44, 17, 'none', P.deep, 1.5)}
-      ${pth('M78 27 A17 17 0 0 1 78 61', 'none', 'rgba(255,255,255,.35)', 1.2)}
-      ${bough}
-      ${crane(40, 50, 1.0)}
-      ${circ(20, 32, 2.4, P.goldL)} ${circ(92, 30, 1.8, P.goldL)} ${circ(30, 96, 2, P.goldL)}`;
+/* ==== 4월: 흑싸리 (등나무 + 두견새) ==== */
+function art4(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    // 등나무 줄기 + 날아가는 두견새 + 초승달/붉은 구름 느낌
+    s += `
+      <path d="M-2 32 L102 32" stroke="${P.ink}" stroke-width="4.5"/>
+      ${wisteriaVine(22, 32, 66, 1)}
+      ${wisteriaVine(80, 32, 62, -1)}
+      <!-- 두견새 -->
+      <g transform="translate(50 94)">
+        <path d="M-32 -8 C-14 -16 4 -12 18 -2 L32 -14 C28 2 18 12 4 14 C-10 16 -22 8 -32 -8 Z" fill="${P.ink}"/>
+        <path d="M-12 0 C-2 8 10 10 20 4 C12 14 -4 16 -14 10 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="1.8"/>
+        <path d="M-26 -6 L-40 -10 L-28 -1 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.6"/>
+        <circle cx="-20" cy="-5" r="2.2" fill="${P.white}"/>
+      </g>
+    `;
+    return s;
   }
-  if (c.kind === 'tti') {
-    return `${bough}${pineTuft(18, 110, 0.85)}${circ(30, 108, 3.4, P.red)}${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M-2 30 L102 30" stroke="${P.ink}" stroke-width="4.5"/>
+      ${wisteriaVine(24, 30, 96, 1)}
+      ${wisteriaVine(54, 30, 92, -1)}
+      ${wisteriaVine(80, 30, 96, 1)}
+      ${ttiBand(card.tti || 'cho', 82, -8)}
+    `;
+    return s;
   }
-  if (c.art === 'p0') {
-    return `${pth('M-4 122 C18 106 30 90 42 76 C50 66 58 58 68 52', 'none', P.brown, 4.6)}
-      ${pineTuft(14, 104, 1)} ${pineTuft(34, 84, 0.95)} ${pineTuft(56, 64, 0.9)}
-      ${circ(26, 94, 3.6, P.red)} ${circ(44, 76, 3.2, P.red)} ${circ(64, 56, 2.8, P.red)}
-      ${circ(88, 100, 2.6, P.goldL)}`;
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M-2 30 Q50 42 102 28" fill="none" stroke="${P.ink}" stroke-width="5"/>
+      ${wisteriaVine(22, 34, 96, -1)}
+      ${wisteriaVine(52, 36, 98, 1)}
+      ${wisteriaVine(80, 32, 92, -1)}
+    `;
+  } else {
+    s += `
+      <path d="M-2 28 Q50 38 102 30" fill="none" stroke="${P.ink}" stroke-width="5"/>
+      ${wisteriaVine(26, 30, 96, 1)}
+      ${wisteriaVine(68, 32, 98, -1)}
+    `;
   }
-  return `${pth('M104 28 C84 44 70 58 56 76 C46 88 28 102 2 118', 'none', P.brown, 4.4)}
-    ${pineTuft(84, 42, 1)} ${pineTuft(62, 66, 0.95)} ${pineTuft(32, 94, 1.05)}
-    ${circ(74, 52, 3.4, P.red)} ${circ(46, 82, 3.2, P.red)} ${circ(18, 106, 3, P.red)}
-    ${circ(18, 60, 2.4, P.goldL)}`;
+  return s;
 }
 
-function m2(c) {
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#fff9ec', 0.6)}
-      ${plumBranch()}
-      ${bloom(40, 78, 12, P.pink2, P.red, 5, 12)}
-      ${bloom(68, 50, 10, P.pink2, P.red, 5, 0)}
-      ${bloom(22, 102, 9, P.white, P.red, 5, 24)}
-      ${bloom(58, 64, 7, P.white, P.red, 5, 8)}
-      ${circ(30, 88, 2.6, P.red)}${circ(64, 42, 2.2, P.red)}
-      ${smallBird(52, 34, 1.0, '#cbd94a', P.brownD, -6)}`;
+/* ==== 5월: 난초 (붓꽃 + 팔교 다리) ==== */
+function art5(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    // 물결 + 지그재그 나무다리(팔교) + 붓꽃
+    s += `
+      <path d="M2.5 104 Q28 96 50 104 T97.5 104 L97.5 137.5 L2.5 137.5 Z" fill="${P.teal}" stroke="${P.ink}" stroke-width="2.4"/>
+      <!-- 나무다리 -->
+      <polygon points="2.5,118 46,94 62,102 16,134" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="44,94 97.5,108 97.5,124 44,108" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="20" y1="110" x2="34" y2="120" stroke="${P.ink}" stroke-width="2"/>
+      <line x1="68" y1="100" x2="68" y2="116" stroke="${P.ink}" stroke-width="2"/>
+      <!-- 붓꽃 잎과 꽃 -->
+      <path d="M22 136 Q26 84 18 44 Q32 76 34 136 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
+      <path d="M72 136 Q68 82 82 46 Q84 84 82 136 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
+      ${irisBloom(30, 56, 0.95, P.purple)}
+      ${irisBloom(70, 52, 0.95, P.navy)}
+    `;
+    return s;
   }
-  if (c.kind === 'tti') {
-    return `${plumBranch()}${bloom(18, 98, 9, P.pink2, P.red, 5, 10)}${bloom(86, 44, 8, P.white, P.red, 5, 0)}
-      ${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M18 138 Q24 86 16 40 Q32 76 36 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M46 138 Q50 82 54 36 Q62 80 62 138 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M74 138 Q78 88 86 44 Q90 86 88 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      ${irisBloom(32, 52, 0.95, P.purple)}
+      ${irisBloom(72, 56, 0.9, P.navy)}
+      ${ttiBand(card.tti || 'cho', 86, -8)}
+    `;
+    return s;
   }
-  if (c.art === 'p0') {
-    return `${pth('M98 24 C80 40 70 52 60 68 C52 80 40 92 22 102', 'none', P.brownD, 3.6)}
-      ${bloom(76, 40, 11, P.pink2, P.red, 5, 8)}
-      ${bloom(54, 66, 10, P.white, P.red, 5, 20)}
-      ${bloom(30, 90, 9.5, P.pink2, P.red, 5, 0)}
-      ${circ(64, 54, 2.6, P.red)}${circ(42, 78, 2.4, P.red)}`;
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M16 138 Q30 88 14 42 Q38 78 40 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M48 138 Q58 84 78 36 Q78 88 68 138 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M74 138 Q86 96 92 62 Q94 102 90 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      ${irisBloom(28, 56, 1.05, P.purple)}
+      ${irisBloom(72, 62, 1.0, P.navy)}
+    `;
+  } else {
+    s += `
+      <path d="M84 138 Q70 88 86 42 Q62 78 60 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M52 138 Q42 84 22 36 Q22 88 32 138 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.4"/>
+      <path d="M26 138 Q14 96 8 62 Q6 102 10 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      ${irisBloom(70, 56, 1.05, P.purple)}
+      ${irisBloom(30, 66, 1.0, P.navy)}
+    `;
   }
-  return `${pth('M2 114 C24 102 34 88 46 72 C54 60 64 48 78 40', 'none', P.brownD, 3.4)}
-    ${bloom(20, 100, 10, P.pink2, P.red, 5, 14)}
-    ${bloom(44, 76, 11, P.white, P.red, 5, 0)}
-    ${bloom(68, 46, 9, P.pink2, P.red, 5, 20)}
-    ${circ(34, 88, 2.4, P.red)}${circ(58, 60, 2.6, P.red)}`;
+  return s;
 }
 
-function m3(c) {
-  if (c.kind === 'gwang') {
-    return `${wash(50, 70, 46, '#fff6f8', 0.55)}
-      ${curtain()}
-      ${cherryBlossom(14, 64, 11, 0)}${cherryBlossom(86, 70, 10, 20)}${cherryBlossom(24, 104, 9, 10)}
-      ${pth('M4 52 C14 46 22 48 26 54', 'none', P.brown, 2.4)}
-      ${pth('M96 58 C86 52 78 54 74 60', 'none', P.brown, 2.4)}`;
+/* ==== 6월: 모란 (모란 + 나비) ==== */
+function art6(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    // 모란 잎 + 큰 모란 2송이 + 호랑나비
+    s += `
+      <path d="M8 138 Q22 96 48 106 Q78 96 92 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${peonyBloom(32, 108, 21, P.red)}
+      ${peonyBloom(70, 104, 19, P.crimson)}
+      <!-- 나비 -->
+      <g transform="translate(52 54) rotate(-12)">
+        <path d="M-2 0 C-18 -20 -34 -12 -28 4 C-24 14 -10 10 -2 4 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="2.6"/>
+        <path d="M2 0 C18 -20 34 -12 28 4 C24 14 10 10 2 4 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="2.6"/>
+        <path d="M-2 4 C-16 8 -24 22 -12 24 C-4 24 -2 14 -2 6 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+        <path d="M2 4 C16 8 24 22 12 24 C4 24 2 14 2 6 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+        <ellipse cx="0" cy="6" rx="3.2" ry="12" fill="${P.ink}"/>
+        <path d="M-2 -6 L-8 -16 M2 -6 L8 -16" stroke="${P.ink}" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    `;
+    return s;
   }
-  if (c.kind === 'tti') {
-    return `${pth('M96 30 C78 44 66 56 56 70 C46 84 30 98 10 108', 'none', P.brown, 3.2)}
-      ${cherryBlossom(78, 44, 10, 12)}${cherryBlossom(50, 76, 9.5, 0)}
-      ${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M10 138 Q28 96 50 108 Q76 96 90 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      <path d="M16 58 Q50 38 84 58 L70 80 L30 80 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.4"/>
+      ${peonyBloom(36, 52, 18, P.red)}
+      ${peonyBloom(68, 114, 19, P.crimson)}
+      ${ttiBand(card.tti || 'cheong', 80, -8)}
+    `;
+    return s;
   }
-  if (c.art === 'p0') {
-    return `${pth('M-4 112 C20 98 32 82 46 68 C56 58 66 48 80 42', 'none', P.brown, 3)}
-      ${cherryBlossom(16, 98, 10, 0)}${cherryBlossom(46, 72, 11, 18)}${cherryBlossom(74, 46, 9, 6)}
-      ${circ(32, 86, 2, P.pink)}${circ(60, 58, 2, P.pink)}`;
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M6 138 Q26 84 52 94 Q80 84 94 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      <path d="M14 68 Q50 34 86 68 L68 92 L32 92 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${peonyBloom(64, 60, 21, P.red)}
+      ${peonyBloom(34, 108, 22, P.crimson)}
+    `;
+  } else {
+    s += `
+      <path d="M6 138 Q26 86 52 98 Q80 86 94 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      <path d="M14 66 Q50 34 86 66 L68 90 L32 90 Z" fill="${P.darkGreen}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${peonyBloom(36, 58, 21, P.red)}
+      ${peonyBloom(66, 108, 22, P.crimson)}
+    `;
   }
-  return `${pth('M100 34 C84 48 72 60 60 74 C48 88 30 100 12 110', 'none', P.brown, 3)}
-    ${cherryBlossom(84, 48, 9.5, 0)}${cherryBlossom(58, 78, 11, 20)}${cherryBlossom(22, 100, 10, 8)}
-    ${circ(70, 62, 2, P.pink)}${circ(40, 90, 2, P.pink)}`;
+  return s;
 }
 
-function m4(c) {
-  if (c.kind === 'yeol') {
-    return `${wash(50, 70, 44, '#fbf7ff', 0.5)}
-      ${pth('M100 22 C84 36 74 44 62 58', 'none', P.brownD, 3.8)}
-      ${pth('M-4 24 C12 32 20 42 28 54', 'none', P.green, 2.2)}
-      ${wisteria(76, 32, 1.15, 6)}${wisteria(58, 44, 1.05, 5)}
-      ${ell(20, 60, 12, 5, P.green2, -30, P.ink, 1)}
-      ${smallBird(46, 88, 1.1, '#9c8d76', P.brownD, 12, true)}`;
-  }
-  if (c.kind === 'tti') {
-    return `${pth('M100 26 C84 40 72 50 62 62', 'none', P.brownD, 3.2)}
-      ${wisteria(76, 36, 1.05, 5)}${wisteria(58, 48, 0.95, 4)}
-      ${ell(22, 100, 13, 6, P.green2, -26, P.ink, 1)}${ell(38, 108, 13, 6, P.green, -10, P.ink, 1)}
-      ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${pth('M98 26 C84 40 74 52 66 66', 'none', P.brownD, 3.2)}
-      ${wisteria(82, 36, 1.05, 5)}${wisteria(64, 50, 0.95, 4)}
-      ${ell(28, 84, 14, 6.5, P.green2, -30, P.ink, 1)}${ell(46, 100, 14, 6.5, P.green, -12, P.ink, 1)}
-      ${ell(22, 108, 12, 5.5, P.green, -40, P.ink, 1)}`;
-  }
-  return `${pth('M4 28 C20 42 28 56 34 72', 'none', P.brownD, 3.2)}
-    ${wisteria(18, 38, 1.05, 5)}${wisteria(34, 54, 0.95, 4)}
-    ${ell(62, 94, 14, 6.5, P.green2, -24, P.ink, 1)}${ell(78, 108, 13, 6, P.green, -8, P.ink, 1)}
-    ${ell(46, 110, 12, 5.5, P.green, -34, P.ink, 1)}`;
+const ART = {
+  1: art1,
+  2: art2,
+  3: art3,
+  4: art4,
+  5: art5,
+  6: art6,
+};
+/* ==== END ==== */
+
+/* 껍데기(배지·테두리)가 쓰는 기존 팔레트 이름 호환 */
+Object.assign(P, { paper: P.cream, deep: P.crimson, violet: P.purple, goldD: P.gold, goldL: P.yellow });
+
+
+/* ==== ART LAYER (7~12월) ==== */
+
+// 쌍피(×2) 하단 라벨
+function ssangpiBadge() {
+  return `
+    <g transform="translate(50 123)">
+      <rect x="-18" y="-9.5" width="36" height="19" rx="4" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+      <text x="0" y="4.5" text-anchor="middle" font-size="12" font-weight="800" font-family="system-ui,sans-serif" fill="${P.white}">×2</text>
+    </g>
+  `;
 }
 
-function m5(c) {
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#f7fbfa', 0.5)}
-      ${bridgeDeck()}
-      ${pth('M-4 118 C2 100 6 84 10 70', 'none', P.green, 2.2)}
-      ${ell(6, 112, 13, 4.4, P.green, -14, P.ink, 1)}
-      ${bloom(24, 58, 11, P.violet2, P.goldL, 5, 10)}
-      ${pth('M22 70 C24 80 24 90 22 100', 'none', P.greenD, 1.8)}
-      ${[0, 1, 2].map((i) => ell(18 + i * 6, 84 + i * 10, 3.2, 10, P.green, -12 + i * 14, P.ink, 0.8)).join('')}`;
-  }
-  if (c.kind === 'tti') {
-    return `${[0, 1, 2].map((i) => ell(16 + i * 7, 96 + i * 10, 3.6, 12, P.green, -14 + i * 14, P.ink, 0.9)).join('')}
-      ${bloom(84, 42, 11, P.violet2, P.goldL, 5, 0)}
-      ${pth('M84 54 C82 64 80 72 78 82', 'none', P.greenD, 1.8)}
-      ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${[0, 1, 2, 3].map((i) => ell(28 + i * 13, 102 - i * 7, 3.8, 14, P.green, -20 + i * 16, P.ink, 0.9)).join('')}
-      ${pth('M22 120 C40 106 54 92 70 84', 'none', P.greenD, 1.8)}
-      ${bloom(24, 82, 9, P.violet2, P.goldL, 5, 10)}`;
-  }
-  return `${[0, 1, 2, 3].map((i) => ell(58 + i * 11, 98 - i * 8, 3.6, 13, P.green, 16 - i * 14, P.ink, 0.9)).join('')}
-    ${pth('M96 118 C82 106 70 96 54 88', 'none', P.greenD, 1.8)}
-    ${bloom(86, 76, 9, P.violet2, P.goldL, 5, 0)}`;
+// 7월 공용: 홍싸리 줄기 + 잎/꽃 덩어리
+function cloverSprig(x, y, s = 1, rot = 0) {
+  return `
+    <g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+      <path d="M0 36 Q-4 14 2 -18" fill="none" stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="-11" cy="18" rx="9" ry="5.5" transform="rotate(-28 -11 18)" fill="${P.green}" stroke="${P.ink}" stroke-width="2"/>
+      <ellipse cx="11" cy="14" rx="9" ry="5.5" transform="rotate(26 11 14)" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      <ellipse cx="-10" cy="-2" rx="9.5" ry="5.5" transform="rotate(-22 -10 -2)" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+      <ellipse cx="10" cy="-6" rx="9" ry="5.5" transform="rotate(24 10 -6)" fill="${P.green}" stroke="${P.ink}" stroke-width="2"/>
+      <circle cx="2" cy="-20" r="6.5" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2.2"/>
+    </g>
+  `;
 }
 
-function m6(c) {
-  const peony = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${bloom(0, 0, 16, P.pink, P.deep, 8, 0)}
-    ${bloom(0, 0, 10.5, '#f48fa4', P.red, 7, 22)}
-    ${bloom(0, 0, 5.5, '#fbd0d8', P.red, 5, 10)}
-    ${ell(-14, 14, 10, 5, P.green, 28, P.ink, 1)}
-    ${ell(10, 16, 10, 5, P.green2, -20, P.ink, 1)}
-  </g>`;
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#fff8f7', 0.5)}
-      ${peony(40, 82, 1.3, -6)}${butterfly(76, 40, 1.2, P.gold)}
-      ${pth('M76 54 C70 62 62 68 54 72', 'none', P.ink, 1)}`;
-  }
-  if (c.kind === 'tti') {
-    return `${ell(20, 102, 13, 6.5, P.green, -24, P.ink, 1)}${ell(38, 110, 13, 6.5, P.green2, -8, P.ink, 1)}
-      ${peony(80, 44, 0.85, 10)}
-      ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${ell(28, 94, 14, 7, P.green, -28, P.ink, 1)}${ell(48, 108, 14, 7, P.green2, -6, P.ink, 1)}
-      ${ell(22, 114, 12, 6, P.green, -38, P.ink, 1)}
-      ${pth('M28 90 C34 82 40 78 48 76', 'none', P.greenD, 1.8)}
-      ${circ(50, 74, 5, P.pink, P.ink, 0.9)}${circ(50, 74, 2, P.deep)}`;
-  }
-  return `${ell(66, 92, 14, 7, P.green2, 24, P.ink, 1)}${ell(46, 108, 13, 6.5, P.green, 6, P.ink, 1)}
-    ${ell(72, 114, 12, 6, P.green, 36, P.ink, 1)}
-    ${pth('M66 88 C60 82 54 80 46 78', 'none', P.greenD, 1.8)}
-    ${circ(42, 76, 5, P.pink, P.ink, 0.9)}${circ(42, 76, 2, P.deep)}`;
+// 8월 공용: 공산(억새 검은 언덕)
+function pampasHill(topY = 82) {
+  return `
+    <path d="M2.5 ${topY + 26} Q26 ${topY - 6} 52 ${topY} Q78 ${topY + 6} 97.5 ${topY + 24} L97.5 137.5 L2.5 137.5 Z"
+      fill="${P.ink}" stroke="${P.ink}" stroke-width="2"/>
+  `;
 }
 
-function m7(c) {
-  const clover = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M0 22 C-3 10 -2 2 0 -8', 'none', P.greenD, 2)}
-    ${[0, 1, 2, 3, 4, 5].map((i) => {
-    const yy = 16 - i * 4.4;
-    const xx = (i % 2 ? 4 : -4) * (1 - i * 0.06);
-    return circ(xx, yy, 2.7, i % 2 ? P.pink : P.pink2, P.ink, 0.6);
-  }).join('')}
-    ${[0, 1, 2, 3].map((i) => ell(7 - i * 5, 4 + i * 5, 5.5, 2.6, i % 2 ? P.green : P.green2, 26 - i * 22, P.ink, 0.7)).join('')}
-  </g>`;
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#fdf8fc', 0.5)}
-      ${clover(18, 56, 1.3, -14)}${clover(84, 100, 1.2, 12)}
-      ${boar(52, 86, 1.05)}`;
+// 9월 공용: 국화꽃(큰 방사형 꽃잎)
+function mumFlower(cx, cy, r = 18, fill = P.yellow) {
+  let petals = '';
+  for (let i = 0; i < 8; i++) {
+    const deg = i * 45;
+    petals += `
+      <ellipse cx="0" cy="${R(-r * 0.56)}" rx="${R(r * 0.28)}" ry="${R(r * 0.52)}"
+        transform="translate(${cx} ${cy}) rotate(${deg})"
+        fill="${fill}" stroke="${P.ink}" stroke-width="2.2"/>
+    `;
   }
-  if (c.kind === 'tti') {
-    return `${clover(18, 48, 1.2, -14)}${clover(86, 44, 1.1, 14)}
-      ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${clover(30, 72, 1.4, -10)}${clover(74, 104, 1.2, 10)}
-      ${pth('M26 112 C46 104 60 92 72 78', 'none', P.greenD, 1.6)}`;
-  }
-  return `${clover(72, 66, 1.4, 12)}${clover(26, 106, 1.2, -8)}
-    ${pth('M72 108 C58 100 46 90 34 80', 'none', P.greenD, 1.6)}`;
+  return `
+    <g>
+      ${petals}
+      <circle cx="${cx}" cy="${cy}" r="${R(r * 0.34)}" fill="${P.red}" stroke="${P.ink}" stroke-width="2"/>
+    </g>
+  `;
 }
 
-function m8(c) {
-  if (c.kind === 'gwang') {
-    return `${wash(66, 52, 30, '#fffdf0', 0.85)}
-      ${circ(66, 52, 24, '#f8eec4')}${circ(66, 52, 24, 'none', '#d9bd68', 1.6)}
-      ${pth('M66 28 A24 24 0 0 1 66 76', 'none', 'rgba(255,255,255,.6)', 1.4)}
-      ${pth('M-6 104 C16 92 32 98 50 106 C68 114 86 104 106 98', 'none', '#2b3a30', 5.4)}
-      ${pampas(14, 90, 1.25)}${pampas(34, 100, 1.1, true)}${pampas(86, 94, 1.15)}`;
-  }
-  if (c.kind === 'yeol') {
-    const goose = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-      ${pth('M0 1 C-6 -4 -12 -6 -17 -4 C-12 3 -6 5 0 3 Z', P.gray, P.ink, 1.1)}
-      ${pth('M0 1 C6 -4 12 -6 17 -4 C12 3 6 5 0 3 Z', P.gray, P.ink, 1.1)}
-      ${ell(0, 2.6, 5.2, 2.3, '#7c7a72', 0, P.ink, 0.9)}
-      ${circ(6, 0.4, 1.9, P.gray, P.ink, 0.85)}
-      ${pth('M7.6 -0.2 L11.2 1', 'none', P.gold, 1.5)}
-      ${pth('M-4 3 l-4 2', 'none', P.ink, 1.1)}
-    </g>`;
-    return `${wash(50, 60, 44, '#fbfcff', 0.55)}
-      ${pampas(12, 106, 1.15)}${pampas(88, 110, 1.05, true)}
-      ${goose(44, 38, 1.25, -12)}${goose(70, 52, 1.1, -12)}${goose(24, 54, 1.05, -12)}
-      ${goose(56, 68, 0.95, -12)}${goose(78, 80, 0.85, -12)}`;
-  }
-  if (c.art === 'p0') {
-    return `${pampas(28, 98, 1.45)}${pampas(64, 108, 1.3, true)}
-      ${pth('M28 126 C40 116 52 110 64 106', 'none', P.greenD, 1.5)}`;
-  }
-  return `${pampas(72, 94, 1.45, true)}${pampas(32, 108, 1.25)}
-    ${pth('M72 122 C62 112 48 106 34 102', 'none', P.greenD, 1.5)}`;
+// 10월 공용: 단풍잎(5갈래 굵은 실루엣)
+function mapleLeaf(cx, cy, s = 1, rot = 0, fill = P.red) {
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
+      <path d="M0 16 L-5 6 L-18 10 L-12 -2 L-22 -10 L-8 -10 L0 -24 L8 -10 L22 -10 L12 -2 L18 10 L5 6 Z"
+        fill="${fill}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="0" y1="6" x2="0" y2="22" stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  `;
 }
 
-function m9(c) {
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#fffcf0', 0.5)}
-      ${chrysanth(22, 56, 14)}${chrysanth(80, 104, 12)}
-      ${sakeCup(50, 82, 1.25)}`;
-  }
-  if (c.kind === 'tti') {
-    return `${chrysanth(18, 52, 12)}${chrysanth(86, 106, 11)}
-      ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${pth('M30 120 C34 106 36 94 34 82', 'none', P.greenD, 2.2)}
-      ${chrysanth(34, 66, 17)}
-      ${ell(16, 108, 11, 4.6, P.green, -34, P.ink, 0.9)}${ell(52, 110, 11, 4.6, P.green2, 28, P.ink, 0.9)}
-      ${circ(64, 92, 3.4, P.pink, P.ink, 0.7)}`;
-  }
-  return `${pth('M68 120 C64 106 62 94 64 82', 'none', P.greenD, 2.2)}
-    ${chrysanth(64, 64, 16)}
-    ${ell(84, 108, 11, 4.6, P.green, 34, P.ink, 0.9)}${ell(48, 110, 11, 4.6, P.green2, -28, P.ink, 0.9)}
-    ${circ(34, 90, 3.4, P.pink, P.ink, 0.7)}`;
+// 11월 공용: 오동나무 큰 잎
+function paulowniaLeaf(cx, cy, s = 1, rot = 0, fill = P.ink) {
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
+      <path d="M0 24 C-16 24 -26 10 -22 -4 C-18 -14 -8 -14 -4 -22 C0 -28 0 -28 4 -22 C8 -14 18 -14 22 -4 C26 10 16 24 0 24 Z"
+        fill="${fill}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M0 22 L0 -12 M0 8 L-12 -2 M0 8 L12 -2" stroke="${P.yellow}" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  `;
 }
 
-function m10(c) {
-  if (c.kind === 'yeol') {
-    return `${wash(50, 76, 44, '#fff9f4', 0.5)}
-      ${maple(22, 50, 1.05, -12)}${maple(84, 44, 0.95, 22, '#e0533c')}${maple(88, 108, 0.9, 8)}
-      ${deer(50, 92, 1.1)}`;
-  }
-  if (c.kind === 'tti') {
-    return `${maple(18, 46, 1, -16)}${maple(86, 44, 0.95, 18, '#e0533c')}
-      ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
-  }
-  if (c.art === 'p0') {
-    return `${pth('M22 118 C28 102 36 92 48 84', 'none', P.brownD, 2.2)}
-      ${maple(50, 72, 1.3, -8)}${maple(24, 104, 1, 14, '#e0533c')}${maple(76, 106, 0.8, -10, '#d9441f')}`;
-  }
-  return `${pth('M80 118 C74 102 66 92 54 84', 'none', P.brownD, 2.2)}
-    ${maple(52, 70, 1.3, 10)}${maple(78, 104, 1, -14, '#e0533c')}${maple(26, 106, 0.8, 12, '#d9441f')}`;
+// 12월 공용: 버들가지
+function willowBranch(x, y, len = 84, flip = 1) {
+  return `
+    <g transform="translate(${x} ${y}) scale(${flip} 1)">
+      <path d="M0 0 Q10 ${R(len * 0.45)} 2 ${len}" fill="none" stroke="${P.ink}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="-6" cy="18" rx="4" ry="10" transform="rotate(20 -6 18)" fill="${P.green}" stroke="${P.ink}" stroke-width="1.8"/>
+      <ellipse cx="9" cy="34" rx="4" ry="10" transform="rotate(-18 9 34)" fill="${P.green}" stroke="${P.ink}" stroke-width="1.8"/>
+      <ellipse cx="-5" cy="52" rx="4" ry="10" transform="rotate(18 -5 52)" fill="${P.green}" stroke="${P.ink}" stroke-width="1.8"/>
+      <ellipse cx="8" cy="68" rx="4" ry="10" transform="rotate(-16 8 68)" fill="${P.green}" stroke="${P.ink}" stroke-width="1.8"/>
+    </g>
+  `;
 }
 
-function m11(c) {
-  if (c.kind === 'gwang') {
-    return `${wash(50, 66, 46, '#fdf9ff', 0.5)}
-      ${pth('M-6 118 C16 104 32 96 50 92 C70 88 88 92 106 88', 'none', P.brown, 4.8)}
-      ${paulownia(20, 96, 1.1, -18)}${paulownia(88, 98, 1, 22)}
-      ${phoenix(50, 48, 1.15)}`;
+/* ==== 7월: 홍싸리 (싸리 + 멧돼지) ==== */
+function art7(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    s += `
+      ${cloverSprig(24, 52, 1.05, -14)}
+      ${cloverSprig(76, 48, 1.05, 16)}
+      <!-- 멧돼지 -->
+      <g transform="translate(50 96)">
+        <path d="M-32 10 C-34 -12 -14 -24 12 -22 C28 -20 36 -8 34 8 C32 20 18 24 -8 24 C-24 24 -30 18 -32 10 Z"
+          fill="${P.gold}" stroke="${P.ink}" stroke-width="3"/>
+        <path d="M-28 6 C-24 -10 -6 -16 14 -14 C24 -12 30 -4 28 6 C14 2 -12 4 -28 6 Z"
+          fill="${P.ink}"/>
+        <!-- 주둥이 & 엄니 -->
+        <path d="M26 -4 L40 2 L36 12 L24 10 Z" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M28 8 Q34 16 38 6" fill="none" stroke="${P.white}" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="20" cy="-4" r="2.8" fill="${P.white}"/>
+        <!-- 귀 & 다리 -->
+        <polygon points="10,-20 20,-30 22,-16" fill="${P.ink}"/>
+        <path d="M-20 20 L-22 36 M-8 22 L-8 36 M12 22 L12 36 M22 20 L26 36" stroke="${P.ink}" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    `;
+    return s;
   }
-  if (c.kind === 'ssangpi') {
-    return `${paulownia(34, 82, 1.2, -14)}${paulownia(68, 92, 1.2, 16)}
-      <g transform="rotate(-10 50 118)">
-        <rect x="26" y="110" width="48" height="16" rx="3" fill="${P.violet}" stroke="${P.ink}" stroke-width="1.4"/>
-        <text x="50" y="122" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">×2</text>
-      </g>`;
+
+  if (card.kind === 'tti') {
+    s += `
+      ${cloverSprig(26, 56, 1.15, -14)}
+      ${cloverSprig(74, 54, 1.15, 14)}
+      ${cloverSprig(28, 108, 1.1, 10)}
+      ${cloverSprig(74, 108, 1.1, -12)}
+      ${ttiBand(card.tti || 'cho', 80, -8)}
+    `;
+    return s;
   }
-  if (c.art === 'p0') {
-    return `${pth('M-4 122 C20 108 36 98 54 92', 'none', P.brown, 3.2)}
-      ${paulownia(40, 94, 1.3, -10)}${paulownia(78, 74, 1, 18)}`;
+
+  if (card.art === 'p1') {
+    s += `
+      ${cloverSprig(72, 54, 1.25, 18)}
+      ${cloverSprig(30, 74, 1.2, -16)}
+      ${cloverSprig(68, 108, 1.25, -12)}
+    `;
+  } else {
+    s += `
+      ${cloverSprig(28, 54, 1.25, -18)}
+      ${cloverSprig(70, 74, 1.2, 16)}
+      ${cloverSprig(34, 108, 1.25, 12)}
+    `;
   }
-  return `${pth('M104 120 C82 108 66 100 50 94', 'none', P.brown, 3.2)}
-    ${paulownia(62, 96, 1.3, 12)}${paulownia(24, 78, 1, -16)}`;
+  return s;
 }
 
-function m12(c) {
-  if (c.kind === 'gwang') {
-    return `${rainStreaks(8, 26, 96, 22, 9)}
-      ${willow(10, 94, 1.15)}${willow(90, 90, 1.05)}
-      ${umbrellaMan(52, 84, 1.1)}
-      ${swallow(80, 118, 0.8, -10)}`;
+/* ==== 8월: 공산 (보름달 + 억새 + 기러기) ==== */
+function art8(card) {
+  if (card.kind === 'gwang') {
+    // 붉은 하늘 + 크고 선명한 보름달 + 검은 공산 언덕
+    return `
+      <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.red}"/>
+      <circle cx="46" cy="54" r="25" fill="${P.white}" stroke="${P.ink}" stroke-width="2.8"/>
+      <circle cx="46" cy="54" r="21" fill="none" stroke="${P.cream}" stroke-width="2"/>
+      ${pampasHill(86)}
+      ${gwangFrame()}
+    `;
   }
-  if (c.kind === 'yeol') {
-    return `${rainStreaks(10, 30, 92, 26, 7)}
-      ${pth('M-2 114 C18 106 34 98 52 94 C70 90 88 94 104 90', 'none', P.greenD, 3.4)}
-      ${swallow(50, 70, 1.35, -14)}
-      ${willow(14, 96, 1)}`;
+
+  if (card.kind === 'yeol') {
+    // 붉은 노을 하늘 + 기러기 3마리 + 검은 공산 언덕
+    return `
+      <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.red}"/>
+      ${pampasHill(94)}
+      <!-- 기러기 떼 -->
+      <g transform="translate(30 48) scale(0.9)">
+        <path d="M-20 4 Q-8 -12 0 0 Q10 -12 22 2 Q10 -2 0 8 Q-10 -2 -20 4 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(68 42) scale(0.85)">
+        <path d="M-20 4 Q-8 -12 0 0 Q10 -12 22 2 Q10 -2 0 8 Q-10 -2 -20 4 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(50 72) scale(1.0)">
+        <path d="M-20 4 Q-8 -12 0 0 Q10 -12 22 2 Q10 -2 0 8 Q-10 -2 -20 4 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      </g>
+    `;
   }
-  if (c.kind === 'tti') {
-    return `${rainStreaks(10, 30, 92, 26, 7)}
-      ${willow(16, 42, 0.95)}${willow(86, 44, 0.95)}
-      ${ribbon(TTI_COLOR.bi, { y: 84, rot: -8, h: 18 })}`;
+
+  // 피 (p0 / p1)
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+  if (card.art === 'p1') {
+    s += `
+      <rect x="2.5" y="2.5" width="95" height="72" rx="4.5" fill="${P.red}"/>
+      ${pampasHill(64)}
+      <path d="M24 88 Q36 50 50 38 M52 84 Q66 52 80 42" fill="none" stroke="${P.gold}" stroke-width="3.2" stroke-linecap="round"/>
+    `;
+  } else {
+    s += `
+      <rect x="2.5" y="2.5" width="95" height="84" rx="4.5" fill="${P.red}"/>
+      ${pampasHill(74)}
+      <path d="M74 92 Q62 56 48 42 M44 88 Q32 58 20 48" fill="none" stroke="${P.yellow}" stroke-width="3.2" stroke-linecap="round"/>
+    `;
   }
-  return `${rainStreaks(10, 28, 92, 24, 7)}
-    ${willow(20, 90, 1.05)}${willow(80, 94, 1.05)}
-    ${frog(50, 92, 1.2)}
-    <g transform="rotate(8 50 118)">
-      <rect x="28" y="110" width="44" height="16" rx="3" fill="${P.violet}" stroke="${P.ink}" stroke-width="1.4"/>
-      <text x="50" y="122" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">×2</text>
-    </g>`;
+  return s;
 }
 
-const ART = { 1: m1, 2: m2, 3: m3, 4: m4, 5: m5, 6: m6, 7: m7, 8: m8, 9: m9, 10: m10, 11: m11, 12: m12 };
+/* ==== 9월: 국진 (국화 + 술잔) ==== */
+function art9(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
 
+  if (card.kind === 'yeol') {
+    // 붉은 국화술잔(수/壽 문양 느낌) + 국화
+    s += `
+      <path d="M12 138 Q30 96 50 106 Q72 96 88 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${mumFlower(28, 108, 17, P.yellow)}
+      ${mumFlower(72, 108, 17, P.red)}
+      <!-- 술잔 -->
+      <g transform="translate(50 56)">
+        <ellipse cx="0" cy="0" rx="28" ry="18" fill="${P.red}" stroke="${P.ink}" stroke-width="3"/>
+        <ellipse cx="0" cy="-2" rx="21" ry="12" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2"/>
+        <path d="M-12 14 L-8 24 L8 24 L12 14 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- 잔 안쪽 금색 문양 -->
+        <path d="M-8 -4 L8 -4 M0 -8 L0 4 M-6 2 L6 2" stroke="${P.yellow}" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+    `;
+    return s;
+  }
+
+  if (card.kind === 'tti') {
+    s += `
+      <path d="M10 138 Q30 98 50 110 Q74 98 90 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${mumFlower(30, 50, 18, P.yellow)}
+      ${mumFlower(72, 48, 16, P.red)}
+      ${mumFlower(68, 114, 18, P.yellow)}
+      ${ttiBand(card.tti || 'cheong', 80, -8)}
+    `;
+    return s;
+  }
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M8 138 Q28 92 54 102 Q78 92 92 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${mumFlower(68, 56, 20, P.red)}
+      ${mumFlower(32, 86, 19, P.yellow)}
+      ${mumFlower(66, 114, 18, P.yellow)}
+    `;
+  } else {
+    s += `
+      <path d="M8 138 Q28 92 54 102 Q78 92 92 138 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.6"/>
+      ${mumFlower(32, 54, 20, P.yellow)}
+      ${mumFlower(70, 84, 19, P.red)}
+      ${mumFlower(34, 114, 18, P.red)}
+    `;
+  }
+  return s;
+}
+
+/* ==== 10월: 단풍 (단풍잎 + 사슴) ==== */
+function art10(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'yeol') {
+    s += `
+      ${mapleLeaf(26, 46, 0.95, -16, P.red)}
+      ${mapleLeaf(76, 44, 0.9, 18, P.crimson)}
+      <!-- 사슴 -->
+      <g transform="translate(50 96)">
+        <path d="M-26 4 C-26 -10 -8 -16 14 -14 C26 -12 30 -2 26 10 C22 18 -18 18 -26 4 Z"
+          fill="${P.gold}" stroke="${P.ink}" stroke-width="2.8"/>
+        <!-- 목 & 고개 돌린 머리 -->
+        <path d="M12 -10 L18 -34 L4 -38 L2 -26 L10 -10 Z" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="8" cy="-33" r="2.2" fill="${P.ink}"/>
+        <!-- 사슴 뿔 -->
+        <path d="M14 -36 L10 -50 M12 -44 L4 -46 M18 -36 L26 -48 M22 -42 L28 -42"
+          stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- 등 무늬 & 다리 -->
+        <circle cx="-10" cy="-2" r="3" fill="${P.cream}"/>
+        <circle cx="2" cy="-4" r="3" fill="${P.cream}"/>
+        <circle cx="-2" cy="5" r="2.8" fill="${P.cream}"/>
+        <path d="M-18 14 L-20 36 M-8 16 L-10 36 M12 16 L12 36 M20 14 L24 36"
+          stroke="${P.ink}" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+    `;
+    return s;
+  }
+
+  if (card.kind === 'tti') {
+    s += `
+      ${mapleLeaf(28, 48, 1.05, -14, P.red)}
+      ${mapleLeaf(74, 50, 1.0, 16, P.crimson)}
+      ${mapleLeaf(28, 114, 1.0, 12, P.crimson)}
+      ${mapleLeaf(74, 114, 1.05, -12, P.red)}
+      ${ttiBand(card.tti || 'cheong', 80, -8)}
+    `;
+    return s;
+  }
+
+  if (card.art === 'p1') {
+    s += `
+      <path d="M96 34 Q56 68 12 128" fill="none" stroke="${P.ink}" stroke-width="4.5" stroke-linecap="round"/>
+      ${mapleLeaf(72, 48, 1.15, 20, P.red)}
+      ${mapleLeaf(34, 78, 1.15, -18, P.crimson)}
+      ${mapleLeaf(66, 112, 1.1, 12, P.red)}
+    `;
+  } else {
+    s += `
+      <path d="M4 34 Q44 68 88 128" fill="none" stroke="${P.ink}" stroke-width="4.5" stroke-linecap="round"/>
+      ${mapleLeaf(28, 48, 1.15, -20, P.red)}
+      ${mapleLeaf(66, 78, 1.15, 18, P.crimson)}
+      ${mapleLeaf(34, 112, 1.1, -12, P.red)}
+    `;
+  }
+  return s;
+}
+
+/* ==== 11월: 오동 (봉황 + 오동잎 + 쌍피) ==== */
+function art11(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'gwang') {
+    // 봉황 + 하단 오동잎
+    s += `
+      ${paulowniaLeaf(26, 116, 1.05, -18, P.ink)}
+      ${paulowniaLeaf(74, 116, 1.05, 18, P.ink)}
+      <!-- 봉황 -->
+      <g transform="translate(50 62)">
+        <!-- 양 날개 -->
+        <path d="M-4 -4 C-24 -26 -42 -16 -38 4 C-34 18 -16 16 -4 8 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.8"/>
+        <path d="M4 -4 C24 -26 42 -16 38 4 C34 18 16 16 4 8 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.8"/>
+        <!-- 꼬리 깃털 -->
+        <path d="M-8 12 L-18 40 L-4 28 L0 44 L4 28 L18 40 L8 12 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- 몸통 & 머리 -->
+        <ellipse cx="0" cy="4" rx="11" ry="15" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.8"/>
+        <circle cx="0" cy="-16" r="9" fill="${P.yellow}" stroke="${P.ink}" stroke-width="2.6"/>
+        <polygon points="-4,-18 -14,-15 -4,-12" fill="${P.red}" stroke="${P.ink}" stroke-width="1.8"/>
+        <circle cx="-2" cy="-17" r="2.2" fill="${P.ink}"/>
+        <path d="M2 -24 L10 -32 M-2 -24 L-8 -32" stroke="${P.red}" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      ${gwangFrame()}
+    `;
+    return s;
+  }
+
+  if (card.kind === 'ssangpi') {
+    // 오동잎(붉은 꽃대/잎 강조) + 쌍피 ×2
+    s += `
+      <path d="M50 34 L50 104" stroke="${P.ink}" stroke-width="4"/>
+      <circle cx="50" cy="38" r="8" fill="${P.red}" stroke="${P.ink}" stroke-width="2.2"/>
+      <circle cx="38" cy="48" r="7" fill="${P.purple}" stroke="${P.ink}" stroke-width="2.2"/>
+      <circle cx="62" cy="48" r="7" fill="${P.purple}" stroke="${P.ink}" stroke-width="2.2"/>
+      ${paulowniaLeaf(30, 86, 1.05, -20, P.ink)}
+      ${paulowniaLeaf(70, 86, 1.05, 20, P.ink)}
+      ${ssangpiBadge()}
+    `;
+    return s;
+  }
+
+  if (card.art === 'p1') {
+    s += `
+      ${paulowniaLeaf(68, 56, 1.15, 16, P.ink)}
+      ${paulowniaLeaf(34, 104, 1.25, -16, P.ink)}
+      <circle cx="28" cy="46" r="8" fill="${P.purple}" stroke="${P.ink}" stroke-width="2.2"/>
+      <circle cx="42" cy="40" r="7" fill="${P.red}" stroke="${P.ink}" stroke-width="2.2"/>
+    `;
+  } else {
+    s += `
+      ${paulowniaLeaf(32, 56, 1.15, -16, P.ink)}
+      ${paulowniaLeaf(66, 104, 1.25, 16, P.ink)}
+      <circle cx="72" cy="46" r="8" fill="${P.purple}" stroke="${P.ink}" stroke-width="2.2"/>
+      <circle cx="58" cy="40" r="7" fill="${P.red}" stroke="${P.ink}" stroke-width="2.2"/>
+    `;
+  }
+  return s;
+}
+
+/* ==== 12월: 비 (비광 우산 쓴 사람 + 제비 + 비띠 + 개구리 쌍피) ==== */
+function art12(card) {
+  let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
+
+  if (card.kind === 'gwang') {
+    // 빗줄기 + 버들 + 우산 쓴 선비(비광)
+    s += `
+      <!-- 빗줄기 -->
+      <path d="M18 32 L12 64 M34 28 L28 56 M76 30 L70 62 M88 46 L82 78"
+        stroke="${P.bi}" stroke-width="2.2" stroke-linecap="round"/>
+      ${willowBranch(82, 26, 86, -1)}
+      <!-- 우산 쓴 사람 -->
+      <g transform="translate(44 82)">
+        <!-- 우산 -->
+        <path d="M-28 -14 Q0 -38 28 -14 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M-14 -14 Q0 -32 14 -14" fill="none" stroke="${P.white}" stroke-width="2.2"/>
+        <line x1="0" y1="-14" x2="0" y2="12" stroke="${P.ink}" stroke-width="2.8"/>
+        <!-- 머리 & 도포(옷) -->
+        <circle cx="0" cy="-4" r="6.5" fill="${P.white}" stroke="${P.ink}" stroke-width="2.4"/>
+        <path d="M-16 42 L-10 4 L10 4 L16 42 Z" fill="${P.navy}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M-10 14 L10 14" stroke="${P.yellow}" stroke-width="3"/>
+        <!-- 발/나막신 -->
+        <rect x="-12" y="42" width="9" height="6" fill="${P.ink}"/>
+        <rect x="3" y="42" width="9" height="6" fill="${P.ink}"/>
+      </g>
+      ${gwangFrame()}
+    `;
+    return s;
+  }
+
+  if (card.kind === 'yeol') {
+    // 버들 + 날아가는 제비
+    s += `
+      ${willowBranch(22, 26, 92, 1)}
+      ${willowBranch(80, 26, 88, -1)}
+      <!-- 제비 -->
+      <g transform="translate(50 78)">
+        <path d="M-30 -6 C-12 -18 4 -12 16 0 L34 -12 C26 4 14 14 0 14 C-12 14 -20 6 -30 -6 Z"
+          fill="${P.ink}"/>
+        <path d="M-10 2 C0 8 10 8 18 2 C10 12 -4 14 -12 8 Z" fill="${P.white}"/>
+        <path d="M-24 -4 L-36 -8 L-26 0 Z" fill="${P.red}"/>
+        <path d="M16 8 L32 22 L12 14 L24 26 L4 14 Z" fill="${P.ink}"/>
+      </g>
+    `;
+    return s;
+  }
+
+  if (card.kind === 'tti') {
+    s += `
+      ${willowBranch(24, 26, 98, 1)}
+      ${willowBranch(54, 26, 94, -1)}
+      ${willowBranch(80, 26, 98, -1)}
+      ${ttiBand(card.tti || 'bi', 82, -8)}
+    `;
+    return s;
+  }
+
+  // 쌍피 (c48: 개구리 + 비 + ×2)
+  s += `
+    <path d="M20 30 L14 62 M40 28 L34 60 M64 28 L58 60 M82 32 L76 64"
+      stroke="${P.bi}" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- 개구리 -->
+    <g transform="translate(50 82)">
+      <ellipse cx="0" cy="4" rx="22" ry="15" fill="${P.green}" stroke="${P.ink}" stroke-width="2.8"/>
+      <ellipse cx="0" cy="8" rx="13" ry="8" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
+      <circle cx="-10" cy="-10" r="6" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      <circle cx="10" cy="-10" r="6" fill="${P.green}" stroke="${P.ink}" stroke-width="2.4"/>
+      <circle cx="-10" cy="-10" r="2.4" fill="${P.ink}"/>
+      <circle cx="10" cy="-10" r="2.4" fill="${P.ink}"/>
+      <path d="M-20 12 L-28 20 M20 12 L28 20" stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    ${ssangpiBadge()}
+  `;
+  return s;
+}
+
+Object.assign(ART, {
+  7: art7,
+  8: art8,
+  9: art9,
+  10: art10,
+  11: art11,
+  12: art12,
+});
+/* ==== END ==== */
+
+
+/* 보너스피(48장 외) — 껍데기용 자체 도안 */
 function bonusArt() {
-  return `<g transform="translate(50 80)">
-    ${[[0, -18], [16, -6], [13, 13], [-13, 13], [-16, -6]].map(([x, y], i) => bloom(x, y, 10, i % 2 ? P.pink : P.pink2, P.red, 5, 0)).join('')}
-    ${circ(0, 0, 9, P.goldL, P.goldD, 1.2)}
-    <text x="0" y="4.5" font-size="11" font-weight="800" fill="${P.deep}" text-anchor="middle" font-family="system-ui,sans-serif">2</text>
+  return `<g>
+    <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="#f1ebf7"/>
+    ${[[-15, -14], [15, -14], [-15, 14], [15, 14]].map(([dx, dy]) => `<circle cx="${50 + dx}" cy="${70 + dy}" r="13" fill="#df6b87" stroke="#1a1512" stroke-width="2.4"/>`).join('')}
+    <circle cx="50" cy="70" r="17" fill="#e8b324" stroke="#1a1512" stroke-width="2.8"/>
+    <text x="50" y="77" font-size="19" font-weight="800" fill="#8a1220" text-anchor="middle" font-family="system-ui,sans-serif">2</text>
   </g>`;
 }
 
