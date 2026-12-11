@@ -5,7 +5,7 @@
    - 같은 달 1장이면 먹기, 2장이면 고르기(선택), 3장(뻑으로 싸놓은 패)이면 4장 모두 먹기
    - 쪽(낸 패를 뒤집은 패가 먹음) / 뻑(먹은 뒤 같은 달이 또 나와 3장이 묻힘) / 따닥(한 턴에 한 달 4장)
 */
-import { CARDS, CARD_BY_ID, shuffle, bonusCards } from './deck.js?v=20261212d';
+import { CARDS, CARD_BY_ID, shuffle, bonusCards } from './deck.js?v=20261212e';
 
 export const MODES = {
   matgo: { key: 'matgo', players: 2, hand: 10, floor: 8, threshold: 7, label: '2인 맞고' },
@@ -252,6 +252,7 @@ export function playHand(state, seat, cardId) {
     const group = [card, ...matches];
     removeFromFloor(state, matches.map((m) => m.id));
     capture(state, seat, group, card.month);
+    state.turnCtx.buriedTaken = true;
     ev(state, 'eat', `${p.name} · 싸놓은 ${card.month}월 4장 먹기!`, { seat, month: card.month, cards: group.map((c) => c.id) });
     stealPi(state, seat, 1);
     return flipDeck(state, seat);
@@ -363,6 +364,7 @@ export function flipDeck(state, seat) {
     const group = [f, ...matches];
     removeFromFloor(state, matches.map((m) => m.id));
     capture(state, seat, group, f.month);
+    state.turnCtx.buriedTaken = true;
     ev(state, 'eat', `${p.name} · 싸놓은 ${f.month}월 4장 먹기!`, { seat, month: f.month });
     stealPi(state, seat, 1);
     return endTurn(state);
@@ -394,7 +396,8 @@ export function endTurn(state) {
   const ctx = state.turnCtx || {};
 
   // 따닥: 한 턴에 같은 달 4장을 모두 먹은 경우
-  const ddadakMonth = Object.keys(ctx.capturedByMonth || {}).find((m) => ctx.capturedByMonth[m] >= 4);
+  const ddadakMonth = ctx.buriedTaken ? null
+    : Object.keys(ctx.capturedByMonth || {}).find((m) => ctx.capturedByMonth[m] >= 4);
   if (ddadakMonth) {
     ev(state, 'ddadak', `따닥! ${p.name} · ${ddadakMonth}월 4장`, { seat, month: Number(ddadakMonth) });
     stealPi(state, seat, 1);
