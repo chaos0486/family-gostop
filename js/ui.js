@@ -1,10 +1,17 @@
 /* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
-import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212X';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212Y';
 
 const svgCache = new Map();
 function svgFor(card) {
   if (!svgCache.has(card.id)) svgCache.set(card.id, cardSVG(card));
   return svgCache.get(card.id);
+}
+
+/* 그림만 (배지 없이) — 작은 패에 쓴다 */
+const artCache = new Map();
+function artFor(card) {
+  if (!artCache.has(card.id)) artCache.set(card.id, cardArt(card));
+  return artCache.get(card.id);
 }
 
 export function makeCard(card, opts = {}) {
@@ -60,7 +67,7 @@ function groupCount(key, pile) {
 
 function miniHTML(card) {
   const num = card.kind === 'bonus' ? '보' : card.month;
-  return `<span class="mini" data-id="${card.id}"><span class="mini-art">${svgFor(card)}</span><b class="mn">${num}</b></span>`;
+  return `<span class="mini" data-id="${card.id}"><span class="mini-art">${artFor(card)}</span><b class="mn">${num}</b></span>`;
 }
 
 function stripHTML(pile) {
@@ -238,7 +245,7 @@ export class Table {
     const rows = Math.ceil(n / cols);
     const gap = 4;
     const byW = (wrap.clientWidth - (cols - 1) * gap) / cols;
-    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.4;
+    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.63; /* 화투패 실제 비율 */
     const w = Math.max(34, Math.min(94, Math.min(byW, byH)));
     wrap.style.setProperty('--fw', `${w.toFixed(1)}px`);
   }
@@ -339,7 +346,7 @@ export class Table {
       if (card) {
         const mini = document.createElement('span');
         mini.className = 'mini-card';
-        mini.innerHTML = svgFor(card);
+        mini.innerHTML = artFor(card);
         bar.appendChild(mini);
       }
       const hint = document.createElement('span');
@@ -389,7 +396,7 @@ export class Table {
       const n = groupCount(g.key, p.pile);
       const body = cards.length
         ? `<div class="pm-cards">${cards.map((c) => `<span class="pm-card" title="${escapeHtml(c.name)}">
-             <span class="pm-art">${svgFor(c)}</span>${c.bird ? '<b class="pm-tag godori">고도리</b>' : ''}
+             <span class="pm-art">${artFor(c)}</span>${c.bird ? '<b class="pm-tag godori">고도리</b>' : ''}
            </span>`).join('')}</div>`
         : '<div class="pm-none">없음</div>';
       return `<section class="pm-group">
