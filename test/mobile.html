@@ -16,12 +16,14 @@
 <body>
 <figure>
   <figcaption>iPhone 14 세로 (390 × 844)</figcaption>
-  <iframe id="f1" src="../index.html" width="390" height="844"></iframe>
+  <iframe id="f1" width="390" height="844"></iframe>
 </figure>
 <div id="log">기다리는 중…</div>
 <script>
   const log = document.getElementById('log');
   const f = document.getElementById('f1');
+  const q = new URLSearchParams(location.search).get('v');
+  f.src = '../index.html' + (q ? '?v=' + q : '');
   function tick() {
     let w = null;
     try { w = f.contentWindow; } catch (e) { log.textContent = 'iframe 접근 실패'; return; }
