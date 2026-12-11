@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js';
-import { CARD_BY_ID } from './deck.js';
-import { Table, escapeHtml } from './ui.js';
-import * as sfx from './sound.js';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js';
-import { Room } from './room.js';
+} from './engine.js?v=20261212d';
+import { CARD_BY_ID } from './deck.js?v=20261212d';
+import { Table, escapeHtml } from './ui.js?v=20261212d';
+import * as sfx from './sound.js?v=20261212d';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212d';
+import { Room } from './room.js?v=20261212d';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(

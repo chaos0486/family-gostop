@@ -5,7 +5,7 @@
    - 같은 달 1장이면 먹기, 2장이면 고르기(선택), 3장(뻑으로 싸놓은 패)이면 4장 모두 먹기
    - 쪽(낸 패를 뒤집은 패가 먹음) / 뻑(먹은 뒤 같은 달이 또 나와 3장이 묻힘) / 따닥(한 턴에 한 달 4장)
 */
-import { CARDS, CARD_BY_ID, shuffle, bonusCards } from './deck.js';
+import { CARDS, CARD_BY_ID, shuffle, bonusCards } from './deck.js?v=20261212d';
 
 export const MODES = {
   matgo: { key: 'matgo', players: 2, hand: 10, floor: 8, threshold: 7, label: '2인 맞고' },
@@ -378,7 +378,13 @@ export function flipDeck(state, seat) {
   const target = matches[0];
   removeFromFloor(state, [target.id]);
   capture(state, seat, [f, target], f.month);
-  ev(state, 'eat', `${p.name} · ${f.month}월 ${f.name} 먹음`, { seat, month: f.month });
+  if (ctx.handPlayedNoMatch && target.id === ctx.cardId) {
+    // 바닥에 짝 없이 내려놓은 내 패를 뒤집은 패가 그대로 먹는 경우 = 쪽
+    ev(state, 'jjok', `쪽! ${p.name} · ${f.name} 먹음`, { seat, month: f.month });
+    stealPi(state, seat, 1);
+  } else {
+    ev(state, 'eat', `${p.name} · ${f.month}월 ${f.name} 먹음`, { seat, month: f.month });
+  }
   return endTurn(state);
 }
 
