@@ -1,0 +1,16 @@
+{
+  "name": "화투 고스톱 · 우리 가족",
+  "short_name": "고스톱",
+  "description": "어머니·재욱·미선이 함께 치는 가족 화투",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5efe2",
+  "theme_color": "#2c2a26",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
