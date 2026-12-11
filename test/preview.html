@@ -21,7 +21,7 @@
     <iframe class="frame" width="360" height="640"></iframe>
   </figure>
 <script>
-  /* 주소에 ?v=20261212AA 처럼 버전을 붙이면 두 화면 모두 그 버전으로 엽니다 */
+  /* 주소에 ?v=20261212AB 처럼 버전을 붙이면 두 화면 모두 그 버전으로 엽니다 */
   const q = new URLSearchParams(location.search).get('v');
   const src = '../index.html' + (q ? '?v=' + q : '');
   document.querySelectorAll('iframe.frame').forEach((f) => { f.src = src; });
