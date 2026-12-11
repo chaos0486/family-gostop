@@ -128,7 +128,7 @@ export class Table {
     this.renderHand(view, mySeat, myCards);
     this.renderBar(view, mySeat);
     this.renderFoot(view, mySeat);
-    requestAnimationFrame(() => this.layoutStrips());
+    requestAnimationFrame(() => { this.layoutFloor(); this.layoutStrips(); });
   }
 
   /* ── 상대 영역: 이름·점수·고 + 먹은 패 ── */
@@ -222,6 +222,20 @@ export class Table {
       }
       this.lastPiles.set(seat, key);
     });
+  }
+
+  /* 바닥 카드 크기를 남는 공간에 맞춰 키운다 */
+  layoutFloor() {
+    const wrap = this.el.floor;
+    const n = wrap.querySelectorAll('.floor-card').length;
+    if (!n) return;
+    const cols = Number(wrap.dataset.cols) || 6;
+    const rows = Math.ceil(n / cols);
+    const gap = 4;
+    const byW = (wrap.clientWidth - (cols - 1) * gap) / cols;
+    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.4;
+    const w = Math.max(34, Math.min(94, Math.min(byW, byH)));
+    wrap.style.setProperty('--fw', `${w.toFixed(1)}px`);
   }
 
   /* 겹침 간격을 폭에 맞춰 계산 */

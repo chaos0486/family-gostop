@@ -1,4 +1,4 @@
-/* 화투 48장 — 전통 화투 그림 SVG (v3, 2026-12-12 전면 개편)
+/* 화투 48장 — 전통 화투 그림 SVG (v4, 2026-12-12 전면 개편)
    구성(표준): 광 5 / 열끗 9 / 띠 10 / 피 24(쌍피 2장은 피 2장으로 셈)
    1월 송학   : 광(두루미) · 띠(홍단) · 피 · 피
    2월 매조   : 열끗(꾀꼬리, 고도리) · 띠(홍단) · 피 · 피
@@ -16,18 +16,18 @@
 
 export const MONTHS = {
   0:  { name: '보너스', plant: '꽃',     tint: '#f8eef4' },
-  1:  { name: '송학',   plant: '소나무', tint: '#eaf2e4' },
-  2:  { name: '매조',   plant: '매화',   tint: '#fbe9ec' },
-  3:  { name: '벚꽃',   plant: '벚나무', tint: '#fdeef1' },
-  4:  { name: '흑싸리', plant: '등나무', tint: '#eee8f6' },
-  5:  { name: '난초',   plant: '붓꽃',   tint: '#e8f1ef' },
-  6:  { name: '모란',   plant: '모란',   tint: '#fbe8e4' },
-  7:  { name: '홍싸리', plant: '싸리',   tint: '#f4e8f1' },
-  8:  { name: '공산',   plant: '억새',   tint: '#e9eef7' },
-  9:  { name: '국진',   plant: '국화',   tint: '#faf1d7' },
-  10: { name: '단풍',   plant: '단풍',   tint: '#fbeade' },
-  11: { name: '오동',   plant: '오동',   tint: '#f0eaf7' },
-  12: { name: '비',     plant: '버들',   tint: '#e7eef3' },
+  1:  { name: '송학',   plant: '소나무', tint: '#e9f1e2' },
+  2:  { name: '매조',   plant: '매화',   tint: '#fbe8ec' },
+  3:  { name: '벚꽃',   plant: '벚나무', tint: '#fdeef0' },
+  4:  { name: '흑싸리', plant: '등나무', tint: '#eee7f6' },
+  5:  { name: '난초',   plant: '붓꽃',   tint: '#e7f1ee' },
+  6:  { name: '모란',   plant: '모란',   tint: '#fbe7e3' },
+  7:  { name: '홍싸리', plant: '싸리',   tint: '#f4e7f1' },
+  8:  { name: '공산',   plant: '억새',   tint: '#e8eef7' },
+  9:  { name: '국진',   plant: '국화',   tint: '#faf0d5' },
+  10: { name: '단풍',   plant: '단풍',   tint: '#fbe9dc' },
+  11: { name: '오동',   plant: '오동',   tint: '#f0e9f7' },
+  12: { name: '비',     plant: '버들',   tint: '#e6edf3' },
 };
 
 const KIND_LABEL = { gwang: '광', yeol: '열끗', tti: '띠', pi: '피', ssangpi: '쌍피', bonus: '보너스피' };
@@ -108,14 +108,14 @@ export const GODORI_MONTHS = [2, 4, 8];
 /* ══ 그리기 도구 ═══════════════════════════════════════════ */
 const P = {
   paper: '#fdf8ea',
-  ink: '#1e1a16',
+  ink: '#1c1814',
   red: '#c31226', red2: '#e0533c', deep: '#8d1b1f',
   gold: '#e6ac2c', goldD: '#a9761a', goldL: '#f7d879',
-  green: '#1f6d3f', green2: '#3f9152', greenD: '#124a2b',
+  green: '#1f6d3f', green2: '#3f9152', greenD: '#113f24',
   blue: '#1f5fa8', blue2: '#4f8ecf',
   violet: '#6f4a9c', violet2: '#9678c4',
-  pink: '#e86a86', pink2: '#f6b3c0',
-  brown: '#7a4a24', brownD: '#4a2c14',
+  pink: '#e86a86', pink2: '#f7b9c6',
+  brown: '#7a4a24', brownD: '#43280f', tan: '#c99a5e',
   gray: '#5c5a55', silver: '#cfd6d8',
   white: '#fffdf7',
 };
@@ -135,37 +135,37 @@ function pth(d, fill = 'none', c = P.ink, w = 1.6) {
   return `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-/* 솔잎 다발 */
+/* 솔잎 다발 — 부채꼴로 뻗는 잎 */
 function pineTuft(cx, cy, s = 1, col = P.green) {
   let o = '';
-  for (let i = 0; i < 9; i += 1) {
-    const a = ((-160 + i * 17) * Math.PI) / 180;
-    o += ln(cx, cy, cx + Math.cos(a) * 9 * s, cy + Math.sin(a) * 9 * s, col, 2.2 * s);
+  for (let i = 0; i < 11; i += 1) {
+    const a = ((-170 + i * 16) * Math.PI) / 180;
+    o += ln(cx, cy, cx + Math.cos(a) * 10 * s, cy + Math.sin(a) * 9 * s, col, 2.4 * s);
   }
-  return o + circ(cx, cy, 1.7 * s, P.greenD);
+  return o + circ(cx, cy, 1.9 * s, P.greenD);
 }
 
-/* 꽃잎 여러 장 (동그란 꽃) */
+/* 꽃잎 여러 장 */
 function bloom(cx, cy, r, petal, core, n = 5, rot = 0, stroke = P.ink) {
   let o = '';
   for (let i = 0; i < n; i += 1) {
     const a = ((360 / n) * i + rot) * (Math.PI / 180);
     o += circ(cx + Math.cos(a) * r * 0.58, cy + Math.sin(a) * r * 0.58, r * 0.55, petal, stroke, 0.8);
   }
-  return o + circ(cx, cy, r * 0.3, core);
+  return o + circ(cx, cy, r * 0.28, core);
 }
 
-/* 벚꽃(끝이 갈라진 꽃잎) */
+/* 벚꽃 */
 function cherryBlossom(cx, cy, r, rot = 0) {
   let o = '';
   for (let i = 0; i < 5; i += 1) {
     const a = ((360 / 5) * i + rot) * (Math.PI / 180);
-    const px = cx + Math.cos(a) * r * 0.55;
-    const py = cy + Math.sin(a) * r * 0.55;
-    o += ell(px, py, r * 0.5, r * 0.4, '#fbd3de', (a * 180) / Math.PI, P.ink, 0.7);
-    o += circ(px + Math.cos(a) * r * 0.34, py + Math.sin(a) * r * 0.34, r * 0.16, '#f28aa4');
+    const px = cx + Math.cos(a) * r * 0.56;
+    const py = cy + Math.sin(a) * r * 0.56;
+    o += ell(px, py, r * 0.5, r * 0.42, '#fbd3de', (a * 180) / Math.PI, P.ink, 0.75);
+    o += circ(px + Math.cos(a) * r * 0.36, py + Math.sin(a) * r * 0.36, r * 0.15, '#f28aa4');
   }
-  return o + circ(cx, cy, r * 0.17, P.red2);
+  return o + circ(cx, cy, r * 0.18, P.red2);
 }
 
 /* 띠(리본) */
@@ -176,183 +176,206 @@ function ribbon(color, opts = {}) {
   const w = opts.w != null ? opts.w : 98;
   const x = opts.x != null ? opts.x : 1;
   return `<g transform="rotate(${rot} 50 ${R(y + h / 2)})">
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${color}" stroke="${P.ink}" stroke-width="1.5"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${color}" stroke="${P.ink}" stroke-width="1.6"/>
     <path d="M${x} ${R(y + h * 0.3)} H${x + w}" stroke="rgba(255,255,255,.5)" stroke-width="1.3"/>
-    <path d="M${x} ${R(y + h * 0.68)} H${x + w}" stroke="rgba(0,0,0,.18)" stroke-width="1.3"/>
-    <path d="M${x + 4} ${R(y + h * 0.45)} l5 5 l-5 5" stroke="rgba(255,255,255,.55)" stroke-width="1.1" fill="none"/>
-    <path d="M${x + w - 9} ${R(y + h * 0.45)} l-5 5 l5 5" stroke="rgba(255,255,255,.55)" stroke-width="1.1" fill="none"/>
+    <path d="M${x} ${R(y + h * 0.68)} H${x + w}" stroke="rgba(0,0,0,.2)" stroke-width="1.3"/>
+    <path d="M${x + 4} ${R(y + h * 0.45)} l5 5 l-5 5" stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none"/>
+    <path d="M${x + w - 9} ${R(y + h * 0.45)} l-5 5 l5 5" stroke="rgba(255,255,255,.6)" stroke-width="1.1" fill="none"/>
   </g>`;
 }
 
 /* 두루미 */
-function crane(x, y, s = 1, flip = false) {
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
-    ${pth('M-26 6 C-24 -4 -12 -9 0 -7 C10 -5 15 0 14 5 C8 11 -6 12 -18 11 Z', P.white, P.ink, 1.5)}
-    ${pth('M-4 -4 C-2 -14 2 -20 4 -27', 'none', P.ink, 3.4)}
-    ${circ(4, -29, 3.4, P.white, P.ink, 1.2)}
-    ${circ(4.5, -31.5, 1.7, P.red)}
-    ${pth('M7 -29 L14 -27.5 L7 -25.5', P.red, P.ink, 0.9)}
-    ${circ(5.6, -29.4, 0.8, P.ink)}
-    ${pth('M-14 -4 C-9 -9 -3 -9 0 -5 C-4 0 -10 1 -14 1 Z', P.ink)}
-    ${pth('M-18 11 l2 12 M-8 12 l0 12', 'none', P.ink, 1.6)}
-    ${pth('M-22 23 h8 M-10 24 h8', 'none', P.ink, 1.4)}
-    ${pth('M12 3 C18 2 22 5 23 9', 'none', P.ink, 1.4)}
+function crane(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${pth('M-8 10 L-11 28 M5 10 L8 28', 'none', P.ink, 2.2)}
+    ${pth('M-18 28 H-6 M2 28 H13', 'none', P.ink, 1.8)}
+    ${pth('M-15 2 C-25 -4 -33 1 -31 7 C-26 10 -18 8 -14 5', P.white, P.ink, 1.5)}
+    ${ell(0, 4, 18, 11, P.white, -5, P.ink, 1.7)}
+    ${pth('M-11 -2 C-2 -8 9 -7 14 -1 C9 5 -3 6 -11 3 Z', '#efe4cd', P.ink, 1.3)}
+    ${pth('M-5 1 L5 5 M-4 3 L4 6', 'none', P.ink, 0.7)}
+    ${pth('M12 0 C18 -9 16 -19 10 -26', 'none', P.ink, 4.6)}
+    ${circ(9, -28, 4.3, P.white, P.ink, 1.3)}
+    ${circ(9.6, -31.6, 2.1, P.red)}
+    ${pth('M13 -28 L22 -26.5 L13 -24.5', P.red, P.ink, 0.9)}
+    ${circ(11, -29, 0.9, P.ink)}
   </g>`;
 }
 
-/* 작은 새 (휘파람새·두견·제비) */
-function smallBird(x, y, s = 1, body = '#c8d94a', wing = P.brownD, rot = 0) {
+/* 작은 새 (휘파람새·두견) — 나뭇가지에 앉은 모습 */
+function smallBird(x, y, s = 1, body = '#c8d94a', wing = P.brownD, rot = 0, longTail = false) {
   return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M-13 0 C-10 -7 2 -8 8 -3 C6 4 -2 6 -8 5 Z', body, P.ink, 1.4)}
-    ${circ(7, -5, 4.3, body, P.ink, 1.2)}
-    ${pth('M11 -5.5 L17 -4 L11 -2.5', P.gold, P.ink, 0.8)}
-    ${circ(8, -6, 0.9, P.ink)}
-    ${pth('M-6 -2 C-9 -8 -14 -9 -17 -6 C-13 -2 -9 0 -6 1 Z', wing, P.ink, 1.1)}
-    ${pth('M-9 5 l-4 7 M-1 6 l1 7', 'none', P.ink, 1.2)}
-    ${pth('M-15 2 l-8 4 l8 1', P.ink, P.ink, 1)}
+    ${pth(longTail
+    ? 'M-10 2 C-20 6 -30 12 -34 18 C-26 16 -18 12 -12 7 Z'
+    : 'M-10 2 C-18 4 -24 8 -26 12 C-20 12 -14 9 -10 6 Z', wing, P.ink, 1.2)}
+    ${pth('M-12 -1 C-10 -9 2 -11 9 -5 C8 3 0 7 -7 6 C-11 5 -13 2 -12 -1 Z', body, P.ink, 1.5)}
+    ${circ(9, -7, 4.6, body, P.ink, 1.4)}
+    ${pth('M13 -8 L19 -6 L13 -4 Z', P.gold, P.ink, 0.9)}
+    ${circ(10.5, -8, 0.9, P.ink)}
+    ${pth('M-11 2 C-16 4 -20 8 -20 12 C-14 10 -10 7 -8 4 Z', '#e8e2d0', P.ink, 1.1)}
+    ${pth('M-6 -4 C-2 -9 4 -9 7 -5 C3 -1 -2 0 -6 -1 Z', '#f2ecd8', P.ink, 0.9)}
+    ${pth('M-7 6 l-1 7 M2 6 l1 7', 'none', P.ink, 1.4)}
+    ${pth('M-9 13 h5 M1 13 h5', 'none', P.ink, 1.2)}
   </g>`;
 }
 
 /* 나비 */
 function butterfly(cx, cy, s = 1, col = P.gold) {
   return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    ${ell(-6, -5, 6.5, 5, col, -22, P.ink, 1.2)}
-    ${ell(6, -5, 6.5, 5, col, 22, P.ink, 1.2)}
-    ${ell(-5, 4, 4.6, 3.6, P.pink2, 16, P.ink, 1.1)}
-    ${ell(5, 4, 4.6, 3.6, P.pink2, -16, P.ink, 1.1)}
-    ${circ(-6, -5, 1.6, P.red)}${circ(6, -5, 1.6, P.red)}
-    ${pth('M0 -10 V7', 'none', P.ink, 2)}
-    ${pth('M0 -10 l-3 -5 M0 -10 l3 -5', 'none', P.ink, 1)}
+    ${ell(-7, -6, 7.5, 5.6, col, -24, P.ink, 1.3)}
+    ${ell(7, -6, 7.5, 5.6, col, 24, P.ink, 1.3)}
+    ${ell(-6, 5, 5.4, 4.2, P.pink2, 18, P.ink, 1.1)}
+    ${ell(6, 5, 5.4, 4.2, P.pink2, -18, P.ink, 1.1)}
+    ${circ(-7, -6, 1.9, P.red)}${circ(7, -6, 1.9, P.red)}
+    ${circ(-6, 5, 1.2, P.deep)}${circ(6, 5, 1.2, P.deep)}
+    ${pth('M0 -11 V8', 'none', P.ink, 2.2)}
+    ${pth('M0 -11 l-4 -6 M0 -11 l4 -6', 'none', P.ink, 1.1)}
   </g>`;
 }
 
 /* 멧돼지 */
 function boar(x, y, s = 1) {
+  const body = '#4a3a28';
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${ell(0, 0, 20, 12, '#3b3227', 0, P.ink, 1.6)}
-    ${pth('M-16 -4 C-24 -9 -31 -5 -29 1 C-27 6 -20 7 -15 5 Z', '#3b3227', P.ink, 1.4)}
-    ${circ(-23, 0.5, 1.2, P.white)}
-    ${pth('M-29 3 l-5 -3 l4 5', 'none', P.white, 1.4)}
-    ${pth('M-8 -11 l-1 -7 M0 -12 l1 -7 M8 -11 l2 -6', 'none', P.ink, 1.5)}
-    ${pth('M12 11 l0 8 M-4 12 l0 8 M-14 10 l-1 8', 'none', P.ink, 2.4)}
-    ${pth('M20 -2 C27 -8 30 -3 26 2', 'none', P.ink, 1.5)}
-    ${pth('M-12 6 C-4 10 8 10 16 5', 'none', 'rgba(255,255,255,.28)', 2)}
-    ${pth('M-6 -12 C-2 -15 4 -15 8 -12', 'none', 'rgba(255,255,255,.25)', 1.2)}
+    ${pth('M-22 0 C-22 -11 -12 -16 0 -16 C12 -16 20 -9 20 0 C15 9 2 12 -8 11 C-17 10 -22 6 -22 0 Z', body, P.ink, 1.8)}
+    ${pth('M-19 5 C-27 4 -34 7 -33 13 C-31 19 -22 20 -15 13 Z', body, P.ink, 1.6)}
+    ${pth('M-33 13 C-37 13 -40 15 -38 18 C-35 21 -31 19 -30 16', 'none', P.ink, 1.5)}
+    ${pth('M-30 17 C-26 16 -23 18 -22 21 C-26 23 -29 22 -30 19 Z', P.white, P.ink, 1)}
+    ${circ(-25, 8, 1.7, P.white)}${circ(-25, 8, 0.8, P.ink)}
+    ${pth('M-13 -15 C-15 -21 -12 -24 -8 -21 C-6 -18 -8 -15 -10 -14 Z', body, P.ink, 1.4)}
+    ${pth('M-5 -17 l-1 -8 M3 -17 l1 -8 M11 -14 l2 -7', 'none', P.ink, 1.6)}
+    ${pth('M-15 10 l-1 10 M-4 11 l0 10 M9 10 l2 10', 'none', P.ink, 3)}
+    ${pth('M19 -5 C27 -11 31 -4 25 2', 'none', P.ink, 1.7)}
+    ${pth('M-12 4 C-4 8 6 8 14 3', 'none', 'rgba(255,255,255,.22)', 2.2)}
   </g>`;
 }
 
 /* 사슴 */
 function deer(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${ell(2, 4, 15, 8.5, '#a9713b', 0, P.ink, 1.4)}
-    ${pth('M-10 0 C-15 -8 -14 -14 -10 -15', 'none', P.ink, 1.5)}
-    ${ell(-11, -17, 6.4, 4.4, '#a9713b', -14, P.ink, 1.3)}
-    ${circ(-7.5, -18, 1, P.ink)}
-    ${pth('M-14 -20 l-3 -7 M-16 -24 l-5 -1 M-16 -21 l4 -3 M-17 -27 l4 -2', 'none', P.ink, 1.4)}
-    ${pth('M-5 12 l-1 9 M4 12 l0 9 M12 10 l2 9', 'none', P.ink, 2.3)}
-    ${pth('M16 0 C21 -3 23 -7 22 -11', 'none', P.ink, 1.3)}
-    ${[0, 1, 2].map((i) => circ(-2 + i * 5.5, 2, 1.7, '#f3d9b0', P.ink, 0.7)).join('')}
+    ${pth('M-3 12 l-2 16 M7 12 l0 16 M15 9 l3 16', 'none', P.ink, 2.6)}
+    ${ell(5, 6, 17, 9, '#b8763a', -5, P.ink, 1.6)}
+    ${pth('M-7 2 C-13 -6 -14 -13 -9 -16', 'none', P.ink, 5)}
+    ${ell(-11, -19, 7, 4.5, '#b8763a', -16, P.ink, 1.4)}
+    ${pth('M-15 -17 l-4 -4 l5 -1 Z', '#b8763a', P.ink, 1)}
+    ${circ(-7.5, -20, 1.1, P.ink)}
+    ${pth('M-15 -23 l-2 -8 M-17 -27 l-6 -2 M-17 -25 l3 -5 M-15 -31 l4 -4', 'none', P.ink, 1.6)}
+    ${pth('M17 1 C23 -3 25 -8 23 -12', 'none', P.ink, 1.4)}
+    ${[[-2, 4], [2, 9], [-7, 10], [7, 3]].map(([x1, y1]) => circ(x1, y1, 1.6, '#f1d5a8')).join('')}
+    ${pth('M-6 12 C0 14 8 14 13 11', 'none', 'rgba(255,255,255,.25)', 1.6)}
   </g>`;
 }
 
-/* 제비 */
+/* 제비 — 날개 편 모습 */
 function swallow(x, y, s = 1, rot = 0) {
+  const body = '#2b4568';
   return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M-9 0 C-5 -6 4 -6 9 -1 C4 5 -5 5 -9 1 Z', '#243447', P.ink, 1.2)}
-    ${pth('M9 -1 L18 -7 L11 0 L18 6 Z', '#243447', P.ink, 1.2)}
-    ${circ(-10, -1, 3.2, '#243447', P.ink, 1)}
-    ${pth('M-13 -1 L-18 0 L-13 1.2', P.gold, P.ink, 0.7)}
-    ${pth('M-2 -3 C2 -6 6 -5 7 -2', P.white, P.ink, 0.7)}
-    ${circ(-10.5, -2.4, 0.7, P.white)}
+    ${pth('M-4 1 C-12 -5 -16 -12 -14 -18 C-6 -15 0 -8 2 -2 Z', body, P.ink, 1.3)}
+    ${pth('M2 -1 C5 -9 11 -15 17 -16 C16 -9 11 -3 5 1 Z', body, P.ink, 1.3)}
+    ${ell(0, 3, 12, 4.8, body, -6, P.ink, 1.4)}
+    ${circ(11, 0, 3.6, body, P.ink, 1.2)}
+    ${pth('M14 -1 L19.5 1 L14 3 Z', P.gold, P.ink, 0.9)}
+    ${circ(12, -1, 0.9, P.white)}
+    ${pth('M-8 4 L-21 -3 L-12 5 L-21 10 Z', body, P.ink, 1.3)}
+    ${pth('M-2 2 C3 1 7 1 9 2', 'none', P.white, 1)}
+    ${pth('M-6 4 C-6 8 -5 11 -3 13 M1 4 C1 8 1 11 2 13', 'none', P.ink, 1.3)}
   </g>`;
 }
 
 /* 개구리 */
 function frog(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${ell(0, 0, 10, 6.5, P.green2, 0, P.ink, 1.3)}
-    ${circ(-4, -5.5, 3, P.green2, P.ink, 1)}
-    ${circ(4, -5.5, 3, P.green2, P.ink, 1)}
-    ${circ(-4, -6, 1.1, P.ink)}${circ(4, -6, 1.1, P.ink)}
-    ${pth('M-9 4 l-5 5 M9 4 l5 5 M-4 6 l-2 5 M4 6 l2 5', 'none', P.ink, 1.6)}
+    ${pth('M-10 2 l-6 6 M10 2 l6 6 M-4 8 l-2 6 M4 8 l2 6', 'none', P.ink, 1.8)}
+    ${ell(0, 0, 11, 7, P.green2, 0, P.ink, 1.4)}
+    ${circ(-4.2, -6, 3.4, P.green2, P.ink, 1.1)}
+    ${circ(4.2, -6, 3.4, P.green2, P.ink, 1.1)}
+    ${circ(-4.2, -6.2, 1.3, P.ink)}${circ(4.2, -6.2, 1.3, P.ink)}
+    ${circ(-4.2, -6.2, 0.5, P.white)}${circ(4.2, -6.2, 0.5, P.white)}
+    ${pth('M-3 4 C-1 6 1 6 3 4', 'none', P.ink, 1)}
+    ${ell(-7, -1, 3, 1.6, 'rgba(255,255,255,.3)')}
   </g>`;
 }
 
 /* 봉황 */
 function phoenix(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M0 2 C-7 -6 -6 -16 3 -19 C12 -18 15 -8 9 1 Z', P.red, P.ink, 1.4)}
-    ${circ(9, -19, 4.6, P.red, P.ink, 1.2)}
-    ${pth('M13 -20 L19 -18 L13 -16 Z', P.gold, P.ink, 0.8)}
-    ${circ(10.4, -20, 0.9, P.ink)}
-    ${pth('M6 -23 l2 -6 M2.5 -23 l-1 -6 M9.5 -23 l3 -5', 'none', P.gold, 2)}
-    ${pth('M-1 -5 C-13 -1 -18 7 -12 13 C-5 9 0 4 3 -1 Z', P.blue, P.ink, 1.2)}
-    ${pth('M2 1 C-6 8 -12 16 -8 22 C0 17 4 10 4 3 Z', P.gold, P.ink, 1.2)}
-    ${pth('M-8 22 C-15 24 -19 30 -17 34 C-10 32 -6 28 -4 23 Z', P.red, P.ink, 1.2)}
-    ${pth('M-2 6 C2 12 0 18 -4 21', 'none', P.ink, 0.9)}
+    ${pth('M-2 4 C-10 -4 -9 -16 1 -20 C11 -19 15 -8 8 2 Z', P.red, P.ink, 1.5)}
+    ${circ(8, -21, 5, P.red, P.ink, 1.3)}
+    ${pth('M12 -22 L19 -20 L12 -18 Z', P.gold, P.ink, 0.9)}
+    ${circ(9.5, -22, 0.9, P.ink)}
+    ${pth('M5 -25 l2 -6 M1.5 -25 l-1 -6 M8.5 -25 l3 -5', 'none', P.gold, 2)}
+    ${pth('M-2 -4 C-14 0 -20 9 -14 15 C-6 11 0 5 4 -1 Z', P.blue, P.ink, 1.3)}
+    ${pth('M3 3 C-5 11 -11 20 -7 26 C2 21 6 13 6 5 Z', P.gold, P.ink, 1.3)}
+    ${pth('M-7 26 C-15 28 -20 35 -17 39 C-9 37 -5 32 -3 27 Z', P.red, P.ink, 1.3)}
+    ${pth('M-4 8 C1 15 0 22 -3 26', 'none', P.ink, 1)}
+    ${pth('M-10 6 C-6 12 -4 18 -5 22', 'none', P.ink, 0.9)}
   </g>`;
 }
 
 /* 장막(3월 광) */
 function curtain() {
   return `
-    ${ln(10, 32, 90, 32, P.ink, 3.4)}
-    ${ln(10, 30, 10, 38, P.ink, 2)}${ln(90, 30, 90, 38, P.ink, 2)}
-    <rect x="18" y="34" width="20" height="58" fill="${P.red}" stroke="${P.ink}" stroke-width="1.4"/>
-    <rect x="39" y="34" width="22" height="58" fill="${P.white}" stroke="${P.ink}" stroke-width="1.4"/>
-    <rect x="62" y="34" width="20" height="58" fill="${P.red}" stroke="${P.ink}" stroke-width="1.4"/>
-    ${[0, 1, 2].map((i) => ln(22 + i * 6, 36, 22 + i * 6, 90, P.white, 1.6)).join('')}
-    ${[0, 1, 2].map((i) => ln(44 + i * 6, 36, 44 + i * 6, 90, P.red, 1.6)).join('')}
-    ${[0, 1, 2].map((i) => ln(66 + i * 6, 36, 66 + i * 6, 90, P.white, 1.6)).join('')}
-    ${pth('M18 92 C28 97 48 97 60 92 C70 88 80 90 82 92', 'none', P.ink, 2)}`;
+    ${ln(8, 30, 92, 30, P.ink, 3.6)}
+    ${ln(8, 27, 8, 37, P.ink, 2.2)}${ln(92, 27, 92, 37, P.ink, 2.2)}
+    <rect x="16" y="32" width="21" height="62" fill="${P.red}" stroke="${P.ink}" stroke-width="1.5"/>
+    <rect x="38" y="32" width="24" height="62" fill="${P.white}" stroke="${P.ink}" stroke-width="1.5"/>
+    <rect x="63" y="32" width="21" height="62" fill="${P.red}" stroke="${P.ink}" stroke-width="1.5"/>
+    ${[0, 1, 2].map((i) => ln(20 + i * 6.5, 34, 20 + i * 6.5, 92, P.white, 1.7)).join('')}
+    ${[0, 1, 2, 3].map((i) => ln(43 + i * 6, 34, 43 + i * 6, 92, P.red, 1.7)).join('')}
+    ${[0, 1, 2].map((i) => ln(67 + i * 6.5, 34, 67 + i * 6.5, 92, P.white, 1.7)).join('')}
+    ${pth('M16 96 C26 102 48 102 62 96 C72 91 82 93 85 96', 'none', P.ink, 2)}`;
 }
 
 /* 다리(5월 열끗) */
 function bridgeDeck() {
   return `
-    ${pth('M4 70 H96', 'none', P.ink, 3.4)}
-    ${[10, 26, 42, 58, 74, 90].map((x) => ln(x, 62, x, 96, P.ink, 3)).join('')}
-    ${ln(4, 62, 96, 62, P.ink, 2.6)}
-    ${pth('M4 96 C20 90 34 100 50 95 C66 90 80 99 96 94', 'none', P.blue2, 2.6)}
-    ${pth('M4 104 C20 99 34 108 50 103 C66 98 80 106 96 101', 'none', P.blue2, 1.8)}`;
+    ${pth('M2 66 H98', 'none', P.ink, 3.6)}
+    ${[8, 24, 40, 56, 72, 88].map((x) => ln(x, 58, x, 92, P.ink, 3.2)).join('')}
+    ${ln(2, 58, 98, 58, P.ink, 2.8)}
+    ${pth('M2 92 C18 86 32 96 48 91 C64 86 78 95 98 90', 'none', P.blue2, 2.8)}
+    ${pth('M2 100 C18 95 32 104 48 99 C64 94 78 102 98 97', 'none', P.blue2, 2)}`;
 }
 
 /* 술잔(9월 열끗) */
 function sakeCup(cx, cy, s = 1) {
   return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    ${pth('M-16 -6 H16 L11 10 H-11 Z', P.gold, P.ink, 1.5)}
-    ${pth('M-16 -6 H16', 'none', P.red, 3)}
-    ${pth('M-11 1 H11', 'none', P.goldD, 1.2)}
-    ${pth('M-6 10 H6', 'none', P.ink, 2.4)}
-    ${circ(-4, -1, 2, P.white, P.goldD, 0.8)}${circ(4, -1, 2, P.white, P.goldD, 0.8)}
-    ${pth('M-2 24 C-8 18 -4 12 0 10 C4 12 8 18 2 24 Z', 'none', P.silver, 1.2)}
+    ${pth('M-18 -7 H18 L12 13 H-12 Z', P.gold, P.ink, 1.6)}
+    ${pth('M-18 -7 H18', 'none', P.red, 3.6)}
+    ${pth('M-12 2 H12', 'none', P.goldD, 1.3)}
+    ${pth('M-7 13 H7', 'none', P.ink, 2.6)}
+    ${circ(-5, 0, 2.4, P.white, P.goldD, 0.9)}${circ(5, 0, 2.4, P.white, P.goldD, 0.9)}
+    ${pth('M-2 26 C-9 20 -5 13 0 11 C5 13 9 20 2 26 Z', 'none', P.silver, 1.4)}
   </g>`;
 }
 
 /* 국화 */
 function chrysanth(cx, cy, r, petal = P.goldL, core = P.gold) {
   let o = '';
-  for (let i = 0; i < 12; i += 1) {
-    const a = (i * 30) * (Math.PI / 180);
-    o += ell(cx + Math.cos(a) * r * 0.62, cy + Math.sin(a) * r * 0.62, r * 0.34, r * 0.5, petal, i * 30, P.goldD, 0.6);
+  for (let i = 0; i < 14; i += 1) {
+    const a = (i * (360 / 14)) * (Math.PI / 180);
+    o += ell(cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6, r * 0.3, r * 0.52, petal, i * (360 / 14), P.goldD, 0.55);
   }
-  return o + circ(cx, cy, r * 0.34, core, P.goldD, 0.7);
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i * 45 + 20) * (Math.PI / 180);
+    o += ell(cx + Math.cos(a) * r * 0.32, cy + Math.sin(a) * r * 0.32, r * 0.2, r * 0.3, '#f9e7a8', P.goldD, 0.45);
+  }
+  return o + circ(cx, cy, r * 0.24, core, P.goldD, 0.7);
 }
 
-/* 매화 */
+/* 매화 가지 */
 function plumBranch() {
-  return pth('M-4 108 C16 96 26 84 40 74 C52 66 62 58 76 54', 'none', P.brownD, 3.6)
-    + pth('M34 78 C42 72 46 64 48 54', 'none', P.brownD, 2.2)
-    + pth('M56 62 C62 58 66 52 68 44', 'none', P.brownD, 2);
+  return pth('M-4 116 C14 102 24 88 36 76 C46 66 58 58 74 52', 'none', P.brownD, 3.8)
+    + pth('M32 78 C40 70 44 60 46 50', 'none', P.brownD, 2.4)
+    + pth('M54 64 C60 58 64 50 65 42', 'none', P.brownD, 2.2)
+    + pth('M18 100 C22 92 22 84 20 76', 'none', P.brownD, 2);
 }
 
 /* 등나무(4월) */
-function wisteria(x, y, s = 1, n = 4) {
-  let o = pth(`M${x} ${y} C${x + 3} ${y + 12} ${x - 2} ${y + 20} ${x + 1} ${y + 30}`, 'none', P.brownD, 2.2 * s);
+function wisteria(x, y, s = 1, n = 5) {
+  let o = pth(`M${x} ${y} C${x + 4} ${y + 12} ${x - 3} ${y + 22} ${x + 1} ${y + 34}`, 'none', P.greenD, 2.4 * s);
   for (let i = 0; i < n; i += 1) {
-    const yy = y + 8 + i * 5.6;
-    o += ell(x - 3.4, yy, 3.4, 2.6, P.violet2, -12, P.ink, 0.6);
-    o += ell(x + 3.4, yy + 1.6, 3.4, 2.6, P.violet, 12, P.ink, 0.6);
+    const yy = y + 6 + i * 5.8;
+    o += ell(x - 3.8, yy, 3.8, 2.8, P.violet2, -12, P.ink, 0.65);
+    o += ell(x + 3.8, yy + 1.8, 3.8, 2.8, P.violet, 12, P.ink, 0.65);
   }
   return o;
 }
@@ -360,29 +383,29 @@ function wisteria(x, y, s = 1, n = 4) {
 /* 억새(8월) */
 function pampas(x, y, s = 1, flip = false) {
   return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
-    ${pth('M0 30 C2 16 0 6 -2 -4', 'none', P.greenD, 2)}
-    ${pth('M-2 -4 C-9 -10 -8 -20 0 -26 C8 -20 9 -10 2 -4 Z', P.silver, P.ink, 1)}
-    ${[-4, 0, 4].map((dx) => ln(-2 + dx * 0.4, -8, -2 + dx, -24, 'rgba(90,95,100,.55)', 0.9)).join('')}
-    ${pth('M0 30 C-4 20 -10 16 -14 10', 'none', P.green2, 1.4)}
-    ${pth('M0 30 C4 20 10 16 14 12', 'none', P.green2, 1.4)}
+    ${pth('M0 32 C3 18 0 6 -3 -4', 'none', P.greenD, 2.2)}
+    ${[-5, -2, 1, 4].map((dx) => pth(`M-3 -4 C${-10 + dx} -12 ${-8 + dx} -22 ${dx - 3} -30 C${dx + 4} -22 ${dx + 5} -12 ${-3 + dx} -4 Z`, P.silver, P.ink, 0.9)).join('')}
+    ${[-6, -2, 2, 6].map((dx) => ln(-3 + dx, -8, -3 + dx * 1.6, -27, 'rgba(95,100,105,.5)', 0.9)).join('')}
+    ${pth('M0 32 C-6 22 -13 18 -18 12', 'none', P.green2, 1.6)}
+    ${pth('M0 32 C6 22 13 18 18 14', 'none', P.green2, 1.6)}
   </g>`;
 }
 
 /* 단풍잎 */
 function maple(cx, cy, s = 1, rot = 0, fill = P.red) {
   return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
-    ${pth('M0 -14 L5 -5 L13 -8 L10 1 L17 4 L8 8 L10 16 L2 12 L0 20 L-2 12 L-10 16 L-8 8 L-17 4 L-10 1 L-13 -8 L-5 -5 Z', fill, P.ink, 1.2)}
-    ${pth('M0 -12 V18', 'none', P.brownD, 1.2)}
-    ${pth('M0 2 l7 -5 M0 6 l-7 -5', 'none', P.brownD, 0.9)}
+    ${pth('M0 -15 L4 -6 L11 -10 L9 -1 L17 3 L9 7 L11 15 L3 12 L0 21 L-3 12 L-11 15 L-9 7 L-17 3 L-9 -1 L-11 -10 L-4 -6 Z', fill, P.ink, 1.3)}
+    ${pth('M0 -13 V19', 'none', P.brownD, 1.3)}
+    ${pth('M0 2 l7 -5 M0 7 l-7 -5 M0 -4 l5 -5 M0 -4 l-5 -5', 'none', P.brownD, 0.9)}
   </g>`;
 }
 
 /* 오동잎 */
 function paulownia(cx, cy, s = 1, rot = 0) {
   return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
-    ${pth('M0 18 C-6 12 -16 8 -17 -2 C-16 -10 -6 -14 0 -12 C6 -14 16 -10 17 -2 C16 8 6 12 0 18 Z', P.violet2, P.ink, 1.4)}
-    ${pth('M0 16 V-11', 'none', P.ink, 1.1)}
-    ${pth('M0 6 l-9 -6 M0 6 l9 -6 M0 -1 l-7 -7 M0 -1 l7 -7', 'none', P.ink, 0.9)}
+    ${pth('M0 19 C-7 13 -18 8 -19 -3 C-18 -12 -7 -16 0 -13 C7 -16 18 -12 19 -3 C18 8 7 13 0 19 Z', P.violet2, P.ink, 1.5)}
+    ${pth('M0 17 V-12', 'none', P.ink, 1.2)}
+    ${pth('M0 6 l-10 -7 M0 6 l10 -7 M0 -1 l-8 -8 M0 -1 l8 -8 M0 12 l-6 -5 M0 12 l6 -5', 'none', P.ink, 0.95)}
   </g>`;
 }
 
@@ -391,308 +414,335 @@ function rainStreaks(x1 = 6, y1 = 26, x2 = 94, y2 = 30, n = 8, col = P.blue2) {
   let o = '';
   for (let i = 0; i < n; i += 1) {
     const x = x1 + ((x2 - x1) / (n - 1)) * i;
-    o += ln(x, y1 + (i % 3) * 6, x - 5, y1 + 16 + (i % 3) * 6, col, 1.6);
+    o += ln(x, y1 + (i % 3) * 7, x - 5, y1 + 17 + (i % 3) * 7, col, 1.7);
   }
   return o;
 }
 function umbrellaMan(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-22 -6 C-22 -22 0 -30 16 -20 L16 -6 Z', P.red, P.ink, 1.5)}
-    ${ln(-22, -6, 16, -6, P.ink, 1.6)}
-    ${[0, 1, 2].map((i) => pth(`M${-16 + i * 12} -8 C${-18 + i * 12} -18 ${-10 + i * 12} -22 ${-8 + i * 12} -12`, 'none', P.ink, 0.8)).join('')}
-    ${ln(0, -24, 0, -5, P.ink, 1.8)}
-    ${pth('M-6 0 C-9 8 -7 16 0 18 L9 16 C10 8 7 3 4 0 Z', P.gold, P.ink, 1.3)}
-    ${circ(1, -2.5, 3.4, '#f2d3a8', P.ink, 1.1)}
-    ${pth('M-3 -5 C0 -9 6 -9 8 -6', P.silver, P.ink, 1)}
-    ${pth('M-6 18 l-4 8 M4 18 l2 8', 'none', P.ink, 1.6)}
+    ${pth('M-24 -4 C-24 -22 0 -31 17 -20 L17 -4 Z', P.red, P.ink, 1.6)}
+    ${ln(-24, -4, 17, -4, P.ink, 1.7)}
+    ${[0, 1, 2].map((i) => pth(`M${-18 + i * 13} -6 C${-20 + i * 13} -18 ${-11 + i * 13} -23 ${-9 + i * 13} -10`, 'none', P.ink, 0.85)).join('')}
+    ${ln(0, -25, 0, -3, P.ink, 2)}
+    ${pth('M-7 2 C-10 11 -8 19 0 21 L10 19 C11 11 8 6 4 2 Z', P.gold, P.ink, 1.4)}
+    ${circ(1, -1, 3.6, '#f2d3a8', P.ink, 1.2)}
+    ${pth('M-4 -4 C-1 -9 6 -9 9 -6', P.silver, P.ink, 1.1)}
+    ${pth('M-7 21 l-4 9 M4 21 l2 9', 'none', P.ink, 1.7)}
   </g>`;
 }
 function willow(x, y, s = 1) {
-  return pth(`M${x} ${y} C${x - 6} ${y + 12} ${x + 6} ${y + 22} ${x} ${y + 34}`, 'none', P.green, 1.8 * s)
-    + pth(`M${x + 8} ${y + 2} C${x + 14} ${y + 14} ${x + 6} ${y + 24} ${x + 10} ${y + 34}`, 'none', P.green2, 1.6 * s);
+  return pth(`M${x} ${y} C${x - 7} ${y + 12} ${x + 7} ${y + 22} ${x} ${y + 34}`, 'none', P.green, 1.9 * s)
+    + pth(`M${x + 8} ${y + 2} C${x + 15} ${y + 14} ${x + 6} ${y + 24} ${x + 11} ${y + 34}`, 'none', P.green2, 1.7 * s)
+    + pth(`M${x - 7} ${y + 4} C${x - 13} ${y + 16} ${x - 5} ${y + 24} ${x - 9} ${y + 34}`, 'none', P.green2, 1.5 * s);
+}
+
+/* 배경 원 (인쇄 느낌) */
+function wash(cx, cy, r, col = '#ffffff', op = 0.55) {
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" opacity="${op}"/>`;
 }
 
 /* ══ 월별 그림 ═════════════════════════════════════════════ */
-/* 각 함수는 카드 종류에 맞춰 장면을 고른다. */
-
 function m1(c) {
   const bough = `
-    ${pth('M-4 70 C16 66 34 60 54 58 C74 56 88 60 104 56', 'none', P.brown, 5.4)}
-    ${pth('M-2 60 C18 56 32 50 50 48', 'none', P.brown, 2.4)}
-    ${pineTuft(12, 58, 1.05)} ${pineTuft(34, 52, 1.15)} ${pineTuft(60, 53, 1.1)} ${pineTuft(86, 52, 1.0)}
-    ${pineTuft(24, 42, 0.85)} ${pineTuft(74, 40, 0.8)}`;
+    ${pth('M-6 74 C16 68 34 62 54 60 C76 58 90 62 106 58', 'none', P.brown, 5.8)}
+    ${pth('M-4 62 C16 57 30 51 48 49', 'none', P.brown, 2.6)}
+    ${pineTuft(10, 60, 1.05)} ${pineTuft(32, 54, 1.2)} ${pineTuft(58, 54, 1.15)} ${pineTuft(88, 54, 1.05)}
+    ${pineTuft(22, 42, 0.9)} ${pineTuft(72, 40, 0.85)}`;
   if (c.kind === 'gwang') {
-    return `${circ(76, 40, 16, P.red)}${circ(76, 40, 16, 'none', P.deep, 1.4)}
+    return `${wash(50, 74, 46, '#fff8e2', 0.7)}
+      ${circ(78, 44, 17, P.red)}${circ(78, 44, 17, 'none', P.deep, 1.5)}
+      ${pth('M78 27 A17 17 0 0 1 78 61', 'none', 'rgba(255,255,255,.35)', 1.2)}
       ${bough}
-      ${crane(44, 54, 0.95)}
-      ${circ(26, 34, 2.2, P.goldL)} ${circ(88, 26, 1.6, P.goldL)}`;
+      ${crane(40, 50, 1.0)}
+      ${circ(20, 32, 2.4, P.goldL)} ${circ(92, 30, 1.8, P.goldL)} ${circ(30, 96, 2, P.goldL)}`;
   }
   if (c.kind === 'tti') {
-    return `${bough}${pineTuft(20, 108, 0.8)}${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
+    return `${bough}${pineTuft(18, 110, 0.85)}${circ(30, 108, 3.4, P.red)}${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M-2 118 C20 104 32 88 44 74 C52 64 60 56 70 50', 'none', P.brown, 4.2)}
-      ${pineTuft(18, 100, 0.95)} ${pineTuft(36, 82, 0.9)} ${pineTuft(56, 62, 0.85)}
-      ${circ(28, 92, 3.4, P.red)} ${circ(46, 74, 3, P.red)} ${circ(66, 54, 2.6, P.red)}`;
+    return `${pth('M-4 122 C18 106 30 90 42 76 C50 66 58 58 68 52', 'none', P.brown, 4.6)}
+      ${pineTuft(14, 104, 1)} ${pineTuft(34, 84, 0.95)} ${pineTuft(56, 64, 0.9)}
+      ${circ(26, 94, 3.6, P.red)} ${circ(44, 76, 3.2, P.red)} ${circ(64, 56, 2.8, P.red)}
+      ${circ(88, 100, 2.6, P.goldL)}`;
   }
-  return `${pth('M104 30 C84 44 70 58 56 76 C46 88 30 100 4 116', 'none', P.brown, 4)}
-    ${pineTuft(84, 44, 0.95)} ${pineTuft(62, 66, 0.9)} ${pineTuft(34, 92, 1)}
-    ${circ(74, 54, 3.2, P.red)} ${circ(48, 80, 3, P.red)} ${circ(20, 104, 2.8, P.red)}`;
+  return `${pth('M104 28 C84 44 70 58 56 76 C46 88 28 102 2 118', 'none', P.brown, 4.4)}
+    ${pineTuft(84, 42, 1)} ${pineTuft(62, 66, 0.95)} ${pineTuft(32, 94, 1.05)}
+    ${circ(74, 52, 3.4, P.red)} ${circ(46, 82, 3.2, P.red)} ${circ(18, 106, 3, P.red)}
+    ${circ(18, 60, 2.4, P.goldL)}`;
 }
 
 function m2(c) {
-  const br = `${plumBranch()}
-    ${bloom(44, 72, 11, P.pink2, P.red, 5, 12)}
-    ${bloom(70, 50, 9, P.pink2, P.red, 5, 0)}
-    ${bloom(56, 60, 7.5, P.white, P.red, 5, 24)}
-    ${circ(30, 86, 2.6, P.red)}${circ(62, 42, 2.2, P.red)}`;
   if (c.kind === 'yeol') {
-    return `${br}${smallBird(52, 44, 1.05, '#c8d94a', P.brownD, -8)}`;
+    return `${wash(50, 76, 44, '#fff9ec', 0.6)}
+      ${plumBranch()}
+      ${bloom(40, 78, 12, P.pink2, P.red, 5, 12)}
+      ${bloom(68, 50, 10, P.pink2, P.red, 5, 0)}
+      ${bloom(22, 102, 9, P.white, P.red, 5, 24)}
+      ${bloom(58, 64, 7, P.white, P.red, 5, 8)}
+      ${circ(30, 88, 2.6, P.red)}${circ(64, 42, 2.2, P.red)}
+      ${smallBird(52, 34, 1.0, '#cbd94a', P.brownD, -6)}`;
   }
   if (c.kind === 'tti') {
-    return `${plumBranch()}${bloom(20, 96, 8, P.pink2, P.red, 5, 10)}${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
+    return `${plumBranch()}${bloom(18, 98, 9, P.pink2, P.red, 5, 10)}${bloom(86, 44, 8, P.white, P.red, 5, 0)}
+      ${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M96 26 C78 40 68 52 58 68 C50 80 38 92 22 102', 'none', P.brownD, 3.4)}
-      ${bloom(70, 40, 10, P.pink2, P.red, 5, 8)}
-      ${bloom(52, 62, 9, P.white, P.red, 5, 20)}
-      ${bloom(30, 88, 8.5, P.pink2, P.red, 5, 0)}
-      ${circ(60, 52, 2.4, P.red)}${circ(40, 76, 2.2, P.red)}`;
+    return `${pth('M98 24 C80 40 70 52 60 68 C52 80 40 92 22 102', 'none', P.brownD, 3.6)}
+      ${bloom(76, 40, 11, P.pink2, P.red, 5, 8)}
+      ${bloom(54, 66, 10, P.white, P.red, 5, 20)}
+      ${bloom(30, 90, 9.5, P.pink2, P.red, 5, 0)}
+      ${circ(64, 54, 2.6, P.red)}${circ(42, 78, 2.4, P.red)}`;
   }
-  return `${pth('M4 112 C24 100 34 86 46 70 C54 58 64 46 78 38', 'none', P.brownD, 3.2)}
-    ${bloom(22, 98, 9, P.pink2, P.red, 5, 14)}
-    ${bloom(44, 74, 10, P.white, P.red, 5, 0)}
-    ${bloom(66, 46, 8, P.pink2, P.red, 5, 20)}
-    ${circ(34, 86, 2.2, P.red)}${circ(56, 58, 2.6, P.red)}`;
+  return `${pth('M2 114 C24 102 34 88 46 72 C54 60 64 48 78 40', 'none', P.brownD, 3.4)}
+    ${bloom(20, 100, 10, P.pink2, P.red, 5, 14)}
+    ${bloom(44, 76, 11, P.white, P.red, 5, 0)}
+    ${bloom(68, 46, 9, P.pink2, P.red, 5, 20)}
+    ${circ(34, 88, 2.4, P.red)}${circ(58, 60, 2.6, P.red)}`;
 }
 
 function m3(c) {
   if (c.kind === 'gwang') {
-    return `${curtain()}
-      ${cherryBlossom(16, 62, 10, 0)}${cherryBlossom(84, 68, 9, 20)}${cherryBlossom(28, 100, 8, 10)}
-      ${pth('M10 56 C18 52 24 54 26 58', 'none', P.brown, 2.2)}`;
+    return `${wash(50, 70, 46, '#fff6f8', 0.55)}
+      ${curtain()}
+      ${cherryBlossom(14, 64, 11, 0)}${cherryBlossom(86, 70, 10, 20)}${cherryBlossom(24, 104, 9, 10)}
+      ${pth('M4 52 C14 46 22 48 26 54', 'none', P.brown, 2.4)}
+      ${pth('M96 58 C86 52 78 54 74 60', 'none', P.brown, 2.4)}`;
   }
   if (c.kind === 'tti') {
-    return `${pth('M96 30 C78 44 66 56 56 70 C46 84 32 96 12 106', 'none', P.brown, 3)}
-      ${cherryBlossom(78, 44, 9, 12)}${cherryBlossom(52, 74, 8.5, 0)}
+    return `${pth('M96 30 C78 44 66 56 56 70 C46 84 30 98 10 108', 'none', P.brown, 3.2)}
+      ${cherryBlossom(78, 44, 10, 12)}${cherryBlossom(50, 76, 9.5, 0)}
       ${ribbon(TTI_COLOR.hong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M-2 110 C20 96 32 82 46 68 C56 58 66 48 80 42', 'none', P.brown, 2.8)}
-      ${cherryBlossom(18, 96, 9, 0)}${cherryBlossom(46, 72, 10, 18)}${cherryBlossom(74, 46, 8, 6)}
-      ${circ(34, 84, 1.8, P.pink)}${circ(60, 58, 1.8, P.pink)}`;
+    return `${pth('M-4 112 C20 98 32 82 46 68 C56 58 66 48 80 42', 'none', P.brown, 3)}
+      ${cherryBlossom(16, 98, 10, 0)}${cherryBlossom(46, 72, 11, 18)}${cherryBlossom(74, 46, 9, 6)}
+      ${circ(32, 86, 2, P.pink)}${circ(60, 58, 2, P.pink)}`;
   }
-  return `${pth('M100 34 C84 48 72 60 60 74 C48 88 32 98 14 108', 'none', P.brown, 2.8)}
-    ${cherryBlossom(84, 48, 8.5, 0)}${cherryBlossom(58, 76, 10, 20)}${cherryBlossom(24, 98, 9, 8)}
-    ${circ(70, 62, 1.8, P.pink)}${circ(40, 88, 1.8, P.pink)}`;
+  return `${pth('M100 34 C84 48 72 60 60 74 C48 88 30 100 12 110', 'none', P.brown, 3)}
+    ${cherryBlossom(84, 48, 9.5, 0)}${cherryBlossom(58, 78, 11, 20)}${cherryBlossom(22, 100, 10, 8)}
+    ${circ(70, 62, 2, P.pink)}${circ(40, 90, 2, P.pink)}`;
 }
 
 function m4(c) {
   if (c.kind === 'yeol') {
-    return `${pth('M100 24 C82 38 70 50 58 62', 'none', P.brownD, 3.6)}
-      ${wisteria(74, 34, 1.1, 5)}${wisteria(56, 46, 1, 4)}
-      ${pth('M-2 26 C14 34 22 44 30 56', 'none', P.green, 2)}
-      ${smallBird(58, 88, 1.15, '#8d7f6a', P.brownD, 10)}`;
+    return `${wash(50, 70, 44, '#fbf7ff', 0.5)}
+      ${pth('M100 22 C84 36 74 44 62 58', 'none', P.brownD, 3.8)}
+      ${pth('M-4 24 C12 32 20 42 28 54', 'none', P.green, 2.2)}
+      ${wisteria(76, 32, 1.15, 6)}${wisteria(58, 44, 1.05, 5)}
+      ${ell(20, 60, 12, 5, P.green2, -30, P.ink, 1)}
+      ${smallBird(46, 88, 1.1, '#9c8d76', P.brownD, 12, true)}`;
   }
   if (c.kind === 'tti') {
-    return `${pth('M100 26 C84 40 72 50 62 62', 'none', P.brownD, 3)}
-      ${wisteria(76, 36, 1, 4)}${wisteria(58, 48, 0.9, 3)}
-      ${ell(24, 100, 12, 6, P.green2, -26, P.ink, 1)}${ell(38, 108, 12, 6, P.green, -10, P.ink, 1)}
+    return `${pth('M100 26 C84 40 72 50 62 62', 'none', P.brownD, 3.2)}
+      ${wisteria(76, 36, 1.05, 5)}${wisteria(58, 48, 0.95, 4)}
+      ${ell(22, 100, 13, 6, P.green2, -26, P.ink, 1)}${ell(38, 108, 13, 6, P.green, -10, P.ink, 1)}
       ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M98 28 C84 42 74 54 66 68', 'none', P.brownD, 3)}
-      ${wisteria(82, 38, 1, 4)}
-      ${ell(30, 86, 13, 6, P.green2, -30, P.ink, 1)}${ell(46, 100, 13, 6, P.green, -12, P.ink, 1)}
-      ${ell(24, 108, 11, 5, P.green, -40, P.ink, 1)}`;
+    return `${pth('M98 26 C84 40 74 52 66 66', 'none', P.brownD, 3.2)}
+      ${wisteria(82, 36, 1.05, 5)}${wisteria(64, 50, 0.95, 4)}
+      ${ell(28, 84, 14, 6.5, P.green2, -30, P.ink, 1)}${ell(46, 100, 14, 6.5, P.green, -12, P.ink, 1)}
+      ${ell(22, 108, 12, 5.5, P.green, -40, P.ink, 1)}`;
   }
-  return `${pth('M4 30 C20 44 28 58 34 74', 'none', P.brownD, 3)}
-    ${wisteria(18, 40, 1, 4)}
-    ${ell(60, 96, 13, 6, P.green2, -24, P.ink, 1)}${ell(76, 108, 12, 6, P.green, -8, P.ink, 1)}
-    ${ell(46, 110, 11, 5, P.green, -34, P.ink, 1)}`;
+  return `${pth('M4 28 C20 42 28 56 34 72', 'none', P.brownD, 3.2)}
+    ${wisteria(18, 38, 1.05, 5)}${wisteria(34, 54, 0.95, 4)}
+    ${ell(62, 94, 14, 6.5, P.green2, -24, P.ink, 1)}${ell(78, 108, 13, 6, P.green, -8, P.ink, 1)}
+    ${ell(46, 110, 12, 5.5, P.green, -34, P.ink, 1)}`;
 }
 
 function m5(c) {
   if (c.kind === 'yeol') {
-    return `${bridgeDeck()}
-      ${pth('M4 112 C6 96 10 84 16 72', 'none', P.green, 2)}
-      ${ell(8, 108, 12, 4, P.green, -14, P.ink, 1)}
-      ${bloom(22, 60, 10, P.violet2, P.goldL, 5, 10)}
-      ${pth('M18 74 C20 82 20 90 18 98', 'none', P.greenD, 1.6)}
-      ${[0, 1, 2].map((i) => ell(16 + i * 5, 84 + i * 10, 3, 9, P.green, -12 + i * 12, P.ink, 0.7)).join('')}`;
+    return `${wash(50, 76, 44, '#f7fbfa', 0.5)}
+      ${bridgeDeck()}
+      ${pth('M-4 118 C2 100 6 84 10 70', 'none', P.green, 2.2)}
+      ${ell(6, 112, 13, 4.4, P.green, -14, P.ink, 1)}
+      ${bloom(24, 58, 11, P.violet2, P.goldL, 5, 10)}
+      ${pth('M22 70 C24 80 24 90 22 100', 'none', P.greenD, 1.8)}
+      ${[0, 1, 2].map((i) => ell(18 + i * 6, 84 + i * 10, 3.2, 10, P.green, -12 + i * 14, P.ink, 0.8)).join('')}`;
   }
   if (c.kind === 'tti') {
-    return `${[0, 1, 2].map((i) => ell(18 + i * 6, 96 + i * 10, 3.4, 11, P.green, -14 + i * 14, P.ink, 0.8)).join('')}
-      ${bloom(84, 44, 10, P.violet2, P.goldL, 5, 0)}
-      ${pth('M84 54 C82 64 80 72 78 82', 'none', P.greenD, 1.6)}
+    return `${[0, 1, 2].map((i) => ell(16 + i * 7, 96 + i * 10, 3.6, 12, P.green, -14 + i * 14, P.ink, 0.9)).join('')}
+      ${bloom(84, 42, 11, P.violet2, P.goldL, 5, 0)}
+      ${pth('M84 54 C82 64 80 72 78 82', 'none', P.greenD, 1.8)}
       ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${[0, 1, 2, 3].map((i) => ell(30 + i * 12, 100 - i * 6, 3.6, 13, P.green, -20 + i * 16, P.ink, 0.8)).join('')}
-      ${pth('M24 118 C40 104 54 92 70 84', 'none', P.greenD, 1.6)}
-      ${bloom(26, 84, 8, P.violet2, P.goldL, 5, 10)}`;
+    return `${[0, 1, 2, 3].map((i) => ell(28 + i * 13, 102 - i * 7, 3.8, 14, P.green, -20 + i * 16, P.ink, 0.9)).join('')}
+      ${pth('M22 120 C40 106 54 92 70 84', 'none', P.greenD, 1.8)}
+      ${bloom(24, 82, 9, P.violet2, P.goldL, 5, 10)}`;
   }
-  return `${[0, 1, 2, 3].map((i) => ell(60 + i * 10, 96 - i * 8, 3.4, 12, P.green, 16 - i * 14, P.ink, 0.8)).join('')}
-    ${pth('M96 116 C82 104 70 94 56 86', 'none', P.greenD, 1.6)}
-    ${bloom(84, 78, 8, P.violet2, P.goldL, 5, 0)}`;
+  return `${[0, 1, 2, 3].map((i) => ell(58 + i * 11, 98 - i * 8, 3.6, 13, P.green, 16 - i * 14, P.ink, 0.9)).join('')}
+    ${pth('M96 118 C82 106 70 96 54 88', 'none', P.greenD, 1.8)}
+    ${bloom(86, 76, 9, P.violet2, P.goldL, 5, 0)}`;
 }
 
 function m6(c) {
   const peony = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${bloom(0, 0, 15, P.pink, P.deep, 7, 0)}
-    ${bloom(0, 0, 9.5, '#f48fa4', P.red, 6, 20)}
-    ${circ(0, 0, 3.4, P.goldL, P.goldD, 0.7)}
-    ${ell(-13, 13, 9, 4.5, P.green, 28, P.ink, 1)}
-    ${ell(9, 15, 9, 4.5, P.green2, -20, P.ink, 1)}
+    ${bloom(0, 0, 16, P.pink, P.deep, 8, 0)}
+    ${bloom(0, 0, 10.5, '#f48fa4', P.red, 7, 22)}
+    ${bloom(0, 0, 5.5, '#fbd0d8', P.red, 5, 10)}
+    ${ell(-14, 14, 10, 5, P.green, 28, P.ink, 1)}
+    ${ell(10, 16, 10, 5, P.green2, -20, P.ink, 1)}
   </g>`;
   if (c.kind === 'yeol') {
-    return `${peony(42, 78, 1.25, -6)}${butterfly(76, 40, 1.15, P.gold)}
-      ${pth('M76 52 C70 60 62 66 54 70', 'none', P.ink, 1)}`;
+    return `${wash(50, 76, 44, '#fff8f7', 0.5)}
+      ${peony(40, 82, 1.3, -6)}${butterfly(76, 40, 1.2, P.gold)}
+      ${pth('M76 54 C70 62 62 68 54 72', 'none', P.ink, 1)}`;
   }
   if (c.kind === 'tti') {
-    return `${ell(22, 100, 12, 6, P.green, -24, P.ink, 1)}${ell(38, 108, 12, 6, P.green2, -8, P.ink, 1)}
-      ${peony(78, 44, 0.8, 10)}
+    return `${ell(20, 102, 13, 6.5, P.green, -24, P.ink, 1)}${ell(38, 110, 13, 6.5, P.green2, -8, P.ink, 1)}
+      ${peony(80, 44, 0.85, 10)}
       ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${ell(30, 96, 13, 6.5, P.green, -28, P.ink, 1)}${ell(48, 108, 13, 6.5, P.green2, -6, P.ink, 1)}
-      ${ell(24, 112, 11, 5.5, P.green, -38, P.ink, 1)}
-      ${pth('M28 92 C34 84 40 80 48 78', 'none', P.greenD, 1.6)}
-      ${circ(50, 76, 4, P.pink, P.ink, 0.8)}`;
+    return `${ell(28, 94, 14, 7, P.green, -28, P.ink, 1)}${ell(48, 108, 14, 7, P.green2, -6, P.ink, 1)}
+      ${ell(22, 114, 12, 6, P.green, -38, P.ink, 1)}
+      ${pth('M28 90 C34 82 40 78 48 76', 'none', P.greenD, 1.8)}
+      ${circ(50, 74, 5, P.pink, P.ink, 0.9)}${circ(50, 74, 2, P.deep)}`;
   }
-  return `${ell(64, 94, 13, 6.5, P.green2, 24, P.ink, 1)}${ell(46, 108, 12, 6, P.green, 6, P.ink, 1)}
-    ${ell(70, 112, 11, 5.5, P.green, 36, P.ink, 1)}
-    ${pth('M64 90 C58 84 52 82 44 80', 'none', P.greenD, 1.6)}
-    ${circ(42, 78, 4, P.pink, P.ink, 0.8)}`;
+  return `${ell(66, 92, 14, 7, P.green2, 24, P.ink, 1)}${ell(46, 108, 13, 6.5, P.green, 6, P.ink, 1)}
+    ${ell(72, 114, 12, 6, P.green, 36, P.ink, 1)}
+    ${pth('M66 88 C60 82 54 80 46 78', 'none', P.greenD, 1.8)}
+    ${circ(42, 76, 5, P.pink, P.ink, 0.9)}${circ(42, 76, 2, P.deep)}`;
 }
 
 function m7(c) {
   const clover = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M0 20 C-2 8 -2 0 0 -8', 'none', P.greenD, 1.8)}
-    ${[0, 1, 2, 3, 4].map((i) => circ(-7 + (i % 3) * 7, 14 - i * 5, 2.6, i % 2 ? P.pink : P.pink2)).join('')}
-    ${[0, 1, 2].map((i) => ell(7 - i * 6, 6 + i * 6, 5, 2.4, P.green2, 24 - i * 20, P.ink, 0.7)).join('')}
+    ${pth('M0 22 C-3 10 -2 2 0 -8', 'none', P.greenD, 2)}
+    ${[0, 1, 2, 3, 4, 5].map((i) => {
+    const yy = 16 - i * 4.4;
+    const xx = (i % 2 ? 4 : -4) * (1 - i * 0.06);
+    return circ(xx, yy, 2.7, i % 2 ? P.pink : P.pink2, P.ink, 0.6);
+  }).join('')}
+    ${[0, 1, 2, 3].map((i) => ell(7 - i * 5, 4 + i * 5, 5.5, 2.6, i % 2 ? P.green : P.green2, 26 - i * 22, P.ink, 0.7)).join('')}
   </g>`;
   if (c.kind === 'yeol') {
-    return `${clover(20, 56, 1.2, -14)}${clover(80, 100, 1.1, 12)}
-      ${boar(52, 84, 1.0)}`;
+    return `${wash(50, 76, 44, '#fdf8fc', 0.5)}
+      ${clover(18, 56, 1.3, -14)}${clover(84, 100, 1.2, 12)}
+      ${boar(52, 86, 1.05)}`;
   }
   if (c.kind === 'tti') {
-    return `${clover(20, 50, 1.1, -14)}${clover(84, 46, 1, 14)}
+    return `${clover(18, 48, 1.2, -14)}${clover(86, 44, 1.1, 14)}
       ${ribbon(TTI_COLOR.cho, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${clover(28, 76, 1.3, -10)}${clover(72, 108, 1.1, 10)}
-      ${pth('M26 108 C44 100 58 88 70 76', 'none', P.greenD, 1.4)}`;
+    return `${clover(30, 72, 1.4, -10)}${clover(74, 104, 1.2, 10)}
+      ${pth('M26 112 C46 104 60 92 72 78', 'none', P.greenD, 1.6)}`;
   }
-  return `${clover(74, 68, 1.3, 12)}${clover(28, 108, 1.1, -8)}
-    ${pth('M74 106 C60 98 48 88 36 78', 'none', P.greenD, 1.4)}`;
+  return `${clover(72, 66, 1.4, 12)}${clover(26, 106, 1.2, -8)}
+    ${pth('M72 108 C58 100 46 90 34 80', 'none', P.greenD, 1.6)}`;
 }
 
 function m8(c) {
   if (c.kind === 'gwang') {
-    return `${circ(64, 52, 23, '#f7ecc0')}${circ(64, 52, 23, 'none', '#d8bd6a', 1.6)}
-      ${pth('M64 29 A23 23 0 0 1 64 75', 'none', 'rgba(255,255,255,.55)', 1.2)}
-      ${pth('M-4 106 C18 94 34 100 52 108 C70 116 88 106 104 100', 'none', '#2b3a30', 5)}
-      ${pampas(16, 92, 1.15)}${pampas(36, 100, 1, true)}${pampas(84, 96, 1.05)}`;
+    return `${wash(66, 52, 30, '#fffdf0', 0.85)}
+      ${circ(66, 52, 24, '#f8eec4')}${circ(66, 52, 24, 'none', '#d9bd68', 1.6)}
+      ${pth('M66 28 A24 24 0 0 1 66 76', 'none', 'rgba(255,255,255,.6)', 1.4)}
+      ${pth('M-6 104 C16 92 32 98 50 106 C68 114 86 104 106 98', 'none', '#2b3a30', 5.4)}
+      ${pampas(14, 90, 1.25)}${pampas(34, 100, 1.1, true)}${pampas(86, 94, 1.15)}`;
   }
   if (c.kind === 'yeol') {
     const goose = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-      ${pth('M-9 0 C-5 -5 4 -5 8 0 C4 4 -5 4 -9 0 Z', P.gray, P.ink, 1.1)}
-      ${pth('M8 0 L15 -5 L10 0 L15 4 Z', P.gray, P.ink, 1)}
-      ${circ(-9, -1, 2, P.gray, P.ink, 0.8)}
-      ${pth('M-11 -1 L-14 -0.5', 'none', P.gold, 1.4)}
-      ${pth('M-3 -2 C1 -6 5 -5 6 -2', P.white, P.ink, 0.6)}
+      ${pth('M-13 2 C-7 -7 -1 -6 0 0 C1 -6 7 -7 13 2', 'none', P.ink, 2.4)}
+      ${ell(0, 2, 6, 2.4, P.gray, 0, P.ink, 1)}
+      ${circ(5.6, 0.6, 2, P.gray, P.ink, 0.9)}
+      ${pth('M7.4 0.6 L11 1.6', 'none', P.gold, 1.6)}
+      ${pth('M-6 2 l-5 2', 'none', P.ink, 1.3)}
     </g>`;
-    return `${pampas(14, 104, 1.1)}${pampas(88, 108, 1, true)}
-      ${goose(46, 40, 1.3, -10)}${goose(72, 54, 1.15, -10)}${goose(26, 56, 1.1, -10)}
-      ${goose(58, 68, 1, -10)}`;
+    return `${wash(50, 60, 44, '#fbfcff', 0.55)}
+      ${pampas(12, 106, 1.15)}${pampas(88, 110, 1.05, true)}
+      ${goose(44, 38, 1.25, -12)}${goose(70, 52, 1.1, -12)}${goose(24, 54, 1.05, -12)}
+      ${goose(56, 68, 0.95, -12)}${goose(78, 80, 0.85, -12)}`;
   }
   if (c.art === 'p0') {
-    return `${pampas(30, 100, 1.35)}${pampas(62, 108, 1.2, true)}
-      ${pth('M30 126 C40 116 52 110 64 106', 'none', P.greenD, 1.4)}`;
+    return `${pampas(28, 98, 1.45)}${pampas(64, 108, 1.3, true)}
+      ${pth('M28 126 C40 116 52 110 64 106', 'none', P.greenD, 1.5)}`;
   }
-  return `${pampas(74, 96, 1.35, true)}${pampas(34, 108, 1.15)}
-    ${pth('M74 122 C64 112 50 106 36 102', 'none', P.greenD, 1.4)}`;
+  return `${pampas(72, 94, 1.45, true)}${pampas(32, 108, 1.25)}
+    ${pth('M72 122 C62 112 48 106 34 102', 'none', P.greenD, 1.5)}`;
 }
 
 function m9(c) {
   if (c.kind === 'yeol') {
-    return `${chrysanth(26, 58, 13)}${chrysanth(74, 100, 11, P.goldL, P.gold)}
-      ${sakeCup(48, 80, 1.15)}`;
+    return `${wash(50, 76, 44, '#fffcf0', 0.5)}
+      ${chrysanth(22, 56, 14)}${chrysanth(80, 104, 12)}
+      ${sakeCup(50, 82, 1.25)}`;
   }
   if (c.kind === 'tti') {
-    return `${chrysanth(20, 54, 11)}${chrysanth(84, 104, 10)}
+    return `${chrysanth(18, 52, 12)}${chrysanth(86, 106, 11)}
       ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M30 118 C34 104 36 92 34 80', 'none', P.greenD, 2)}
-      ${chrysanth(34, 70, 13)}
-      ${ell(22, 104, 8, 3.6, P.green, -30, P.ink, 0.8)}${ell(46, 106, 8, 3.6, P.green2, 26, P.ink, 0.8)}`;
+    return `${pth('M30 120 C34 106 36 94 34 82', 'none', P.greenD, 2.2)}
+      ${chrysanth(34, 68, 15)}
+      ${ell(20, 106, 9, 4, P.green, -30, P.ink, 0.9)}${ell(48, 108, 9, 4, P.green2, 26, P.ink, 0.9)}`;
   }
-  return `${pth('M68 118 C64 104 62 92 64 80', 'none', P.greenD, 2)}
-    ${chrysanth(64, 68, 12.5)}
-    ${ell(78, 104, 8, 3.6, P.green, 30, P.ink, 0.8)}${ell(52, 106, 8, 3.6, P.green2, -26, P.ink, 0.8)}`;
+  return `${pth('M68 120 C64 106 62 94 64 82', 'none', P.greenD, 2.2)}
+    ${chrysanth(64, 66, 14)}
+    ${ell(80, 106, 9, 4, P.green, 30, P.ink, 0.9)}${ell(50, 108, 9, 4, P.green2, -26, P.ink, 0.9)}`;
 }
 
 function m10(c) {
   if (c.kind === 'yeol') {
-    return `${maple(24, 50, 0.95, -12)}${maple(82, 44, 0.85, 22, '#e0533c')}${maple(88, 108, 0.8, 8)}
-      ${deer(50, 92, 1.05)}`;
+    return `${wash(50, 76, 44, '#fff9f4', 0.5)}
+      ${maple(22, 50, 1.05, -12)}${maple(84, 44, 0.95, 22, '#e0533c')}${maple(88, 108, 0.9, 8)}
+      ${deer(50, 92, 1.1)}`;
   }
   if (c.kind === 'tti') {
-    return `${maple(20, 46, 0.9, -16)}${maple(84, 44, 0.85, 18, '#e0533c')}
+    return `${maple(18, 46, 1, -16)}${maple(86, 44, 0.95, 18, '#e0533c')}
       ${ribbon(TTI_COLOR.cheong, { y: 84, rot: -8, h: 18 })}`;
   }
   if (c.art === 'p0') {
-    return `${pth('M22 116 C28 100 36 90 48 82', 'none', P.brownD, 2)}
-      ${maple(50, 74, 1.05, -8)}${maple(26, 104, 0.85, 14, '#e0533c')}`;
+    return `${pth('M22 118 C28 102 36 92 48 84', 'none', P.brownD, 2.2)}
+      ${maple(50, 74, 1.15, -8)}${maple(24, 104, 0.9, 14, '#e0533c')}`;
   }
-  return `${pth('M80 116 C74 100 66 90 54 82', 'none', P.brownD, 2)}
-    ${maple(52, 72, 1.05, 10)}${maple(78, 104, 0.85, -14, '#e0533c')}`;
+  return `${pth('M80 118 C74 102 66 92 54 84', 'none', P.brownD, 2.2)}
+    ${maple(52, 72, 1.15, 10)}${maple(78, 104, 0.9, -14, '#e0533c')}`;
 }
 
 function m11(c) {
   if (c.kind === 'gwang') {
-    return `${pth('M-4 114 C18 100 34 92 52 88 C70 84 88 88 104 84', 'none', P.brown, 4.4)}
-      ${paulownia(24, 92, 1.05, -18)}${paulownia(84, 96, 0.95, 22)}
-      ${phoenix(52, 52, 1.15)}`;
+    return `${wash(50, 66, 46, '#fdf9ff', 0.5)}
+      ${pth('M-6 118 C16 104 32 96 50 92 C70 88 88 92 106 88', 'none', P.brown, 4.8)}
+      ${paulownia(20, 96, 1.1, -18)}${paulownia(88, 98, 1, 22)}
+      ${phoenix(50, 48, 1.15)}`;
   }
   if (c.kind === 'ssangpi') {
-    return `${paulownia(36, 84, 1.15, -14)}${paulownia(66, 92, 1.15, 16)}
+    return `${paulownia(34, 82, 1.2, -14)}${paulownia(68, 92, 1.2, 16)}
       <g transform="rotate(-10 50 118)">
         <rect x="26" y="110" width="48" height="16" rx="3" fill="${P.violet}" stroke="${P.ink}" stroke-width="1.4"/>
         <text x="50" y="122" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">×2</text>
       </g>`;
   }
   if (c.art === 'p0') {
-    return `${pth('M-2 120 C20 106 36 96 54 90', 'none', P.brown, 3)}
-      ${paulownia(42, 94, 1.2, -10)}${paulownia(74, 78, 0.95, 18)}`;
+    return `${pth('M-4 122 C20 108 36 98 54 92', 'none', P.brown, 3.2)}
+      ${paulownia(40, 94, 1.3, -10)}${paulownia(78, 74, 1, 18)}`;
   }
-  return `${pth('M102 118 C82 106 66 98 50 92', 'none', P.brown, 3)}
-    ${paulownia(60, 96, 1.2, 12)}${paulownia(28, 80, 0.95, -16)}`;
+  return `${pth('M104 120 C82 108 66 100 50 94', 'none', P.brown, 3.2)}
+    ${paulownia(62, 96, 1.3, 12)}${paulownia(24, 78, 1, -16)}`;
 }
 
 function m12(c) {
   if (c.kind === 'gwang') {
     return `${rainStreaks(8, 26, 96, 22, 9)}
-      ${willow(10, 96, 1.1)}${willow(90, 92, 1)}
-      ${umbrellaMan(52, 82, 1.05)}
-      ${swallow(78, 116, 0.75, -10)}`;
+      ${willow(10, 94, 1.15)}${willow(90, 90, 1.05)}
+      ${umbrellaMan(52, 84, 1.1)}
+      ${swallow(80, 118, 0.8, -10)}`;
   }
   if (c.kind === 'yeol') {
     return `${rainStreaks(10, 30, 92, 26, 7)}
-      ${pth('M-2 112 C18 104 34 96 52 92 C70 88 88 92 104 88', 'none', P.greenD, 3)}
-      ${swallow(48, 70, 1.5, -12)}
-      ${willow(16, 96, 1)}`;
+      ${pth('M-2 114 C18 106 34 98 52 94 C70 90 88 94 104 90', 'none', P.greenD, 3.4)}
+      ${swallow(50, 70, 1.35, -14)}
+      ${willow(14, 96, 1)}`;
   }
   if (c.kind === 'tti') {
     return `${rainStreaks(10, 30, 92, 26, 7)}
-      ${willow(18, 44, 0.9)}${willow(84, 46, 0.9)}
+      ${willow(16, 42, 0.95)}${willow(86, 44, 0.95)}
       ${ribbon(TTI_COLOR.bi, { y: 84, rot: -8, h: 18 })}`;
   }
   return `${rainStreaks(10, 28, 92, 24, 7)}
-    ${willow(22, 92, 1)}${willow(78, 96, 1)}
-    ${frog(50, 96, 1.1)}
+    ${willow(20, 90, 1.05)}${willow(80, 94, 1.05)}
+    ${frog(50, 92, 1.2)}
     <g transform="rotate(8 50 118)">
       <rect x="28" y="110" width="44" height="16" rx="3" fill="${P.violet}" stroke="${P.ink}" stroke-width="1.4"/>
       <text x="50" y="122" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">×2</text>
@@ -703,9 +753,9 @@ const ART = { 1: m1, 2: m2, 3: m3, 4: m4, 5: m5, 6: m6, 7: m7, 8: m8, 9: m9, 10:
 
 function bonusArt() {
   return `<g transform="translate(50 80)">
-    ${[[0, -16], [14, -6], [12, 12], [-12, 12], [-14, -6]].map(([x, y], i) => bloom(x, y, 9, i % 2 ? P.pink : P.pink2, P.red, 5, 0)).join('')}
-    ${circ(0, 0, 8, P.goldL, P.goldD, 1)}
-    <text x="0" y="4" font-size="10" font-weight="800" fill="${P.deep}" text-anchor="middle" font-family="system-ui,sans-serif">2</text>
+    ${[[0, -18], [16, -6], [13, 13], [-13, 13], [-16, -6]].map(([x, y], i) => bloom(x, y, 10, i % 2 ? P.pink : P.pink2, P.red, 5, 0)).join('')}
+    ${circ(0, 0, 9, P.goldL, P.goldD, 1.2)}
+    <text x="0" y="4.5" font-size="11" font-weight="800" fill="${P.deep}" text-anchor="middle" font-family="system-ui,sans-serif">2</text>
   </g>`;
 }
 
@@ -734,7 +784,6 @@ function typeBadge(card) {
 }
 
 function monthBadge(card) {
-  const m = MONTHS[card.month] || MONTHS[0];
   const isBonus = card.kind === 'bonus';
   const txt = isBonus ? '보' : String(card.month);
   const fs = txt.length > 1 ? 10.6 : 13;
@@ -742,8 +791,6 @@ function monthBadge(card) {
     <rect x="4" y="4" width="18" height="18" rx="4" fill="${isBonus ? P.violet : P.ink}"/>
     <text x="13" y="${isBonus ? 16.4 : 16.8}" font-size="${isBonus ? 9.5 : fs}" font-weight="800" fill="#fff"
           text-anchor="middle" font-family="system-ui,-apple-system,sans-serif">${txt}</text>
-    <text x="13" y="30.4" font-size="6.6" font-weight="700" fill="${P.ink}" opacity=".72"
-          text-anchor="middle" font-family="system-ui,sans-serif">${isBonus ? '보너스' : m.name}</text>
   </g>`;
 }
 
@@ -761,14 +808,13 @@ export function cardSVG(card) {
     </defs>
     <rect x="0" y="0" width="100" height="140" rx="6" fill="${P.paper}"/>
     <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${m.tint}"/>
-    <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="url(#${gid})" opacity=".55"/>
+    <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="url(#${gid})" opacity=".5"/>
     <g>${art}</g>
     <rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="none"
-          stroke="${isG ? P.goldD : 'rgba(70,50,25,.45)'}" stroke-width="${isG ? 2.2 : 1}"/>
+          stroke="${isG ? P.goldD : 'rgba(70,50,25,.42)'}" stroke-width="${isG ? 2.2 : 1}"/>
     ${isG ? `<rect x="5" y="5" width="90" height="130" rx="3" fill="none" stroke="${P.goldL}" stroke-width="1" opacity=".8"/>` : ''}
     ${monthBadge(card)}
     ${typeBadge(card)}
-    ${card.kind === 'bonus' ? '' : ''}
   </svg>`;
 }
 
