@@ -14,9 +14,12 @@
   /* 테스트 초안용 오류 수집기 (화면에는 보이지 않습니다) */
   window.__err = [];
   window.__ready = false;
+  window.__imgErr = [];
   window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG') { window.__imgErr.push(t.getAttribute('src') || ''); return; }
     window.__err.push((e.message || 'error') + ' @' + (e.filename || '') + ':' + (e.lineno || 0));
-  });
+  }, true);
   window.addEventListener('unhandledrejection', function (e) {
     window.__err.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });

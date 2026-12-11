@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>화투패 48장 확인</title>
 <style>
-  body{margin:0;padding:14px 12px 30px;background:#2b2721;color:#e8dcc2;font-family:system-ui,sans-serif}
-  h1{font-size:16px;margin:0 0 4px}
-  .sub{font-size:11.5px;color:#9b8f78;margin:0 0 10px}
-  h2{font-size:13px;margin:16px 0 7px;color:#c9b48a}
-  /* 한눈에 보기 — 48장 전부 */
-  .all{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  body{margin:0 auto;padding:10px 12px 26px;max-width:390px;background:#2b2721;color:#e8dcc2;
+       font-family:system-ui,sans-serif}
+  h1{font-size:15px;margin:0 0 3px}
+  .sub{font-size:11px;color:#9b8f78;margin:0 0 8px;line-height:1.4}
+  h2{font-size:12.5px;margin:14px 0 6px;color:#c9b48a}
+  /* 48장 한눈에 */
+  .all{display:grid;grid-template-columns:repeat(8,1fr);gap:4px 5px}
   .all .it{position:relative;width:100%;aspect-ratio:100/163;border-radius:4px;overflow:hidden;
-           box-shadow:0 1px 5px rgba(0,0,0,.5)}
-  .all .it img,.all .it svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-  .all .cap{font-size:9px;text-align:center;color:#a99c82;margin:2px 0 0}
-  /* 판 위 크기 */
-  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+           box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .all .cap{font-size:9px;text-align:center;color:#a99c82;margin:1px 0 0}
+  /* 크기별 */
+  .row{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
   .row .it{position:relative;width:58px;aspect-ratio:100/163;border-radius:5px;overflow:hidden;
            box-shadow:0 2px 6px rgba(0,0,0,.45)}
-  .row .it img,.row .it svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .row.sm .it{width:30px;border-radius:3px}
   .row.tn .it{width:26px;border-radius:2px}
+  .it img,.it svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 </style>
 </head>
 <body>
-<h1>화투 48장 — 실제 화투 그림(SVG) 확인</h1>
-<p class="sub">위키미디어 공용 SVG Hwatu 48장 · 카드마다 왼쪽 위 월, 오른쪽 위 종류</p>
+<h1>화투 48장 — 실제 화투 그림(SVG)</h1>
+<p class="sub">위키미디어 공용 SVG Hwatu 48장 · 왼쪽 위 월 · 오른쪽 위 종류 · 390px 폭</p>
 
 <div class="all" id="all"></div>
 
-<h2>판 위 크기 (58px) — 1월 광 · 단 · 피부터</h2>
+<h2>판 위 크기 (58px)</h2>
 <div class="row" id="row58"></div>
 
 <h2>먹은 패 크기 (30px)</h2>
@@ -39,6 +39,18 @@
 <h2>겹쳐 보기 (26px)</h2>
 <div class="row tn" id="row26"></div>
 
+<script>
+  /* 오류 수집기 (화면에는 보이지 않음) */
+  window.__err = [];
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG') { window.__err.push('img: ' + (t.getAttribute('src') || '')); return; }
+    window.__err.push((e.message || 'error') + ' @' + (e.filename || '') + ':' + (e.lineno || 0));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__err.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+</script>
 <script type="module">
   import { CARDS, cardSVG } from '../js/deck.js?v=20261212Y';
 
@@ -46,13 +58,22 @@
   const all = document.getElementById('all');
   CARDS.forEach((c) => {
     const d = document.createElement('div');
-    d.innerHTML = `${cell(c)}<div class="cap">${c.month}월 ${c.name.replace(`${c.month}월 `, '')}</div>`;
+    d.innerHTML = `${cell(c)}<div class="cap">${c.month}</div>`;
     all.appendChild(d);
   });
   document.getElementById('row58').innerHTML = CARDS.filter((c) => [1, 2, 3, 8, 11, 12].includes(c.month)).map(cell).join('');
   document.getElementById('row30').innerHTML = CARDS.map(cell).join('');
   document.getElementById('row26').innerHTML = CARDS.map(cell).join('');
-  window.__ready = true;
+
+  /* 그림이 모두 실제로 불러와졌는지 스스로 확인 (깨진 그림 0건 확인용) */
+  const imgs = [...document.querySelectorAll('.all img')];
+  const check = () => {
+    const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src'));
+    window.__deck = { total: imgs.length, broken: broken.length, brokenList: broken };
+    window.__ready = true;
+  };
+  if (imgs.every((i) => i.complete)) check();
+  else window.addEventListener('load', check);
 </script>
 </body>
 </html>
