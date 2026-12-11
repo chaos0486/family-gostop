@@ -1,5 +1,5 @@
 /* 화면 그리기 */
-import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js?v=20261212e';
+import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js?v=20261212f';
 
 const svgCache = new Map();
 function svgFor(card) {
