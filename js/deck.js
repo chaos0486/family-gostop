@@ -235,49 +235,53 @@ function butterfly(cx, cy, s = 1, col = P.gold) {
 /* 멧돼지 */
 function boar(x, y, s = 1) {
   const body = '#4a3a28';
+  const dark = '#2f2418';
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-22 0 C-22 -11 -12 -16 0 -16 C12 -16 20 -9 20 0 C15 9 2 12 -8 11 C-17 10 -22 6 -22 0 Z', body, P.ink, 1.8)}
-    ${pth('M-19 5 C-27 4 -34 7 -33 13 C-31 19 -22 20 -15 13 Z', body, P.ink, 1.6)}
-    ${pth('M-33 13 C-37 13 -40 15 -38 18 C-35 21 -31 19 -30 16', 'none', P.ink, 1.5)}
-    ${pth('M-30 17 C-26 16 -23 18 -22 21 C-26 23 -29 22 -30 19 Z', P.white, P.ink, 1)}
-    ${circ(-25, 8, 1.7, P.white)}${circ(-25, 8, 0.8, P.ink)}
-    ${pth('M-13 -15 C-15 -21 -12 -24 -8 -21 C-6 -18 -8 -15 -10 -14 Z', body, P.ink, 1.4)}
-    ${pth('M-5 -17 l-1 -8 M3 -17 l1 -8 M11 -14 l2 -7', 'none', P.ink, 1.6)}
-    ${pth('M-15 10 l-1 10 M-4 11 l0 10 M9 10 l2 10', 'none', P.ink, 3)}
-    ${pth('M19 -5 C27 -11 31 -4 25 2', 'none', P.ink, 1.7)}
-    ${pth('M-12 4 C-4 8 6 8 14 3', 'none', 'rgba(255,255,255,.22)', 2.2)}
+    ${pth('M-20 8 L-18 22 M-6 9 L-5 22 M8 8 L10 21 M16 6 L19 20', 'none', P.ink, 2.8)}
+    ${pth('M-18 -2 C-20 -12 -10 -18 2 -17 C14 -16 21 -9 20 1 C18 10 4 13 -7 12 C-16 11 -21 6 -18 -2 Z', body, P.ink, 1.9)}
+    ${pth('M-17 -12 C-14 -18 -8 -19 -5 -16 C-8 -13 -12 -11 -15 -10 Z', body, P.ink, 1.6)}
+    ${pth('M-16 2 C-25 1 -34 5 -33 12 C-31 18 -21 19 -13 13 Z', dark, P.ink, 1.7)}
+    ${pth('M-33 12 C-38 12 -41 15 -38 18 C-34 21 -30 18 -29 15', 'none', P.ink, 1.5)}
+    ${pth('M-29 16 C-25 15 -22 17 -21 20 C-25 22 -28 21 -29 18 Z', P.white, P.ink, 1)}
+    ${circ(-25, 7, 2.2, P.white)}${circ(-25, 7, 1, P.ink)}
+    ${pth('M-4 -18 l-1 -8 M5 -18 l1 -8 M13 -15 l2 -7', 'none', P.ink, 1.7)}
+    ${pth('M19 0 C28 -6 32 1 26 6 C24 4 22 3 20 3', 'none', P.ink, 1.7)}
+    ${pth('M-13 3 C-5 8 8 8 16 2', 'none', 'rgba(255,255,255,.2)', 2.4)}
+    ${pth('M-2 -8 C4 -11 10 -10 13 -7', 'none', 'rgba(255,255,255,.16)', 1.8)}
   </g>`;
 }
 
 /* 사슴 */
 function deer(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${pth('M-3 12 l-2 16 M7 12 l0 16 M15 9 l3 16', 'none', P.ink, 2.6)}
-    ${ell(5, 6, 17, 9, '#b8763a', -5, P.ink, 1.6)}
-    ${pth('M-7 2 C-13 -6 -14 -13 -9 -16', 'none', P.ink, 5)}
-    ${ell(-11, -19, 7, 4.5, '#b8763a', -16, P.ink, 1.4)}
-    ${pth('M-15 -17 l-4 -4 l5 -1 Z', '#b8763a', P.ink, 1)}
-    ${circ(-7.5, -20, 1.1, P.ink)}
-    ${pth('M-15 -23 l-2 -8 M-17 -27 l-6 -2 M-17 -25 l3 -5 M-15 -31 l4 -4', 'none', P.ink, 1.6)}
-    ${pth('M17 1 C23 -3 25 -8 23 -12', 'none', P.ink, 1.4)}
-    ${[[-2, 4], [2, 9], [-7, 10], [7, 3]].map(([x1, y1]) => circ(x1, y1, 1.6, '#f1d5a8')).join('')}
-    ${pth('M-6 12 C0 14 8 14 13 11', 'none', 'rgba(255,255,255,.25)', 1.6)}
+    ${pth('M-6 14 l-2 18 M6 15 l0 17 M16 11 l4 21', 'none', '#6b4419', 3.2)}
+    ${pth('M-6 32 h6 M6 32 h6 M20 32 h6', 'none', P.ink, 1.6)}
+    ${ell(6, 8, 20, 10, '#b8763a', -5, P.ink, 1.8)}
+    ${pth('M-8 4 C-15 -5 -16 -13 -10 -17', 'none', '#a4692f', 6.4)}
+    ${ell(-13, -20, 8, 5, '#b8763a', -18, P.ink, 1.5)}
+    ${pth('M-18 -18 l-5 -4 l6 -2 Z', '#b8763a', P.ink, 1.1)}
+    ${circ(-8.5, -21, 1.2, P.ink)}
+    ${circ(-8.5, -21, 0.5, P.white)}
+    ${pth('M-17 -24 l-2 -9 M-19 -29 l-7 -2 M-19 -27 l3 -6 M-16 -33 l4 -5 M-15 -30 l6 -3', 'none', '#5a3a14', 1.8)}
+    ${pth('M19 2 C25 -2 27 -8 24 -13', 'none', P.ink, 1.5)}
+    ${[[-2, 5], [3, 10], [-9, 11], [9, 4], [13, 10]].map(([x1, y1]) => circ(x1, y1, 1.7, '#f1d5a8')).join('')}
   </g>`;
 }
 
 /* 제비 — 날개 편 모습 */
 function swallow(x, y, s = 1, rot = 0) {
   const body = '#2b4568';
+  const wing = '#1b3350';
   return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-    ${pth('M-4 1 C-12 -5 -16 -12 -14 -18 C-6 -15 0 -8 2 -2 Z', body, P.ink, 1.3)}
-    ${pth('M2 -1 C5 -9 11 -15 17 -16 C16 -9 11 -3 5 1 Z', body, P.ink, 1.3)}
-    ${ell(0, 3, 12, 4.8, body, -6, P.ink, 1.4)}
-    ${circ(11, 0, 3.6, body, P.ink, 1.2)}
-    ${pth('M14 -1 L19.5 1 L14 3 Z', P.gold, P.ink, 0.9)}
-    ${circ(12, -1, 0.9, P.white)}
-    ${pth('M-8 4 L-21 -3 L-12 5 L-21 10 Z', body, P.ink, 1.3)}
-    ${pth('M-2 2 C3 1 7 1 9 2', 'none', P.white, 1)}
-    ${pth('M-6 4 C-6 8 -5 11 -3 13 M1 4 C1 8 1 11 2 13', 'none', P.ink, 1.3)}
+    ${pth('M-3 0 C-11 -3 -17 -9 -18 -17 C-10 -16 -3 -10 1 -3 Z', wing, P.ink, 1.4)}
+    ${pth('M1 -1 C3 -9 9 -16 17 -18 C17 -10 12 -3 5 0 Z', wing, P.ink, 1.4)}
+    ${ell(1, 3, 13, 5, body, -6, P.ink, 1.5)}
+    ${circ(12, 0, 3.8, body, P.ink, 1.3)}
+    ${pth('M15 -1 L21 1 L15 3 Z', P.gold, P.ink, 0.9)}
+    ${circ(13, -1, 1, P.white)}
+    ${pth('M-9 5 L-23 -2 L-13 6 L-23 11 Z', body, P.ink, 1.4)}
+    ${pth('M-3 2 C3 1 8 1 10 2', 'none', '#e8e4d4', 1.2)}
+    ${pth('M-7 6 C-7 10 -6 13 -4 15 M0 6 C0 10 1 13 2 15', 'none', P.ink, 1.4)}
   </g>`;
 }
 
@@ -338,12 +342,14 @@ function bridgeDeck() {
 /* 술잔(9월 열끗) */
 function sakeCup(cx, cy, s = 1) {
   return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    ${pth('M-18 -7 H18 L12 13 H-12 Z', P.gold, P.ink, 1.6)}
-    ${pth('M-18 -7 H18', 'none', P.red, 3.6)}
-    ${pth('M-12 2 H12', 'none', P.goldD, 1.3)}
-    ${pth('M-7 13 H7', 'none', P.ink, 2.6)}
-    ${circ(-5, 0, 2.4, P.white, P.goldD, 0.9)}${circ(5, 0, 2.4, P.white, P.goldD, 0.9)}
-    ${pth('M-2 26 C-9 20 -5 13 0 11 C5 13 9 20 2 26 Z', 'none', P.silver, 1.4)}
+    ${pth('M-13 12 H13 L9 15 H-9 Z', P.goldD, P.ink, 1.3)}
+    ${pth('M-20 -6 C-20 4 -12 13 0 13 C12 13 20 4 20 -6 Z', P.gold, P.ink, 1.7)}
+    <ellipse cx="0" cy="-6" rx="20" ry="6.5" fill="#f7dc9b" stroke="${P.ink}" stroke-width="1.7"/>
+    <ellipse cx="0" cy="-5.4" rx="15" ry="4.2" fill="${P.red}" opacity=".92"/>
+    <ellipse cx="0" cy="-5.4" rx="15" ry="4.2" fill="none" stroke="${P.deep}" stroke-width="1"/>
+    <ellipse cx="-4" cy="-6" rx="4" ry="1.6" fill="rgba(255,255,255,.6)"/>
+    ${pth('M-2 27 C-10 20 -6 13 0 11 C6 13 10 20 2 27 Z', 'none', P.silver, 1.5)}
+    ${pth('M-14 2 C-8 8 -4 10 0 11', 'none', P.goldD, 0.9)}
   </g>`;
 }
 
@@ -643,11 +649,12 @@ function m8(c) {
   }
   if (c.kind === 'yeol') {
     const goose = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-      ${pth('M-13 2 C-7 -7 -1 -6 0 0 C1 -6 7 -7 13 2', 'none', P.ink, 2.4)}
-      ${ell(0, 2, 6, 2.4, P.gray, 0, P.ink, 1)}
-      ${circ(5.6, 0.6, 2, P.gray, P.ink, 0.9)}
-      ${pth('M7.4 0.6 L11 1.6', 'none', P.gold, 1.6)}
-      ${pth('M-6 2 l-5 2', 'none', P.ink, 1.3)}
+      ${pth('M0 1 C-6 -4 -12 -6 -17 -4 C-12 3 -6 5 0 3 Z', P.gray, P.ink, 1.1)}
+      ${pth('M0 1 C6 -4 12 -6 17 -4 C12 3 6 5 0 3 Z', P.gray, P.ink, 1.1)}
+      ${ell(0, 2.6, 5.2, 2.3, '#7c7a72', 0, P.ink, 0.9)}
+      ${circ(6, 0.4, 1.9, P.gray, P.ink, 0.85)}
+      ${pth('M7.6 -0.2 L11.2 1', 'none', P.gold, 1.5)}
+      ${pth('M-4 3 l-4 2', 'none', P.ink, 1.1)}
     </g>`;
     return `${wash(50, 60, 44, '#fbfcff', 0.55)}
       ${pampas(12, 106, 1.15)}${pampas(88, 110, 1.05, true)}
@@ -674,12 +681,14 @@ function m9(c) {
   }
   if (c.art === 'p0') {
     return `${pth('M30 120 C34 106 36 94 34 82', 'none', P.greenD, 2.2)}
-      ${chrysanth(34, 68, 15)}
-      ${ell(20, 106, 9, 4, P.green, -30, P.ink, 0.9)}${ell(48, 108, 9, 4, P.green2, 26, P.ink, 0.9)}`;
+      ${chrysanth(34, 66, 17)}
+      ${ell(16, 108, 11, 4.6, P.green, -34, P.ink, 0.9)}${ell(52, 110, 11, 4.6, P.green2, 28, P.ink, 0.9)}
+      ${circ(64, 92, 3.4, P.pink, P.ink, 0.7)}`;
   }
   return `${pth('M68 120 C64 106 62 94 64 82', 'none', P.greenD, 2.2)}
-    ${chrysanth(64, 66, 14)}
-    ${ell(80, 106, 9, 4, P.green, 30, P.ink, 0.9)}${ell(50, 108, 9, 4, P.green2, -26, P.ink, 0.9)}`;
+    ${chrysanth(64, 64, 16)}
+    ${ell(84, 108, 11, 4.6, P.green, 34, P.ink, 0.9)}${ell(48, 110, 11, 4.6, P.green2, -28, P.ink, 0.9)}
+    ${circ(34, 90, 3.4, P.pink, P.ink, 0.7)}`;
 }
 
 function m10(c) {
@@ -694,10 +703,10 @@ function m10(c) {
   }
   if (c.art === 'p0') {
     return `${pth('M22 118 C28 102 36 92 48 84', 'none', P.brownD, 2.2)}
-      ${maple(50, 74, 1.15, -8)}${maple(24, 104, 0.9, 14, '#e0533c')}`;
+      ${maple(50, 72, 1.3, -8)}${maple(24, 104, 1, 14, '#e0533c')}${maple(76, 106, 0.8, -10, '#d9441f')}`;
   }
   return `${pth('M80 118 C74 102 66 92 54 84', 'none', P.brownD, 2.2)}
-    ${maple(52, 72, 1.15, 10)}${maple(78, 104, 0.9, -14, '#e0533c')}`;
+    ${maple(52, 70, 1.3, 10)}${maple(78, 104, 1, -14, '#e0533c')}${maple(26, 106, 0.8, 12, '#d9441f')}`;
 }
 
 function m11(c) {
