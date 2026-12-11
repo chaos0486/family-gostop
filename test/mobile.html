@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>모바일 미리보기 (390×844) — 오류 확인</title>
+<style>
+  body{margin:0;background:#2b2721;color:#d9cdb4;font-family:system-ui,sans-serif;
+       display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:16px}
+  figure{margin:0;text-align:center}
+  figcaption{font-size:12px;margin-bottom:6px;opacity:.8}
+  iframe{border:0;border-radius:20px;background:#f5efe2;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #log{width:300px;font-size:11.5px;line-height:1.5;white-space:pre-wrap;color:#9ad19a;max-height:800px;overflow:auto}
+  .bad{color:#ff9d8a}
+</style>
+</head>
+<body>
+<figure>
+  <figcaption>iPhone 14 세로 (390 × 844)</figcaption>
+  <iframe id="f1" src="../index.html" width="390" height="844"></iframe>
+</figure>
+<div id="log">기다리는 중…</div>
+<script>
+  const log = document.getElementById('log');
+  const f = document.getElementById('f1');
+  function tick() {
+    let w = null;
+    try { w = f.contentWindow; } catch (e) { log.textContent = 'iframe 접근 실패'; return; }
+    if (!w) return;
+    const errs = w.__err || [];
+    const ready = !!w.__ready;
+    const lines = [
+      `ready: ${ready ? 'OK' : '…'}`,
+      `오류: ${errs.length}건`,
+      ...errs.map((e) => '· ' + e),
+    ];
+    log.textContent = lines.join('\n');
+    log.className = errs.length ? 'bad' : '';
+    if (window.__shotReady !== true && ready) window.__shotReady = true;
+  }
+  setInterval(tick, 700);
+  tick();
+</script>
+</body>
+</html>

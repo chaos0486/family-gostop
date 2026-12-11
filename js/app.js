@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261212i';
-import { CARD_BY_ID } from './deck.js?v=20261212i';
-import { Table, escapeHtml } from './ui.js?v=20261212i';
-import * as sfx from './sound.js?v=20261212i';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212i';
-import { Room } from './room.js?v=20261212i';
+} from './engine.js?v=20261212k';
+import { CARD_BY_ID } from './deck.js?v=20261212k';
+import { Table, escapeHtml } from './ui.js?v=20261212k';
+import * as sfx from './sound.js?v=20261212k';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212k';
+import { Room } from './room.js?v=20261212k';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -130,6 +130,7 @@ function render() {
     onSelect: onSelectFloor,
     onGoStop: onGoStop,
     onBonus: onBonusCard,
+    onPile: (seat) => table.pileModal(seat, view, S.mySeat),
   });
   if (view.over) showResult(view);
   else startMyTimer(view);
@@ -595,4 +596,5 @@ function handleSnap(payload) {
 
 /* ── 시작 ─────────────────────────────────────────── */
 show('home');
+window.__ready = true;
 window.GOSTOP = { S, cfg, table };

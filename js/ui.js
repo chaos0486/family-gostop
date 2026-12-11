@@ -1,5 +1,5 @@
-/* 화면 그리기 */
-import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js?v=20261212i';
+/* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
+import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212k';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -33,74 +33,134 @@ export function makeCard(card, opts = {}) {
 
 const $ = (id) => document.getElementById(id);
 
+/* ── 먹은 패 그룹 ────────────────────────────────────────── */
+const GROUPS = [
+  { key: 'gwang', label: '光', cls: 'g', name: '광' },
+  { key: 'yeol', label: '열', cls: 'y', name: '열끗' },
+  { key: 'tti', label: '띠', cls: 't', name: '띠' },
+  { key: 'pi', label: '피', cls: 'p', name: '피' },
+];
+
+function groupList(pile) {
+  return {
+    gwang: pile.gwang.slice(),
+    yeol: pile.yeol.slice(),
+    tti: pile.tti.slice(),
+    pi: [...pile.pi, ...pile.ssangpi],
+  };
+}
+
+/* 점수 계산에 쓰이는 장수(쌍피=2) */
+function groupCount(key, pile) {
+  if (key === 'pi') return pile.pi.length + pile.ssangpi.length * 2;
+  if (key === 'yeol') return pile.yeol.length;
+  if (key === 'tti') return pile.tti.length;
+  return pile.gwang.length;
+}
+
+function miniHTML(card) {
+  const num = card.kind === 'bonus' ? '보' : card.month;
+  return `<span class="mini" data-id="${card.id}"><span class="mini-art">${svgFor(card)}</span><b class="mn">${num}</b></span>`;
+}
+
+function stripHTML(pile) {
+  const gl = groupList(pile);
+  return GROUPS.map((g) => {
+    const cards = gl[g.key];
+    const n = groupCount(g.key, pile);
+    const empty = !cards.length;
+    return `<div class="pg pg-${g.cls}${empty ? ' empty' : ''}">
+      <span class="pg-label"><b>${g.label}</b><i>${n}</i></span>
+      <span class="pg-cards">${cards.map(miniHTML).join('')}</span>
+    </div>`;
+  }).join('');
+}
+
+/* 먹은 패에서 지금 점수가 나오는 조합 (모달용) */
+function pileSets(pile) {
+  const gl = groupList(pile);
+  const sets = [];
+  const g = pile.gwang.length;
+  if (g >= 3) {
+    const bi = pile.gwang.some((c) => c.month === 12);
+    sets.push(g >= 5 ? '5광 15점' : g === 4 ? '4광 4점' : (bi ? '비3광 2점' : '3광 3점'));
+  }
+  const y = pile.yeol.length;
+  if (y >= 5) sets.push(`열끗 ${y}장 ${y - 4}점`);
+  const birds = pile.yeol.filter((c) => c.bird).length;
+  if (birds === 3) sets.push('고도리 5점');
+  const t = pile.tti.length;
+  if (t >= 5) sets.push(`띠 ${t}장 ${t - 4}점`);
+  const cnt = (k) => pile.tti.filter((c) => c.tti === k).length;
+  if (cnt('hong') === 3) sets.push('홍단 3점');
+  if (cnt('cheong') === 3) sets.push('청단 3점');
+  if (cnt('cho') === 3) sets.push('초단 3점');
+  const pi = groupCount('pi', pile);
+  if (pi >= 10) sets.push(`피 ${pi}장 ${pi - 9}점`);
+  return sets;
+}
+
 export class Table {
   constructor() {
     this.el = {
-      mode: $('gMode'), sub: $('gSub'), deck: $('gDeck'),
+      mode: $('gMode'), sub: $('gSub'),
       opp: $('oppArea'), floor: $('floor'), me: $('meArea'),
       hand: $('hand'), bar: $('actionBar'),
+      deck: $('deckMini'), footGwang: $('footGwang'), footNow: $('footNow'),
     };
     this.actions = {};
     this.lastEventId = 0;
+    this.lastPiles = new Map();
   }
 
   setActions(a) { this.actions = a || {}; }
-
-  /* ── 점수 요약 태그 ── */
-  static scoreTags(pile) {
-    const c = {
-      gwang: pile.gwang.length,
-      yeol: pile.yeol.length,
-      tti: pile.tti.length,
-      pi: pile.pi.length + pile.ssangpi.length * 2,
-    };
-    return [
-      ['광', c.gwang], ['열', c.yeol], ['띠', c.tti], ['피', c.pi],
-    ];
-  }
 
   render(view, mySeat, myCards) {
     if (!view) return;
     const info = view.info || {};
     this.el.mode.textContent = info.label || '';
-    const bonusTxt = view.bonusCount ? `보너스피 ${view.bonusCount}장` : '보너스피 0장';
-    this.el.sub.textContent = `${view.threshold}점 · ${bonusTxt}`;
-    this.el.deck.textContent = view.deckCount;
+    const bonusTxt = view.bonusCount ? `보너스피 ${view.bonusCount}장` : '';
+    this.el.sub.textContent = `${view.threshold}점 기준${bonusTxt ? ` · ${bonusTxt}` : ''}`;
 
     this.renderOpponents(view, mySeat);
     this.renderFloor(view, mySeat);
     this.renderMe(view, mySeat);
     this.renderHand(view, mySeat, myCards);
     this.renderBar(view, mySeat);
+    this.renderFoot(view, mySeat);
+    requestAnimationFrame(() => this.layoutStrips());
   }
 
+  /* ── 상대 영역: 이름·점수·고 + 먹은 패 ── */
   renderOpponents(view, mySeat) {
     const wrap = this.el.opp;
+    const opps = view.players.filter((p) => p.seat !== mySeat);
+    wrap.classList.toggle('many', opps.length > 1);
     wrap.innerHTML = '';
-    view.players.forEach((p) => {
-      if (p.seat === mySeat) return;
+    opps.forEach((p) => {
       const d = document.createElement('div');
-      d.className = `opp${view.turn === p.seat && !view.over ? ' turn' : ''}`;
-      const tags = Table.scoreTags(p.pile)
-        .map(([k, v]) => `<span class="tag">${k} ${v}</span>`).join('');
+      d.className = `opp${view.turn === p.seat && !view.over ? ' turn' : ''}${view.pending && view.pending.seat === p.seat ? ' thinking' : ''}`;
       d.innerHTML = `
-        <div class="opp-top">
+        <div class="opp-head">
           <span class="opp-name">${escapeHtml(p.name)}</span>
-          <span class="opp-score">${p.score}점</span>
-        </div>
-        <div class="opp-meta">
-          <span class="hand-dots">${'<i></i>'.repeat(p.handCount)}</span>
-          <span>${p.handCount}장</span>
           ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
+          <span class="opp-hand" title="손에 든 패">${'<i></i>'.repeat(p.handCount)}<b>${p.handCount}</b></span>
+          <span class="opp-score">${p.score}<small>점</small></span>
         </div>
-        <div class="opp-meta">${tags}</div>`;
+        <div class="pile-strip" data-seat="${p.seat}" role="button" tabindex="0"
+             aria-label="${escapeHtml(p.name)} 먹은 패 보기">${stripHTML(p.pile)}</div>`;
+      const strip = d.querySelector('.pile-strip');
+      strip.addEventListener('click', () => this.actions.onPile && this.actions.onPile(p.seat));
       wrap.appendChild(d);
     });
+    this.pulseStrips(view);
   }
 
+  /* ── 바닥 ── */
   renderFloor(view, mySeat) {
     const wrap = this.el.floor;
     wrap.innerHTML = '';
+    wrap.dataset.cols = view.floor.length > 12 ? '8' : '6';
     const pend = view.pending;
     const mySelect = pend && pend.type === 'select' && pend.seat === mySeat;
     const bykMonths = {};
@@ -122,20 +182,74 @@ export class Table {
         playable: !!isOption,
         onClick: (c) => this.actions.onSelect && this.actions.onSelect(c.id),
       });
+      el.classList.add('floor-card');
       wrap.appendChild(el);
     });
   }
 
+  /* ── 내 영역: 점수 + 먹은 패 ── */
   renderMe(view, mySeat) {
     const wrap = this.el.me;
     const p = view.players.find((x) => x.seat === mySeat);
     wrap.innerHTML = '';
     if (!p) return;
-    const tags = Table.scoreTags(p.pile).map(([k, v]) => `<span class="tag">${k} ${v}</span>`).join('');
+    const need = Math.max(0, view.threshold - p.score);
     wrap.innerHTML = `
-      <span class="me-name">${escapeHtml(p.name)}</span>
-      <span class="me-score">${p.score}점</span>
-      <span class="me-tags">${tags}${p.go ? `<span class="tag go">${p.go}고</span>` : ''}</span>`;
+      <div class="me-head">
+        <span class="me-name">${escapeHtml(p.name)}</span>
+        <span class="me-score">${p.score}<small>점</small></span>
+        ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
+        <span class="me-need">${need > 0 ? `${view.threshold}점까지 ${need}점` : '고/스톱 가능'}</span>
+      </div>
+      <div class="pile-strip mine" data-seat="${mySeat}" role="button" tabindex="0" aria-label="내가 먹은 패 보기">${stripHTML(p.pile)}</div>`;
+    wrap.querySelector('.pile-strip').addEventListener('click', () => this.actions.onPile && this.actions.onPile(mySeat));
+    this.pulseStrips(view);
+  }
+
+  /* 먹은 패가 늘면 살짝 반짝 */
+  pulseStrips(view) {
+    document.querySelectorAll('.pile-strip').forEach((s) => {
+      const seat = Number(s.dataset.seat);
+      const p = view.players.find((x) => x.seat === seat);
+      if (!p) return;
+      const key = `${p.pile.gwang.length}-${p.pile.yeol.length}-${p.pile.tti.length}-${p.pile.pi.length}-${p.pile.ssangpi.length}`;
+      const prev = this.lastPiles.get(seat);
+      if (prev && prev !== key) {
+        s.classList.remove('grew');
+        void s.offsetWidth;
+        s.classList.add('grew');
+        setTimeout(() => s.classList.remove('grew'), 900);
+      }
+      this.lastPiles.set(seat, key);
+    });
+  }
+
+  /* 겹침 간격을 폭에 맞춰 계산 */
+  layoutStrips() {
+    document.querySelectorAll('.pile-strip').forEach((el) => {
+      const cs = getComputedStyle(el);
+      const cw = parseFloat(cs.getPropertyValue('--cw')) || 26;
+      const minStep = parseFloat(cs.getPropertyValue('--min-step')) || 9;
+      const groups = [...el.querySelectorAll('.pg')];
+      if (!groups.length) return;
+      let k = 0; let N = 0; let labelW = 0;
+      groups.forEach((g) => {
+        const n = g.querySelectorAll('.mini').length;
+        const lab = g.querySelector('.pg-label');
+        if (lab) labelW = Math.max(labelW, lab.offsetWidth);
+        if (n) { k += 1; N += n; }
+      });
+      const gap = 4;
+      const avail = el.clientWidth - 2;
+      const fixed = groups.length * labelW + (groups.length - 1) * gap + k * cw;
+      let step = cw * 0.6;
+      if (N - k > 0) {
+        step = (avail - fixed) / (N - k);
+        step = Math.max(minStep, Math.min(cw * 0.62, step));
+      }
+      el.style.setProperty('--ov', `${(cw - step).toFixed(1)}px`);
+      el.classList.toggle('tight', el.scrollWidth > el.clientWidth + 1);
+    });
   }
 
   renderHand(view, mySeat, myCards) {
@@ -154,6 +268,7 @@ export class Table {
           else this.actions.onPlay && this.actions.onPlay(c.id);
         },
       });
+      el.classList.add('hand-card');
       wrap.appendChild(el);
     });
     if (!(myCards || []).length) {
@@ -162,6 +277,16 @@ export class Table {
       d.textContent = '낼 패가 없습니다';
       wrap.appendChild(d);
     }
+  }
+
+  /* ── 바닥 아래 힌트 ── */
+  renderFoot(view, mySeat) {
+    const me = view.players.find((p) => p.seat === mySeat);
+    if (this.el.deck) this.el.deck.textContent = String(view.deckCount);
+    const gwangOnTable = view.floor.filter((c) => c.kind === 'gwang').length;
+    const gwangTaken = view.players.reduce((s, p) => s + p.pile.gwang.length, 0);
+    if (this.el.footGwang) this.el.footGwang.textContent = `남은 광 ${Math.max(0, 5 - gwangOnTable - gwangTaken)}`;
+    if (this.el.footNow) this.el.footNow.textContent = `지금 나면 ${me ? me.score : 0}점`;
   }
 
   renderBar(view, mySeat) {
@@ -173,20 +298,21 @@ export class Table {
     if (view.over) return;
 
     if (pend && pend.type === 'gostop' && pend.seat === mySeat) {
+      const wrap = document.createElement('div');
+      wrap.className = 'gostop-ask';
+      wrap.innerHTML = `<span class="ga-score">${pend.score}점</span>
+        <span class="ga-q">고? 스톱?</span>`;
       const go = document.createElement('button');
       go.className = 'btn btn-go';
-      go.textContent = '고!';
+      go.innerHTML = '고<small>계속</small>';
       go.onclick = () => this.actions.onGoStop && this.actions.onGoStop('go');
       const stop = document.createElement('button');
       stop.className = 'btn btn-stop';
-      stop.textContent = '스톱';
+      stop.innerHTML = '스톱<small>이번 판 이김</small>';
       stop.onclick = () => this.actions.onGoStop && this.actions.onGoStop('stop');
-      bar.appendChild(go);
+      bar.appendChild(wrap);
       bar.appendChild(stop);
-      const hint = document.createElement('span');
-      hint.className = 'hintmsg';
-      hint.textContent = `${pend.score}점 — 더 하시겠어요?`;
-      bar.appendChild(hint);
+      bar.appendChild(go);
       return;
     }
 
@@ -200,7 +326,7 @@ export class Table {
       }
       const hint = document.createElement('span');
       hint.className = 'hintmsg';
-      hint.textContent = '이 패로 먹습니다 — 바닥에서 하나 골라 주세요';
+      hint.innerHTML = `이 패로 먹습니다<br><b>바닥에서 골라 주세요</b>`;
       bar.appendChild(hint);
       return;
     }
@@ -215,9 +341,9 @@ export class Table {
     }
 
     if (pend && pend.type === 'gostop' && pend.seat !== mySeat) {
+      const p = view.players.find((x) => x.seat === pend.seat);
       const hint = document.createElement('span');
       hint.className = 'hintmsg';
-      const p = view.players.find((x) => x.seat === pend.seat);
       hint.textContent = `${p ? p.name : '상대'}님이 고/스톱을 고르는 중…`;
       bar.appendChild(hint);
       return;
@@ -225,12 +351,56 @@ export class Table {
 
     const hint = document.createElement('span');
     hint.className = 'hintmsg';
-    if (myTurn) hint.textContent = '내 차례 — 낼 패를 눌러 주세요';
+    if (myTurn) hint.innerHTML = '<b>내 차례</b> — 낼 패를 눌러 주세요';
     else {
       const p = view.players.find((x) => x.seat === view.turn);
       hint.textContent = `${p ? p.name : ''} 차례입니다`;
     }
     bar.appendChild(hint);
+  }
+
+  /* ── 먹은 패 크게 보기 ── */
+  pileModal(seat, view, mySeat) {
+    const p = view.players.find((x) => x.seat === seat);
+    if (!p) return;
+    const gl = groupList(p.pile);
+    const sets = pileSets(p.pile);
+    const isMe = seat === mySeat;
+    const groups = GROUPS.map((g) => {
+      const cards = gl[g.key];
+      const n = groupCount(g.key, p.pile);
+      const body = cards.length
+        ? `<div class="pm-cards">${cards.map((c) => `<span class="pm-card" title="${escapeHtml(c.name)}">
+             <span class="pm-art">${svgFor(c)}</span>${c.bird ? '<b class="pm-tag godori">고도리</b>' : ''}
+           </span>`).join('')}</div>`
+        : '<div class="pm-none">없음</div>';
+      return `<section class="pm-group">
+        <h5>${g.name} <b>${n}</b>장</h5>${body}
+      </section>`;
+    }).join('');
+    const near = [];
+    const birds = p.pile.yeol.filter((c) => c.bird).length;
+    if (birds) near.push(`고도리 ${birds}/3`);
+    ['hong', 'cheong', 'cho'].forEach((k) => {
+      const c = p.pile.tti.filter((x) => x.tti === k).length;
+      if (c) near.push(`${TTI_LABEL[k]} ${c}/3`);
+    });
+    if (p.pile.gwang.length) near.push(`광 ${p.pile.gwang.length}/3`);
+    if (groupCount('pi', p.pile)) near.push(`피 ${groupCount('pi', p.pile)}/10`);
+    this.modal(`
+      <div class="pm-head">
+        <div>
+          <div class="pm-who">${escapeHtml(p.name)}${isMe ? ' (나)' : ''} 먹은 패</div>
+          <div class="pm-score">${p.score}점${p.go ? ` · ${p.go}고` : ''}</div>
+        </div>
+        <button class="btn ghost pm-close" id="pmClose">닫기</button>
+      </div>
+      ${sets.length ? `<div class="pm-sets">${sets.map((s) => `<span>${s}</span>`).join('')}</div>` : '<p class="pm-hint">아직 점수가 되는 조합은 없습니다.</p>'}
+      ${near.length ? `<div class="pm-near">${near.map((s) => `<span>${s}</span>`).join('')}</div>` : ''}
+      ${groups}
+    `, {
+      onMount: (box) => box.querySelector('#pmClose').addEventListener('click', () => this.closeModal()),
+    });
   }
 
   /* ── 토스트 ── */
@@ -255,7 +425,7 @@ export class Table {
     });
   }
 
-  resetEvents() { this.lastEventId = 0; }
+  resetEvents() { this.lastEventId = 0; this.lastPiles.clear(); }
 
   /* ── 모달 ── */
   modal(html, opts = {}) {
@@ -280,6 +450,8 @@ export class Table {
         <p>내 차례에 <b>손패 1장</b>을 내고, 바로 <b>더미에서 1장</b>을 뒤집습니다.
         바닥에 같은 달 패가 있으면 가져옵니다. 같은 달 2장이 바닥에 있으면 <b>고르는 창</b>이 뜹니다.</p>
         <p>2인 맞고는 <b>10장씩, 바닥 8장, 7점</b>이 기준이고, 3인 고스톱은 <b>7장씩, 바닥 6장, 3점</b>이 기준입니다.</p>
+        <p>내가 먹은 패는 <b>내 점수 아래</b>, 상대가 먹은 패는 <b>상대 이름 아래</b>에 광·열·띠·피로 나뉘어 보입니다.
+        겹친 패를 <b>누르면 크게</b> 펼쳐 볼 수 있습니다.</p>
         <h4>쪽 · 따닥 · 뻑</h4>
         <p><b>쪽</b> — 짝이 없어 바닥에 놓은 패를, 뒤집은 패가 그대로 먹는 것.</p>
         <p><b>따닥</b> — 한 턴에 같은 달 4장을 모두 가져오는 것.</p>
@@ -313,11 +485,6 @@ export function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[c]);
-}
-
-export function pileMiniHTML(pile, limit = 20) {
-  const all = [...pile.gwang, ...pile.yeol, ...pile.tti, ...pile.pi, ...pile.ssangpi].slice(0, limit);
-  return `<div class="pile-view">${all.map((c) => `<span class="mini">${svgFor(c)}</span>`).join('')}</div>`;
 }
 
 export { MONTHS };
