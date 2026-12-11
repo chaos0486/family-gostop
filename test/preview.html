@@ -14,11 +14,17 @@
 <body>
   <figure>
     <figcaption>iPhone 14 (390 × 844)</figcaption>
-    <iframe src="../index.html" width="390" height="844"></iframe>
+    <iframe class="frame" width="390" height="844"></iframe>
   </figure>
   <figure>
     <figcaption>작은 화면 (360 × 640)</figcaption>
-    <iframe src="../index.html" width="360" height="640"></iframe>
+    <iframe class="frame" width="360" height="640"></iframe>
   </figure>
+<script>
+  /* 주소에 ?v=20261212AA 처럼 버전을 붙이면 두 화면 모두 그 버전으로 엽니다 */
+  const q = new URLSearchParams(location.search).get('v');
+  const src = '../index.html' + (q ? '?v=' + q : '');
+  document.querySelectorAll('iframe.frame').forEach((f) => { f.src = src; });
+</script>
 </body>
 </html>
