@@ -497,7 +497,7 @@ export function publicState(state) {
     threshold: state.threshold,
     turn: state.turn,
     phase: state.phase,
-    pending: state.pending ? { type: state.pending.type, step: state.pending.step, seat: state.pending.seat, options: state.pending.options, month: state.pending.month, score: state.pending.score } : null,
+    pending: state.pending ? { type: state.pending.type, step: state.pending.step, seat: state.pending.seat, options: state.pending.options, month: state.pending.month, score: state.pending.score, cardId: state.pending.cardId } : null,
     floor: state.floor,
     deckCount: state.deck.length,
     players: state.players.map((p) => ({

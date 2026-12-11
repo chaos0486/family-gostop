@@ -1,5 +1,5 @@
 /* 화면 그리기 */
-import { cardSVG, MONTHS } from './deck.js';
+import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -191,9 +191,25 @@ export class Table {
     }
 
     if (pend && pend.type === 'select' && pend.seat === mySeat) {
+      const card = pend.cardId ? CARD_BY_ID[pend.cardId] : null;
+      if (card) {
+        const mini = document.createElement('span');
+        mini.className = 'mini-card';
+        mini.innerHTML = svgFor(card);
+        bar.appendChild(mini);
+      }
       const hint = document.createElement('span');
       hint.className = 'hintmsg';
-      hint.textContent = '바닥에서 먹을 패를 골라 주세요';
+      hint.textContent = '이 패로 먹습니다 — 바닥에서 하나 골라 주세요';
+      bar.appendChild(hint);
+      return;
+    }
+
+    if (pend && pend.type === 'select' && pend.seat !== mySeat) {
+      const p = view.players.find((x) => x.seat === pend.seat);
+      const hint = document.createElement('span');
+      hint.className = 'hintmsg';
+      hint.textContent = `${p ? p.name : '상대'}님이 먹을 패를 고르는 중…`;
       bar.appendChild(hint);
       return;
     }

@@ -131,8 +131,24 @@ button{font-family:inherit;color:inherit}
 .hand-dots i{width:5px;height:9px;border-radius:1.5px;background:#cbbfa6;display:block}
 
 .table-area{
-  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:6px 8px;overflow:hidden;
+}
+.table-mid{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.deck-stack{position:relative;width:30px;height:42px;flex:0 0 auto}
+.deck-stack i{
+  position:absolute;inset:0;border-radius:4px;
+  background:linear-gradient(150deg,#4a453a,#2c2a26);
+  border:1px solid #c9a227;display:block;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.deck-stack i:nth-child(1){transform:translate(-4px,-3px) rotate(-6deg)}
+.deck-stack i:nth-child(2){transform:translate(-1px,-1px) rotate(-2deg)}
+.deck-stack::after{
+  content:" ";position:absolute;inset:0;border-radius:4px;
+  background:radial-gradient(circle at 50% 45%, rgba(201,162,39,.35), transparent 62%),
+             linear-gradient(150deg,#443f35,#2c2a26);
+  border:1px solid #c9a227;
 }
 .floor{
   width:100%;
@@ -182,6 +198,8 @@ button{font-family:inherit;color:inherit}
 .btn-go{background:var(--red);color:#fff;border-color:var(--red)}
 .btn-stop{background:var(--ink);color:#f7e9c8;border-color:var(--ink)}
 .timer{font-size:13px;font-weight:700;color:var(--red);min-width:34px;text-align:center}
+.mini-card{width:30px;flex:0 0 auto;border-radius:4px;overflow:hidden;box-shadow:0 1px 2px rgba(60,45,20,.3);display:block}
+.mini-card svg{display:block;width:100%;height:100%}
 
 /* ── 토스트 ───────────────────────────────────────── */
 .toasts{
