@@ -1,5 +1,5 @@
 /* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
-import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212U';
+import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212V';
 
 const svgCache = new Map();
 function svgFor(card) {
