@@ -375,6 +375,7 @@ function openMenu() {
 function goHome() {
   clearTimeout(aiTimer);
   stopTimer();
+  table.closeModal();
   if (S.room) { S.room.leave(); S.room = null; }
   S.kind = null; S.state = null; S.view = null;
   S.resultShown = false;
@@ -542,6 +543,7 @@ function handleSnap(payload) {
   S.mySeat = payload.seat != null ? payload.seat : 0;
   S.myHandIds = payload.hand || [];
   S.mode = payload.view.mode;
+  if (!S.state && !payload.view.over && payload.view.turnNo === 0) S.resultShown = false;
   if (screenNow !== 'game') {
     S.resultShown = false;
     table.resetEvents();

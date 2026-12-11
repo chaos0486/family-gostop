@@ -265,6 +265,7 @@ export function playHand(state, seat, cardId) {
   removeFromFloor(state, [target.id]);
   capture(state, seat, [card, target], card.month);
   state.turnCtx.handCapturedMonth = card.month;
+  state.turnCtx.capturedCards = [card, target];
   ev(state, 'eat', `${p.name} · ${card.month}월 ${card.name} 먹음`, { seat, month: card.month, cards: [card.id, target.id] });
   return flipDeck(state, seat);
 }
@@ -281,7 +282,10 @@ export function chooseFloor(state, seat, floorCardId) {
 
   removeFromFloor(state, [chosen.id]);
   capture(state, seat, [card, chosen], pend.month);
-  if (pend.step === 'hand') state.turnCtx.handCapturedMonth = pend.month;
+  if (pend.step === 'hand') {
+    state.turnCtx.handCapturedMonth = pend.month;
+    state.turnCtx.capturedCards = [card, chosen];
+  }
   ev(state, 'eat', `${p.name} · ${pend.month}월 ${chosen.name} 먹음`, { seat, month: pend.month, cards: [card.id, chosen.id] });
 
   state.pending = null;
@@ -321,13 +325,23 @@ export function flipDeck(state, seat) {
     // 뻑: 손패로 먹은 뒤 뒤집은 패도 같은 달 → 3장이 바닥에 묻힌다
     if (ctx.handCapturedMonth === f.month) {
       const pile = p.pile;
+      const ids = new Set((ctx.capturedCards || []).map((c) => c.id));
       const taken = [];
       const pull = (arr) => {
         for (let i = arr.length - 1; i >= 0; i -= 1) {
-          if (arr[i].month === f.month) { taken.push(arr.splice(i, 1)[0]); }
+          if (ids.has(arr[i].id)) { taken.push(arr.splice(i, 1)[0]); }
         }
       };
       pull(pile.gwang); pull(pile.yeol); pull(pile.tti); pull(pile.pi); pull(pile.ssangpi);
+      if (!taken.length) {
+        // 예상 밖: 이번 턴에 먹은 패를 못 찾으면 해당 달 패로 대신 묻는다
+        const pullMonth = (arr) => {
+          for (let i = arr.length - 1; i >= 0; i -= 1) {
+            if (arr[i].month === f.month && taken.length < 2) taken.push(arr.splice(i, 1)[0]);
+          }
+        };
+        pullMonth(pile.gwang); pullMonth(pile.yeol); pullMonth(pile.tti); pullMonth(pile.pi); pullMonth(pile.ssangpi);
+      }
       state.floor.push(...taken, f);
       state.turnCtx.capturedByMonth[f.month] = 0;
       ev(state, 'ppeok', `뻑! ${p.name} · ${f.month}월 3장이 바닥에 묻혔습니다`, { seat, month: f.month });
