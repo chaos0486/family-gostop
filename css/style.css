@@ -339,4 +339,6 @@ button{font-family:inherit;color:inherit}
   .ghead{padding-top:calc(2px + env(safe-area-inset-top,0px))}
   .action-bar{min-height:36px;padding-bottom:calc(2px + var(--safe-b))}
   .me-head .me-need{display:none}
+  /* 작은 화면: 손패를 조금 줄여 바닥 패가 설 자리를 준다 */
+  .hand .card{max-width:54px;margin:0 auto}
 }
