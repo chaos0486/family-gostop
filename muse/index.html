@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>가족 고스톱 — 판 뼈대</title>
+<style>
+:root{
+  --ink:#1a1512; --red:#c31226; --gold:#c9a227;
+  --felt1:#3a8a5c; --felt2:#2e7d4f; --felt3:#256b44; --felt-line:#1d5c38;
+  --card-w:66px; --card-h:108px; --floor-w:62px; --floor-h:101px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;background:#0f2f1e;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;}
+body{display:flex;justify-content:center;}
+#app{width:min(430px,100vw);height:100dvh;max-height:844px;display:flex;flex-direction:column;background:#123f2a;color:#fff;overflow:hidden;position:relative;}
+@media (min-height:845px){ #app{margin-top:calc((100dvh - 844px)/2);} }
+/* ── 1. 상단 바 44px ── */
+.topbar{flex:0 0 44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0d2b1a;border-bottom:1px solid rgba(255,255,255,.12);}
+.topbar .tbtn{min-width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;}
+.topbar .title{flex:1;text-align:center;font-size:18px;font-weight:800;}
+.topbar .modechip{font-size:14px;background:#c9a227;color:#1a1512;border-radius:8px;padding:4px 8px;font-weight:800;}
+/* ── 2. 상대 영역 114px ── */
+.opps{flex:0 0 110px;display:flex;gap:8px;padding:8px 10px 4px;}
+.opp{flex:1;display:flex;flex-direction:column;gap:4px;border-radius:14px;padding:6px 8px;background:rgba(0,0,0,.22);border:2px solid transparent;}
+.opp.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,39,.5);}
+.opp-row{display:flex;align-items:center;gap:8px;}
+.avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;}
+.opp-name{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.opp-score{margin-left:auto;font-size:26px;font-weight:900;color:#ffd34d;white-space:nowrap;}
+.opp-go{font-size:14px;font-weight:800;color:#ff8a80;}
+.opp-hand{display:flex;align-items:center;min-height:49px;}
+.opp-hand .mini-back{width:30px;height:49px;flex:0 0 30px;margin-left:-12px;border-radius:4px;}
+.opp-hand .mini-back:first-child{margin-left:0;}
+.opp-hand .cnt{font-size:16px;margin-left:8px;color:#cfe8d8;}
+.turn-chip{font-size:13px;font-weight:800;color:#1a1512;background:var(--gold);border-radius:6px;padding:2px 6px;}
+.think{font-size:14px;color:#cfe8d8;}
+/* ── 3. 상태 줄 24px ── */
+.status{flex:0 0 24px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#d8efe0;background:rgba(0,0,0,.18);white-space:nowrap;}
+.status b{color:#ffd34d;}
+/* ── 4. 초록 담요 296px ── */
+.felt{flex:1 1 268px;min-height:260px;margin:2px 8px;border-radius:18px;border:3px solid var(--felt-line);outline:1px dashed rgba(255,255,255,.25);outline-offset:-8px;
+  background:radial-gradient(ellipse at 50% 38%, var(--felt1) 0%, var(--felt2) 45%, var(--felt3) 100%);
+  box-shadow:inset 0 4px 18px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.2);
+  display:flex;gap:6px;padding:10px;}
+.floor-wrap{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;}
+.floor-wrap.compact .card.floor{width:48px;height:78px;}
+.floor-wrap.compact .card.floor.gstart{margin-left:4px;}
+.floor-wrap .gap{width:10px;}
+.floor-empty{width:100%;text-align:center;color:rgba(255,255,255,.55);font-size:16px;padding-top:34px;}
+.deck-col{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.deck-stack{position:relative;width:58px;height:95px;}
+.deck-stack .card{width:58px;height:95px;}
+.deck-stack .card{position:absolute;inset:0;}
+.deck-stack .card:nth-child(2){transform:translate(3px,-3px);}
+.deck-stack .card:nth-child(3){transform:translate(6px,-6px);}
+.deck-count{position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px;z-index:3;}
+.flip-slot{width:58px;height:95px;border:2px dashed rgba(255,255,255,.45);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:rgba(255,255,255,.75);line-height:1.3;}
+/* 카드 공통 */
+.card{position:relative;width:var(--card-w);height:var(--card-h);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.45);cursor:pointer;flex:0 0 auto;user-select:none;}
+.card img.ct{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.card .bd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.card.floor{width:58px;height:95px;}
+.card.floor.gstart{margin-left:6px;}
+.card.selectable{outline:3px solid var(--gold);outline-offset:1px;}
+.card.playable{outline:3px solid #ffd34d;box-shadow:0 0 10px rgba(255,211,77,.9);}
+.card.dim{opacity:.55;}
+.card.lifted{transform:translateY(-12px);outline:3px solid var(--gold);}
+.card.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 8px,#8a2432 8px 16px);border:2px solid #e8e0c8;}
+.card.back::after{content:"";position:absolute;inset:6px;border:2px solid rgba(232,224,200,.8);border-radius:5px;background:radial-gradient(circle at 50% 40%,#2e7d4f 0 18%,transparent 19%),repeating-linear-gradient(0deg,transparent 0 10px,rgba(232,224,200,.35) 10px 11px);}
+.mini-back{width:30px;height:49px;border-radius:4px;background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#8a2432 6px 12px);border:2px solid #e8e0c8;}
+.badge-month{position:absolute;top:3px;left:3px;min-width:18px;height:18px;border-radius:4px;background:rgba(26,21,18,.88);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;z-index:2;}
+.badge-kind{position:absolute;top:4px;right:3px;height:15px;border-radius:3px;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;padding:0 4px;z-index:2;}
+/* ── 5. 내 먹은 패 줄 62px ── */
+.mypile{flex:0 0 62px;display:flex;align-items:center;gap:8px;margin:0 8px;padding:4px 8px;border-radius:12px;background:rgba(0,0,0,.22);cursor:pointer;min-height:56px;}
+.mypile .who{font-size:17px;font-weight:800;white-space:nowrap;}
+.mypile .who .myscore{font-size:26px;color:#ffd34d;}
+.pile-groups{display:flex;gap:8px;flex:1;min-width:0;overflow:hidden;}
+.pile-group{display:flex;align-items:center;flex:0 1 auto;min-width:0;}
+.pile-group .glabel{font-size:17px;font-weight:900;width:18px;text-align:center;flex:0 0 auto;}
+.pile-group .minis{display:flex;}
+.mini{width:30px;height:49px;flex:0 0 30px;margin-left:-16px;border-radius:5px;overflow:hidden;position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.mini:first-child{margin-left:0;}
+.mini img{width:100%;height:100%;object-fit:cover;display:block;}
+.mini .mb{position:absolute;top:2px;left:2px;background:rgba(26,21,18,.85);color:#fff;font-size:10px;font-weight:800;border-radius:3px;padding:0 3px;}
+.pile-group .gcnt{font-size:15px;font-weight:900;margin-left:3px;}
+.pile-hint{font-size:16px;color:#cfe8d8;white-space:nowrap;flex:0 0 auto;}
+/* ── 6. 내 손패 216px ── */
+.hand{flex:0 0 222px;padding:2px 10px 0;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;justify-content:center;}
+.hand .card{width:66px;height:108px;}
+.hand .card.bonuscard{outline:3px solid #b388eb;}
+/* ── 7. 액션 바 88px ── */
+.actionbar{flex:0 0 92px;display:flex;flex-direction:column;gap:4px;padding:2px 10px 4px;}
+.hint{flex:0 0 18px;text-align:center;font-size:16px;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.action-row{display:flex;gap:8px;flex:1;}
+.bigbtn{flex:1;height:64px;border:0;border-radius:14px;font-size:22px;font-weight:900;cursor:pointer;}
+.bigbtn.go{background:linear-gradient(#e53935,#b71c1c);color:#fff;}
+.bigbtn.stop{background:linear-gradient(#f5f5f5,#cfd8dc);color:#1a1512;}
+.bigbtn.primary{background:linear-gradient(#ffd34d,#c9a227);color:#1a1512;}
+.bigbtn.ghost{background:rgba(255,255,255,.14);color:#fff;}
+.bigbtn:disabled{opacity:.45;}
+/* 홈/설정 화면 */
+.screen{position:absolute;inset:0;background:#f5efe2;color:#1a1512;display:flex;flex-direction:column;padding:22px 20px;overflow-y:auto;z-index:20;}
+.screen h1{font-size:30px;margin:6px 0 2px;}
+.screen .sub{font-size:17px;color:#5a5148;margin-bottom:14px;}
+.set{margin-bottom:14px;}
+.set .lab{font-size:18px;font-weight:800;margin-bottom:6px;}
+.seg{display:flex;gap:6px;flex-wrap:wrap;}
+.seg button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #b9a98a;background:#fff;font-size:18px;font-weight:800;cursor:pointer;}
+.seg button.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f;}
+.startbtn{margin-top:8px;min-height:64px;border:0;border-radius:14px;background:#c31226;color:#fff;font-size:24px;font-weight:900;cursor:pointer;}
+.credit{margin-top:auto;font-size:13px;color:#7a6a55;line-height:1.5;}
+/* 모달 */
+.modal-back{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;}
+.modal{background:#fdf8ec;color:#1a1512;border-radius:16px;max-width:390px;width:100%;max-height:92%;overflow-y:auto;padding:18px;}
+.modal h2{font-size:24px;margin:0 0 8px;}
+.modal .row{display:flex;gap:8px;margin-top:12px;}
+.modal .row button{flex:1;min-height:56px;border-radius:12px;border:0;font-size:20px;font-weight:900;cursor:pointer;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.chip{background:#efe6cf;border-radius:8px;padding:6px 10px;font-size:16px;font-weight:800;}
+.remain{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;}
+.remain .rcell{border:1px solid #d8cbb0;border-radius:8px;padding:4px 2px;text-align:center;font-size:13px;}
+.remain .rcell b{display:block;font-size:15px;}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(26,21,18,.92);color:#fff;font-size:26px;font-weight:900;padding:14px 22px;border-radius:14px;z-index:40;pointer-events:none;text-align:center;}
+.timer{font-size:16px;font-weight:900;color:#ff8a80;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <button class="tbtn" id="btnHome" title="처음으로">🏠</button>
+    <div class="title">가족 고스톱</div>
+    <span class="modechip" id="modeChip">2인 맞고</span>
+    <button class="tbtn" id="btnSound" title="소리">🔊</button>
+  </div>
+  <div class="opps" id="opps"></div>
+  <div class="status" id="statusLine"></div>
+  <div class="felt" id="felt">
+    <div class="floor-wrap" id="floorWrap"></div>
+    <div class="deck-col">
+      <div class="deck-stack" id="deckStack"><span class="deck-count" id="deckCount">20</span></div>
+      <div class="flip-slot" id="flipSlot">뒤집은<br>패 자리</div>
+    </div>
+  </div>
+  <div class="mypile" id="myPile" title="먹은 패 크게 보기"></div>
+  <div class="hand" id="hand"></div>
+  <div class="actionbar">
+    <div class="hint" id="hint">게임을 시작하세요</div>
+    <div class="action-row" id="actionRow"></div>
+  </div>
+
+  <div class="screen" id="homeScreen">
+    <h1>🀄 가족 고스톱</h1>
+    <div class="sub">어머니 · 나 · 아내, 각자 폰으로 같이 치는 가족 고스톱이에요.<br>미션·배수 없어요. 정통 룰만, 천천히 쳐요.</div>
+    <div class="set"><div class="lab">인원 / 모드</div><div class="seg" id="segMode">
+      <button data-v="matgo" class="on">2인 맞고</button><button data-v="gostop3">3인 고스톱</button>
+    </div></div>
+    <div class="set"><div class="lab">AI 난이도</div><div class="seg" id="segLevel">
+      <button data-v="low">초급</button><button data-v="mid" class="on">중급</button><button data-v="high">타짜</button>
+    </div></div>
+    <div class="set"><div class="lab">보너스피</div><div class="seg" id="segBonus">
+      <button data-v="0" class="on">0장</button><button data-v="2">2장</button><button data-v="4">4장</button>
+    </div></div>
+    <div class="set"><div class="lab">턴 제한</div><div class="seg" id="segTimer">
+      <button data-v="0" class="on">없음</button><button data-v="30">30초</button><button data-v="15">15초</button>
+    </div></div>
+    <div class="set"><div class="lab">글씨 크기</div><div class="seg" id="segBig">
+      <button data-v="0" class="on">보통</button><button data-v="1">크게</button>
+    </div></div>
+    <div class="set"><div class="lab">패 내기 확인</div><div class="seg" id="segConfirm">
+      <button data-v="1" class="on">두 번 눌러 내기</button><button data-v="0">한 번에 내기</button>
+    </div></div>
+    <button class="startbtn" id="btnStart">게임 시작</button>
+    <div class="credit">화투 그림: Wikimedia Commons Category:SVG Hwatu, 저자 Spencĉjo (Marcus Richert / Louie Mantia, Jr. 원안), 라이선스 CC BY-SA 4.0.<br>점수는 재미로만 봅니다. 미션·배수·머니가 없습니다.</div>
+  </div>
+
+  <div class="modal-back hidden" id="modalBack"><div class="modal" id="modalBox"></div></div>
+  <div class="toast hidden" id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ═══════════ RULES — 룰 값은 이 한 곳에만. 사용자가 답 주면 여기만 바꾼다 ═══════════ */
+const RULES = {
+  PI_BAK_PI_MAX: 5,        // 피박: 진 사람 피가 5장 미만이면 2배 (초안 값)
+  GO_MULT_BASE: 2,         // 고 배수: 1고 2배·2고 4배·3고 8배 = 2^고 (초안 값)
+  EXTRA_RULES: {           // 추가 룰 없음 (초안 값)
+    ppeok3Win: false, sweep: false, chongtong: false, shake: false, bomb: false,
+  },
+  MODES: {
+    matgo:   { key:'matgo',   players:2, hand:10, floor:8, threshold:7, label:'2인 맞고' },
+    gostop3: { key:'gostop3', players:3, hand:7,  floor:6, threshold:3, label:'3인 고스톱' },
+  },
+};
+const ART_BASE = 'https://chaos0486.github.io/family-gostop/assets/cards/';
+/* ── 화투 48장 (deck.js 매핑 그대로) ── */
+const MONTHS = {0:{name:'보너스'},1:{name:'송학'},2:{name:'매조'},3:{name:'벚꽃'},4:{name:'흑싸리'},5:{name:'난초'},6:{name:'모란'},7:{name:'홍싸리'},8:{name:'공산'},9:{name:'국진'},10:{name:'단풍'},11:{name:'오동'},12:{name:'비'}};
+const KIND_LABEL = {gwang:'광',yeol:'열끗',tti:'띠',pi:'피',ssangpi:'쌍피',bonus:'보너스피'};
+const TTI_LABEL = {hong:'홍단',cheong:'청단',cho:'초단',bi:'비띠'};
+const TTI_COLOR = {hong:'#c31226',cheong:'#1f5fa8',cho:'#1f6d3f',bi:'#42505c'};
+let _seq=0;
+function mk(month,kind,opt={}){ _seq+=1; return {id:'c'+String(_seq).padStart(2,'0'),month,kind,tti:opt.tti||null,bird:!!opt.bird,sub:opt.sub||'',value:opt.value!=null?opt.value:(kind==='gwang'?20:kind==='yeol'?10:kind==='tti'?5:kind==='ssangpi'?4:1),name:MONTHS[month].name+' '+(opt.sub||KIND_LABEL[kind])}; }
+const CARDS = [
+ mk(1,'gwang',{sub:'두루미 광'}),mk(1,'tti',{tti:'hong',sub:'홍단'}),mk(1,'pi'),mk(1,'pi'),
+ mk(2,'yeol',{bird:true,sub:'꾀꼬리'}),mk(2,'tti',{tti:'hong',sub:'홍단'}),mk(2,'pi'),mk(2,'pi'),
+ mk(3,'gwang',{sub:'장막 광'}),mk(3,'tti',{tti:'hong',sub:'홍단'}),mk(3,'pi'),mk(3,'pi'),
+ mk(4,'yeol',{bird:true,sub:'두견새'}),mk(4,'tti',{tti:'cho',sub:'초단'}),mk(4,'pi'),mk(4,'pi'),
+ mk(5,'yeol',{sub:'다리'}),mk(5,'tti',{tti:'cho',sub:'초단'}),mk(5,'pi'),mk(5,'pi'),
+ mk(6,'yeol',{sub:'나비'}),mk(6,'tti',{tti:'cheong',sub:'청단'}),mk(6,'pi'),mk(6,'pi'),
+ mk(7,'yeol',{sub:'멧돼지'}),mk(7,'tti',{tti:'cho',sub:'초단'}),mk(7,'pi'),mk(7,'pi'),
+ mk(8,'gwang',{sub:'보름달 광'}),mk(8,'yeol',{bird:true,sub:'기러기'}),mk(8,'pi'),mk(8,'pi'),
+ mk(9,'yeol',{sub:'국진(술잔)'}),mk(9,'tti',{tti:'cheong',sub:'청단'}),mk(9,'pi'),mk(9,'pi'),
+ mk(10,'yeol',{sub:'사슴'}),mk(10,'tti',{tti:'cheong',sub:'청단'}),mk(10,'pi'),mk(10,'pi'),
+ mk(11,'gwang',{sub:'봉황 광'}),mk(11,'pi'),mk(11,'pi'),mk(11,'ssangpi',{sub:'쌍피'}),
+ mk(12,'gwang',{sub:'비광'}),mk(12,'yeol',{sub:'제비'}),mk(12,'tti',{tti:'bi',sub:'비띠'}),mk(12,'ssangpi',{sub:'쌍피'}),
+];
+const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
+function cardArtURL(card){ return ART_BASE + card.id + '.svg'; }
+function bonusCards(n){ return Array.from({length:n},(_,i)=>({id:'b'+(i+1),month:0,kind:'bonus',tti:null,bird:false,sub:'보너스피',value:4,name:'보너스피'})); }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function kindText(c){ return c.kind==='tti' ? (TTI_LABEL[c.tti]||'띠') : KIND_LABEL[c.kind]; }
+function kindColor(c){ if(c.kind==='gwang')return '#c31226'; if(c.kind==='yeol')return '#8a1220'; if(c.kind==='tti')return TTI_COLOR[c.tti]||'#42505c'; if(c.kind==='ssangpi'||c.kind==='bonus')return '#6b3f8f'; return '#6b5a3e'; }
+/* ── 소리 (sound.js WebAudio 합성 그대로) ── */
+let _ac=null, _muted=false;
+function ac(){ if(!_ac){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; _ac=new AC(); } if(_ac.state==='suspended') _ac.resume(); return _ac; }
+function tone(freq,dur,type='sine',gain=0.16,delay=0,slideTo=null){ const a=ac(); if(!a||_muted) return; const t0=a.currentTime+delay; const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(freq,t0); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(gain,t0+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+0.02); }
+const Snd = {
+  slap(){ const a=ac(); if(!a||_muted) return; const len=Math.floor(a.sampleRate*0.09); const buf=a.createBuffer(1,len,a.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const s=a.createBufferSource(); s.buffer=buf; const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1650; bp.Q.value=1.1; const g=a.createGain(); g.gain.value=0.5; s.connect(bp).connect(g).connect(a.destination); s.start(); tone(150,0.09,'triangle',0.16); },
+  eat(){ tone(880,0.1,'sine',0.14); tone(1320,0.14,'sine',0.1,0.07); },
+  bonus(){ tone(660,0.09,'triangle',0.12); tone(990,0.09,'triangle',0.1,0.06); tone(1320,0.12,'triangle',0.09,0.12); },
+  go(){ tone(440,0.12,'square',0.1); tone(660,0.16,'square',0.1,0.1); },
+  stop(){ tone(520,0.14,'sine',0.13); tone(392,0.22,'sine',0.12,0.12); },
+  win(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.22,'sine',0.13,i*0.11)); },
+  lose(){ [392,349,294].forEach((f,i)=>tone(f,0.26,'sine',0.12,i*0.13)); },
+  nope(){ tone(200,0.14,'sawtooth',0.09); },
+};
+/* ── 룰 엔진 (engine.js 로직 그대로, 룰 값만 RULES 참조) ── */
+const emptyPile = () => ({gwang:[],yeol:[],tti:[],pi:[],ssangpi:[]});
+function ev(state,type,text,extra={}){ state.events.push(Object.assign({id:++state.eventSeq,type,text,at:Date.now()},extra)); if(state.events.length>60) state.events.shift(); }
+function scorePile(pile){
+  const parts=[]; let total=0;
+  const g=pile.gwang.length;
+  if(g>=5){ total+=15; parts.push({key:'gwang',pts:15,text:'5광 15점'}); }
+  else if(g===4){ total+=4; parts.push({key:'gwang',pts:4,text:'4광 4점'}); }
+  else if(g===3){ const bi=pile.gwang.some(c=>c.month===12); const pts=bi?2:3; total+=pts; parts.push({key:'gwang',pts,text:bi?'비3광 2점':'3광 3점'}); }
+  const y=pile.yeol.length;
+  if(y>=5){ const pts=y-4; total+=pts; parts.push({key:'yeol',pts,text:`열끗 ${y}장 ${pts}점`}); }
+  const birds=pile.yeol.filter(c=>c.bird).length;
+  if(birds===3){ total+=5; parts.push({key:'godori',pts:5,text:'고도리 5점'}); }
+  const t=pile.tti.length;
+  if(t>=5){ const pts=t-4; total+=pts; parts.push({key:'tti',pts,text:`띠 ${t}장 ${pts}점`}); }
+  const groups={hong:0,cheong:0,cho:0};
+  pile.tti.forEach(c=>{ if(groups[c.tti]!=null) groups[c.tti]+=1; });
+  if(groups.hong===3){ total+=3; parts.push({key:'hong',pts:3,text:'홍단 3점'}); }
+  if(groups.cheong===3){ total+=3; parts.push({key:'cheong',pts:3,text:'청단 3점'}); }
+  if(groups.cho===3){ total+=3; parts.push({key:'cho',pts:3,text:'초단 3점'}); }
+  const piCount=pile.pi.length+pile.ssangpi.length*2;
+  if(piCount>=10){ const pts=piCount-9; total+=pts; parts.push({key:'pi',pts,text:`피 ${piCount}장 ${pts}점`}); }
+  return {total,parts,counts:{gwang:g,yeol:y,tti:t,piRaw:pile.pi.length,ssangpi:pile.ssangpi.length,pi:piCount,hong:groups.hong,cheong:groups.cheong,cho:groups.cho,birds}};
+}
+function createGame({mode='matgo',seats=[],bonus=0}={}){
+  const info=RULES.MODES[mode];
+  const deck=shuffle(CARDS.concat(bonusCards(bonus)));
+  const players=seats.slice(0,info.players).map((s,i)=>({seat:i,name:s.name||`플레이어${i+1}`,isAI:!!s.isAI,difficulty:s.difficulty||'mid',hand:[],pile:emptyPile(),go:0,askedScore:0,out:false}));
+  const state={mode,info,bonusCount:bonus,threshold:info.threshold,players,deck,floor:[],turn:0,phase:'play',pending:null,events:[],eventSeq:0,turnNo:0,turnCtx:null,winner:null,settleRows:null,over:false,lastAction:null};
+  const floorFirst=Math.ceil(info.floor/2), floorSecond=info.floor-floorFirst, handFirst=Math.ceil(info.hand/2), handSecond=info.hand-handFirst;
+  [{floor:floorFirst,hand:handFirst},{floor:floorSecond,hand:handSecond}].forEach(r=>{
+    for(let i=0;i<r.floor;i++) state.floor.push(state.deck.pop());
+    for(const p of players) for(let i=0;i<r.hand;i++) p.hand.push(state.deck.pop());
+  });
+  collectInitialBonus(state);
+  state.floor.sort((a,b)=>a.month-b.month||a.id.localeCompare(b.id));
+  ev(state,'start',`${info.label} 시작! ${players.map(p=>p.name).join(' · ')}`);
+  ev(state,'turn',`${players[0].name} 차례`);
+  return state;
+}
+function currentPlayer(state){ return state.players[state.turn]; }
+function pileOf(state,seat){ return state.players[seat].pile; }
+function capture(state,seat,cards,month){
+  const pile=pileOf(state,seat);
+  cards.forEach(c=>{ if(c.kind==='gwang')pile.gwang.push(c); else if(c.kind==='yeol')pile.yeol.push(c); else if(c.kind==='tti')pile.tti.push(c); else if(c.kind==='ssangpi'||c.kind==='bonus')pile.ssangpi.push(c); else pile.pi.push(c); });
+  if(month!=null){ const ctx=state.turnCtx; if(ctx){ ctx.capturedByMonth[month]=(ctx.capturedByMonth[month]||0)+cards.length; ctx.cardsCaptured+=cards.length; } }
+}
+function removeFromFloor(state,ids){ const set=new Set(ids); state.floor=state.floor.filter(c=>!set.has(c.id)); }
+function stealPi(state,seat,n=1){
+  const winner=state.players[seat];
+  state.players.forEach(o=>{ if(o.seat===seat||o.out) return;
+    for(let i=0;i<n;i++){ if(o.pile.pi.length) winner.pile.pi.push(o.pile.pi.pop()); else if(o.pile.ssangpi.length) winner.pile.ssangpi.push(o.pile.ssangpi.pop()); }
+  });
+}
+function collectInitialBonus(state){
+  let guard=0;
+  for(let i=0;i<state.floor.length;i++){ if(state.floor[i].kind!=='bonus') continue; const b=state.floor.splice(i,1)[0]; state.players[0].pile.ssangpi.push(b); ev(state,'bonus',`보너스피 · 바닥에서 나와 ${state.players[0].name} 피로`,{seat:0}); if(state.deck.length&&guard<60){ state.floor.splice(i,0,state.deck.pop()); i-=1; guard+=1; } }
+  state.players.forEach(p=>{ for(let i=0;i<p.hand.length;i++){ if(p.hand[i].kind!=='bonus') continue; const b=p.hand.splice(i,1)[0]; p.pile.ssangpi.push(b); ev(state,'bonus',`보너스피 · ${p.name} 손에 들어와 바로 피로`,{seat:p.seat}); if(state.deck.length&&guard<60){ p.hand.splice(i,0,state.deck.pop()); i-=1; guard+=1; } } });
+}
+function playBonus(state,seat,cardId){
+  if(state.over||state.phase!=='play') return {ok:false,reason:'지금은 없을 수 없습니다'};
+  const p=state.players[seat]; const card=p.hand.find(c=>c.id===cardId);
+  if(!card||card.kind!=='bonus') return {ok:false,reason:'보너스피가 아닙니다'};
+  p.hand=p.hand.filter(c=>c.id!==cardId); p.pile.ssangpi.push(card);
+  ev(state,'bonus',`보너스피! ${p.name} 피로 먹고 1장 보충`,{seat});
+  if(state.deck.length) p.hand.push(state.deck.pop());
+  let guard=0;
+  while(state.deck.length&&p.hand.some(c=>c.kind==='bonus')&&guard<20){ const b=p.hand.find(c=>c.kind==='bonus'); p.hand=p.hand.filter(c=>c.id!==b.id); p.pile.ssangpi.push(b); p.hand.push(state.deck.pop()); guard+=1; }
+  return {ok:true};
+}
+function beginTurn(state){ state.turnCtx={seat:state.turn,cardId:null,handMonth:null,handPlayedNoMatch:false,handCapturedMonth:null,capturedByMonth:{},cardsCaptured:0,ddadak:false}; state.phase='play'; state.pending=null; }
+function playHand(state,seat,cardId){
+  if(state.over) return {ok:false,reason:'게임이 끝났습니다'};
+  if(state.phase!=='play'||state.turn!==seat) return {ok:false,reason:'내 차례가 아닙니다'};
+  const p=state.players[seat]; const card=p.hand.find(c=>c.id===cardId);
+  if(!card) return {ok:false,reason:'손에 없는 패입니다'};
+  if(!state.turnCtx) beginTurn(state);
+  p.hand=p.hand.filter(c=>c.id!==cardId);
+  state.turnCtx.cardId=card.id; state.turnCtx.handMonth=card.month;
+  const matches=state.floor.filter(f=>f.month===card.month);
+  if(matches.length===0){ state.floor.push(card); state.turnCtx.handPlayedNoMatch=true; ev(state,'play',`${p.name} · ${card.name} — 짝이 없어 바닥에`,{seat,cardId:card.id,month:card.month}); return flipDeck(state,seat); }
+  if(matches.length>=3){ const group=[card,...matches]; removeFromFloor(state,matches.map(m=>m.id)); capture(state,seat,group,card.month); state.turnCtx.buriedTaken=true; ev(state,'eat',`${p.name} · 싸놓은 ${card.month}월 4장 먹기!`,{seat,month:card.month,cards:group.map(c=>c.id)}); stealPi(state,seat,1); return flipDeck(state,seat); }
+  if(matches.length===2){ state.pending={type:'select',step:'hand',seat,cardId:card.id,options:matches.map(m=>m.id),month:card.month}; state.phase='select'; ev(state,'select',`${p.name} · ${card.month}월 패 두 장 중 고르세요`,{seat,month:card.month}); return {ok:true,pending:true}; }
+  const target=matches[0]; removeFromFloor(state,[target.id]); capture(state,seat,[card,target],card.month);
+  state.turnCtx.handCapturedMonth=card.month; state.turnCtx.capturedCards=[card,target];
+  ev(state,'eat',`${p.name} · ${card.month}월 ${card.name} 먹음`,{seat,month:card.month,cards:[card.id,target.id]});
+  return flipDeck(state,seat);
+}
+function chooseFloor(state,seat,floorCardId){
+  if(!state.pending||state.pending.type!=='select'||state.pending.seat!==seat) return {ok:false,reason:'고를 차례가 아닙니다'};
+  const pend=state.pending; const chosen=state.floor.find(c=>c.id===floorCardId);
+  if(!chosen||!pend.options.includes(chosen.id)) return {ok:false,reason:'고를 수 없는 패입니다'};
+  const p=state.players[seat]; const card=CARD_BY_ID[pend.cardId];
+  removeFromFloor(state,[chosen.id]); capture(state,seat,[card,chosen],pend.month);
+  if(pend.step==='hand'){ state.turnCtx.handCapturedMonth=pend.month; state.turnCtx.capturedCards=[card,chosen]; }
+  ev(state,'eat',`${p.name} · ${pend.month}월 ${chosen.name} 먹음`,{seat,month:pend.month,cards:[card.id,chosen.id]});
+  state.pending=null; state.phase='play';
+  if(pend.step==='hand') return flipDeck(state,seat);
+  return endTurn(state);
+}
+function flipDeck(state,seat){
+  if(!state.deck.length) return endTurn(state);
+  const p=state.players[seat]; let f=state.deck.pop();
+  let guard=0;
+  while(f&&f.kind==='bonus'&&guard<20){ capture(state,seat,[f],null); ev(state,'bonus',`보너스피! ${p.name} 뒤집어 피로 먹고 1장 더`,{seat}); f=state.deck.length?state.deck.pop():null; guard+=1; }
+  if(!f) return endTurn(state);
+  const ctx=state.turnCtx||{}; const matches=state.floor.filter(c=>c.month===f.month);
+  if(matches.length===0){
+    const onFloor=ctx.handPlayedNoMatch?state.floor.find(c=>c.id===ctx.cardId):null;
+    if(onFloor&&f.month===ctx.handMonth){ removeFromFloor(state,[onFloor.id]); capture(state,seat,[onFloor,f],f.month); ev(state,'jjok',`쪽! ${p.name} · ${f.name} 먹음`,{seat,month:f.month}); stealPi(state,seat,1); return endTurn(state); }
+    if(ctx.handCapturedMonth===f.month){
+      const pile=p.pile; const ids=new Set((ctx.capturedCards||[]).map(c=>c.id)); const taken=[];
+      const pull=(arr)=>{ for(let i=arr.length-1;i>=0;i--){ if(ids.has(arr[i].id)) taken.push(arr.splice(i,1)[0]); } };
+      pull(pile.gwang); pull(pile.yeol); pull(pile.tti); pull(pile.pi); pull(pile.ssangpi);
+      if(!taken.length){ const pullMonth=(arr)=>{ for(let i=arr.length-1;i>=0;i--){ if(arr[i].month===f.month&&taken.length<2) taken.push(arr.splice(i,1)[0]); } }; pullMonth(pile.gwang); pullMonth(pile.yeol); pullMonth(pile.tti); pullMonth(pile.pi); pullMonth(pile.ssangpi); }
+      state.floor.push(...taken,f); state.turnCtx.capturedByMonth[f.month]=0;
+      ev(state,'ppeok',`뻑! ${p.name} · ${f.month}월 3장이 바닥에 묻혔습니다`,{seat,month:f.month});
+      return endTurn(state);
+    }
+    state.floor.push(f); ev(state,'flip',`${p.name} · ${f.name} — 바닥에`,{seat,cardId:f.id,month:f.month}); return endTurn(state);
+  }
+  if(matches.length>=3){ const group=[f,...matches]; removeFromFloor(state,matches.map(m=>m.id)); capture(state,seat,group,f.month); state.turnCtx.buriedTaken=true; ev(state,'eat',`${p.name} · 싸놓은 ${f.month}월 4장 먹기!`,{seat,month:f.month}); stealPi(state,seat,1); return endTurn(state); }
+  if(matches.length===2){ state.pending={type:'select',step:'flip',seat,cardId:f.id,options:matches.map(m=>m.id),month:f.month}; state.phase='select'; ev(state,'select',`${p.name} · 뒤집은 ${f.month}월 패, 둘 중 고르세요`,{seat,month:f.month}); return {ok:true,pending:true}; }
+  const target=matches[0]; removeFromFloor(state,[target.id]); capture(state,seat,[f,target],f.month);
+  if(ctx.handPlayedNoMatch&&target.id===ctx.cardId){ ev(state,'jjok',`쪽! ${p.name} · ${f.name} 먹음`,{seat,month:f.month}); stealPi(state,seat,1); }
+  else ev(state,'eat',`${p.name} · ${f.month}월 ${f.name} 먹음`,{seat,month:f.month});
+  return endTurn(state);
+}
+function endTurn(state){
+  const seat=state.turn; const p=state.players[seat]; const ctx=state.turnCtx||{};
+  const ddadakMonth=ctx.buriedTaken?null:Object.keys(ctx.capturedByMonth||{}).find(m=>ctx.capturedByMonth[m]>=4);
+  if(ddadakMonth){ ev(state,'ddadak',`따닥! ${p.name} · ${ddadakMonth}월 4장`,{seat,month:Number(ddadakMonth)}); stealPi(state,seat,1); }
+  state.pending=null; state.phase='play';
+  const sc=scorePile(p.pile);
+  if(!state.over&&sc.total>=state.threshold&&sc.total>(p.askedScore||0)){
+    p.askedScore=sc.total; state.phase='gostop'; state.pending={type:'gostop',seat,score:sc.total};
+    ev(state,'gostopAsk',`${p.name} · ${sc.total}점! 고 또는 스톱`,{seat,score:sc.total});
+    return {ok:true,askGostop:true};
+  }
+  return nextTurn(state);
+}
+function nextTurn(state){
+  if(state.over) return {ok:true};
+  const alive=state.players.filter(p=>!p.out);
+  const noCards=state.deck.length===0&&alive.every(p=>p.hand.length===0);
+  if(noCards) return finishByScore(state);
+  let next=state.turn;
+  for(let i=1;i<=state.players.length;i++){ const cand=(state.turn+i)%state.players.length; if(!state.players[cand].out){ next=cand; break; } }
+  state.turn=next; state.turnNo+=1; beginTurn(state);
+  ev(state,'turn',`${state.players[next].name} 차례`,{seat:next});
+  return {ok:true,next};
+}
+function declareGostop(state,seat,choice){
+  if(state.phase!=='gostop'||!state.pending||state.pending.seat!==seat) return {ok:false,reason:'고/스톱을 고를 때가 아닙니다'};
+  const p=state.players[seat]; state.pending=null; state.phase='play';
+  if(choice==='go'){ p.go+=1; ev(state,'go',`고! ${p.name} (${p.go}고)`,{seat,go:p.go}); return nextTurn(state); }
+  return finishGame(state,seat,'stop');
+}
+function finishByScore(state){
+  const rank=state.players.map(p=>({seat:p.seat,name:p.name,score:scorePile(p.pile).total})).sort((a,b)=>b.score-a.score);
+  if(!rank.length||rank[0].score===0){ state.over=true; state.phase='over'; state.winner=null; state.settleRows=[]; ev(state,'end','나가리 — 점수 없이 끝났습니다'); return {ok:true,over:true}; }
+  return finishGame(state,rank[0].seat,'deck');
+}
+function finishGame(state,winnerSeat,reason){
+  const winner=state.players[winnerSeat]; const wscore=scorePile(winner.pile);
+  const goMult=Math.pow(RULES.GO_MULT_BASE,winner.go); // 고 1회 = 2배 (RULES)
+  const rows=[];
+  state.players.forEach(o=>{
+    if(o.seat===winnerSeat) return;
+    const osc=scorePile(o.pile); let mult=goMult; const notes=[];
+    if(wscore.parts.some(x=>x.key==='gwang')&&osc.counts.gwang===0){ mult*=2; notes.push('광박'); }
+    if(wscore.parts.some(x=>x.key==='pi')&&osc.counts.pi<RULES.PI_BAK_PI_MAX){ mult*=2; notes.push('피박'); } // 진 사람 피 5장 미만 (RULES)
+    if(o.go>0){ mult*=2; notes.push('고박'); }
+    rows.push({seat:o.seat,name:o.name,score:osc.total,parts:osc.parts,mult,points:wscore.total*mult,notes});
+  });
+  state.over=true; state.phase='over'; state.pending=null; state.winner=winnerSeat; state.settleRows=rows;
+  state.result={reason,winnerSeat,winnerName:winner.name,score:wscore.total,parts:wscore.parts,go:winner.go,goMult,rows,counts:wscore.counts};
+  ev(state,'end',`${winner.name} 승리! ${wscore.total}점${winner.go?` (${winner.go}고 ×${goMult})`:''}`,{seat:winnerSeat});
+  return {ok:true,over:true};
+}
+/* ── AI (ai.js 로직 그대로) ── */
+const VAL = (c)=>(c.kind==='gwang'?20:c.kind==='yeol'?10:c.kind==='tti'?5:(c.kind==='ssangpi'||c.kind==='bonus')?4:1);
+const _rnd=(n)=>Math.floor(Math.random()*n);
+function _clonePile(pile){ return {gwang:pile.gwang.slice(),yeol:pile.yeol.slice(),tti:pile.tti.slice(),pi:pile.pi.slice(),ssangpi:pile.ssangpi.slice()}; }
+function _addToPile(pile,card){ if(card.kind==='gwang')pile.gwang.push(card); else if(card.kind==='yeol')pile.yeol.push(card); else if(card.kind==='tti')pile.tti.push(card); else if(card.kind==='ssangpi'||card.kind==='bonus')pile.ssangpi.push(card); else pile.pi.push(card); }
+function _unseenOf(state,month,seat){ const seen=new Set(); state.floor.forEach(c=>{ if(c.month===month) seen.add(c.id); }); state.players[seat].hand.forEach(c=>{ if(c.month===month) seen.add(c.id); }); state.players.forEach(p=>{ Object.values(p.pile).forEach(arr=>arr.forEach(c=>{ if(c.month===month) seen.add(c.id); })); }); return Math.max(0,4-seen.size); }
+function _evaluateHand(state,seat,card,level){
+  const p=state.players[seat]; const matches=state.floor.filter(f=>f.month===card.month);
+  const before=scorePile(p.pile).total; let gain=0, captured=[], leaveValue=0;
+  if(matches.length===0){ leaveValue=VAL(card)+(card.kind==='gwang'?18:0)*(level==='high'?1:0); }
+  else if(matches.length>=3){ captured=[card,...matches]; }
+  else if(matches.length===2){ const best=matches.slice().sort((a,b)=>VAL(b)-VAL(a))[0]; captured=[card,best]; leaveValue=VAL(matches.find(m=>m.id!==best.id)); }
+  else captured=[card,matches[0]];
+  if(captured.length){ const sim=_clonePile(p.pile); captured.forEach(c=>_addToPile(sim,c)); gain=scorePile(sim).total-before; gain+=captured.reduce((s,c)=>s+VAL(c),0)*(level==='low'?0.4:0.12); }
+  let risk=0;
+  if(level!=='low'){
+    if(matches.length===1){ const danger=Math.min(1,_unseenOf(state,card.month,seat)/Math.max(1,state.deck.length)); risk=danger*captured.reduce((s,c)=>s+VAL(c),0)*(level==='high'?0.9:0.45); }
+    if(leaveValue){ const oppHands=state.players.filter(o=>o.seat!==seat&&!o.out).length; const danger=Math.min(0.75,(_unseenOf(state,card.month,seat)*10)/Math.max(10,state.deck.length)*oppHands*0.35); risk+=leaveValue*danger*(level==='high'?0.8:0.35); }
+  }
+  let bonus=0;
+  if(level==='high'){
+    const opps=state.players.filter(o=>o.seat!==seat&&!o.out);
+    const oppGwang=Math.max(...opps.map(o=>o.pile.gwang.length),0);
+    const oppPi=Math.min(...opps.map(o=>o.pile.pi.length+o.pile.ssangpi.length*2),99);
+    if(p.pile.gwang.length>=2&&oppGwang===0&&card.kind!=='gwang') bonus+=captured.some(c=>c.kind==='gwang')?8:0;
+    if(p.pile.pi.length+p.pile.ssangpi.length*2>=8&&oppPi<RULES.PI_BAK_PI_MAX) bonus+=captured.filter(c=>c.kind==='pi'||c.kind==='ssangpi').length*2;
+  }
+  return {card,gain,risk,bonus,matches};
+}
+function aiPickCard(state,seat,level='mid'){
+  const p=state.players[seat]; if(!p||!p.hand.length) return null;
+  const bonusCard=p.hand.find(c=>c.kind==='bonus'); if(bonusCard) return {cardId:bonusCard.id,bonus:true};
+  const cands=p.hand.map(c=>_evaluateHand(state,seat,c,level));
+  if(level==='low'){ const taking=cands.filter(c=>c.matches.length>0); if(!taking.length) return {cardId:p.hand[_rnd(p.hand.length)].id}; if(Math.random()<0.25) return {cardId:p.hand[_rnd(p.hand.length)].id}; const best=Math.max(...taking.map(x=>(x.matches.length>=3?5:x.matches.length))); const pool=taking.filter(x=>(x.matches.length>=3?5:x.matches.length)===best); return {cardId:pool[_rnd(pool.length)].card.id}; }
+  let best=null, bestScore=-Infinity;
+  cands.forEach(c=>{ const s=c.gain+c.bonus-c.risk+Math.random()*(level==='high'?0.4:1.2); if(s>bestScore){ bestScore=s; best=c; } });
+  if(level==='mid'&&!best.matches.length&&Math.random()<0.15) return {cardId:p.hand[_rnd(p.hand.length)].id};
+  return {cardId:best.card.id};
+}
+function aiPickFloor(state,seat,options,level='mid'){
+  const cards=options.map(id=>state.floor.find(c=>c.id===id)).filter(Boolean); if(!cards.length) return null;
+  if(level==='low') return cards[_rnd(cards.length)];
+  return cards.slice().sort((a,b)=>VAL(b)-VAL(a))[0];
+}
+function aiGoStop(state,seat,level='mid'){
+  const p=state.players[seat]; const my=scorePile(p.pile).total; const threshold=state.threshold;
+  const others=state.players.filter(o=>o.seat!==seat&&!o.out);
+  const oppMax=Math.max(...others.map(o=>scorePile(o.pile).total),0); const deckLeft=state.deck.length;
+  if(level==='low') return 'stop';
+  if(level==='mid'){ if(my>=threshold+2) return 'stop'; if(deckLeft<=6) return 'stop'; if(p.go===0) return 'go'; return 'stop'; }
+  if(oppMax>=threshold-1) return 'stop'; if(deckLeft<=4) return 'stop'; if(p.go>=2) return 'stop'; if(my>=threshold+7) return 'stop';
+  const lead=my-oppMax; const oppGwang=Math.max(...others.map(o=>o.pile.gwang.length),0);
+  const potential=p.pile.gwang.length>=2||p.pile.yeol.filter(c=>c.bird).length>=2||p.pile.pi.length+p.pile.ssangpi.length*2>=8;
+  if(lead>=2&&potential&&deckLeft>=8) return 'go';
+  if(p.pile.gwang.length>=3&&oppGwang===0) return 'go';
+  if(lead<=-2) return 'go'; return 'stop';
+}
+/* ═══════════ UI — 카드 DOM은 id 키로 유지 (innerHTML 통째로 다시 그리기 금지) ═══════════ */
+/* 다음 단계 FLIP 비행용 자리: flipCard(el, targetRect, done) — 뼈대에서는 착지음만 연결 */
+function flipCardPlaceholder(){ /* TODO(다음 단계): 복제 카드를 띄워 바닥까지 380~450ms 비행 + 착지 때 Snd.slap() */ }
+const $ = (id)=>document.getElementById(id);
+const els = { hand:$('hand'), floor:$('floorWrap'), opps:$('opps'), status:$('statusLine'), pile:$('myPile'), hint:$('hint'), action:$('actionRow'), deckCount:$('deckCount'), toast:$('toast'), modalBack:$('modalBack'), modalBox:$('modalBox'), home:$('homeScreen') };
+const cardEls = new Map(); // id -> element (손패·바닥 공용, FLIP용으로 DOM 유지)
+const AVATARS = ['👩','🧑','👩‍🦰'];
+/* 자리: 0번은 항상 사람(나), 나머지는 AI(어머니·아내) */
+const SEAT_NAMES = ['나','어머니','아내'];
+let cfg = { mode:'matgo', level:'mid', bonus:0, timer:0, big:false, confirm:true };
+let state = null, selectedId = null, aiBusy = false, timerLeft = 0, lastEventId = 0;
+
+function cardEl(card){
+  let el = cardEls.get(card.id);
+  if(el) return el;
+  el = document.createElement('div');
+  el.className = 'card'; el.dataset.id = card.id;
+  if(card.kind==='bonus'){
+    el.innerHTML = `<div style="position:absolute;inset:0;background:#ef1d1e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff"><span style="font-size:34px;font-weight:900">보</span><span style="font-size:13px;font-weight:800">피 2장</span></div>`;
+  } else {
+    el.innerHTML = `<img class="ct" src="${cardArtURL(card)}" alt="${card.name}" draggable="false" loading="lazy"><span class="badge-month">${card.month}</span><span class="badge-kind" style="background:${kindColor(card)}">${kindText(card)}</span>`;
+  }
+  el.addEventListener('click', ()=>onCardClick(card.id));
+  cardEls.set(card.id, el);
+  return el;
+}
+function backEl(){ const d=document.createElement('div'); d.className='card back'; return d; }
+function toast(msg, ms=1800){ els.toast.textContent=msg; els.toast.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>els.toast.classList.add('hidden'), ms); }
+function myScore(){ return state ? scorePile(state.players[0].pile).total : 0; }
+function gwangLeft(){
+  if(!state) return 5;
+  let seen=0;
+  state.players.forEach(p=>{ seen+=p.pile.gwang.length; });
+  state.floor.forEach(c=>{ if(c.kind==='gwang') seen+=1; });
+  state.players[0].hand.forEach(c=>{ if(c.kind==='gwang') seen+=1; });
+  return Math.max(0, 5-seen);
+}
+function playableIds(){
+  if(!state || state.over || state.turn!==0 || state.phase!=='play') return new Set();
+  const months=new Set(state.floor.map(c=>c.month));
+  return new Set(state.players[0].hand.filter(c=>months.has(c.month)||c.kind==='bonus').map(c=>c.id));
+}
+function render(){
+  if(!state) return;
+  const me=state.players[0];
+  $('modeChip').textContent = state.info.label;
+  // 상대 영역
+  els.opps.innerHTML='';
+  state.players.slice(1).forEach((p,idx)=>{
+    const sc=scorePile(p.pile);
+    const div=document.createElement('div');
+    div.className='opp'+(state.turn===p.seat?' turn':'');
+    const backs=Array.from({length:p.hand.length},()=>'<span class="mini-back"></span>').join('');
+    div.innerHTML=`<div class="opp-row"><span class="avatar" style="background:${idx===0?'#7a4a8f':'#2d6a8f'}">${AVATARS[idx+1]||'🧑'}</span><span class="opp-name">${p.name}</span>${state.turn===p.seat?'<span class="turn-chip">차례</span>':''}<span class="opp-go">${p.go? p.go+'고':''}</span><span class="opp-score">${sc.total}점</span></div><div class="opp-hand">${backs}<span class="cnt">${p.hand.length}장</span>${state.turn===p.seat?'<span class="think">생각 중…</span>':''}</div>`;
+    els.opps.appendChild(div);
+  });
+  // 상태 줄
+  const toGo=Math.max(0, state.threshold-myScore());
+  els.status.innerHTML=`남은 광 <b>${gwangLeft()}장</b> · 덱 <b>${state.deck.length}장</b> · 내 점수 <b>${myScore()}점</b> · ${state.threshold}점까지 <b>${toGo}점</b>`;
+  // 바닥: 월별 그룹(정렬 + 그룹 첫 장에 여백), 카드 DOM 재사용
+  const sorted=state.floor.slice().sort((a,b)=>a.month-b.month||a.id.localeCompare(b.id));
+  els.floor.classList.toggle('compact', sorted.length>8);
+  const keep=new Set(sorted.map(c=>c.id));
+  // 바닥에 더 이상 없는 카드 엘리먼트는 손패 쪽으로 돌아갈 수 있으니 Map에서만 떼지 않고, 부모에서만 제거
+  [...els.floor.querySelectorAll('.card')].forEach(n=>{ if(!keep.has(n.dataset.id)) n.remove(); });
+  els.floor.querySelectorAll('.floor-empty').forEach(n=>n.remove());
+  if(!sorted.length){ const e=document.createElement('div'); e.className='floor-empty'; e.textContent='바닥이 비었어요'; els.floor.appendChild(e); }
+  let lastMonth=null;
+  sorted.forEach(c=>{
+    const el=cardEl(c); el.classList.add('floor'); el.classList.remove('lifted');
+    el.classList.toggle('gstart', lastMonth!==null&&c.month!==lastMonth);
+    lastMonth=c.month;
+    const sel = state.phase==='select'&&state.pending&&state.pending.seat===0&&state.pending.options.includes(c.id);
+    el.classList.toggle('selectable', !!sel);
+    el.classList.remove('playable','dim');
+    els.floor.appendChild(el);
+  });
+  // 덱 더미
+  const ds=$('deckStack'); ds.querySelectorAll('.card').forEach(n=>n.remove());
+  for(let i=0;i<3;i++) ds.appendChild(backEl());
+  els.deckCount.textContent=state.deck.length;
+  // 내 먹은 패 줄
+  const pile=me.pile, sc=scorePile(pile);
+  const piCount=sc.counts.pi;
+  const groups=[['광','#c08a12',pile.gwang],['열','#9c3327',pile.yeol],['띠','#2d6a8f',pile.tti],['피','#7a6a4d',pile.pi.concat(pile.ssangpi)]];
+  els.pile.innerHTML=`<span class="who">나 <span class="myscore">${sc.total}점</span></span><span class="pile-groups">`+
+    groups.map(([label,color,arr])=>`<span class="pile-group"><span class="glabel" style="color:${color==='#c08a12'?'#ffd34d':'#fff'}">${label}</span><span class="minis">${arr.slice(-2).map(c=> c.kind==='bonus'
+      ? `<span class="mini" style="background:#ef1d1e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">보</span>`
+      : `<span class="mini"><img src="${cardArtURL(c)}" alt=""><span class="mb">${c.month}</span></span>`).join('')||'<span class="mini" style="background:rgba(255,255,255,.15)"></span>'}</span><span class="gcnt">${label==='피'?piCount:arr.length}</span></span>`).join('')+
+    `</span><span class="pile-hint">›</span>`;
+  // 내 손패: DOM 재사용, 순서 유지
+  const handIds=new Set(me.hand.map(c=>c.id));
+  [...els.hand.querySelectorAll('.card')].forEach(n=>{ if(!handIds.has(n.dataset.id)) n.remove(); });
+  const playSet=playableIds();
+  me.hand.forEach(c=>{
+    const el=cardEl(c); el.classList.remove('floor');
+    el.classList.toggle('playable', playSet.has(c.id));
+    el.classList.toggle('dim', state.turn===0&&state.phase==='play'&&!playSet.has(c.id));
+    el.classList.toggle('lifted', selectedId===c.id);
+    el.classList.toggle('bonuscard', c.kind==='bonus');
+    els.hand.appendChild(el);
+  });
+  renderAction();
+  // 이벤트 토스트 (새 이벤트만)
+  const evs=state.events.filter(e=>e.id>lastEventId);
+  evs.forEach(e=>{ if(['jjok','ddadak','ppeok','go','gostopAsk'].includes(e.type)) toast(e.text, 2000); });
+  if(state.events.length) lastEventId=state.events[state.events.length-1].id;
+  if(state.over && !state._resultShown){ state._resultShown=true; showResult(); }
+}
+function renderAction(){
+  els.action.innerHTML='';
+  const mk=(label,cls,fn,disabled)=>{ const b=document.createElement('button'); b.className='bigbtn '+cls; b.textContent=label; b.disabled=!!disabled; b.addEventListener('click',fn); els.action.appendChild(b); return b; };
+  if(state.over){ els.hint.textContent='게임이 끝났어요'; mk('다시 하기','primary',()=>startGame()); return; }
+  if(state.phase==='gostop'&&state.pending&&state.pending.seat===0){
+    els.hint.textContent=`${state.pending.score}점! 고 할까요, 스톱 할까요?`;
+    mk('고!','go',()=>{ Snd.go(); declareGostop(state,0,'go'); selectedId=null; afterMove(); });
+    mk('스톱','stop',()=>{ Snd.stop(); declareGostop(state,0,'stop'); selectedId=null; afterMove(); });
+    return;
+  }
+  if(state.phase==='select'&&state.pending&&state.pending.seat===0){
+    els.hint.textContent=`${state.pending.month}월 패가 두 장 — 바닥에서 고르세요`;
+    mk('취소','ghost',()=>{ selectedId=null; render(); });
+    return;
+  }
+  if(selectedId){
+    const c=CARD_BY_ID[selectedId]||state.players[0].hand.find(x=>x.id===selectedId);
+    els.hint.textContent=c?`${c.name} — 이 패 낼까요?`:'패를 고르세요';
+    mk('낼게요','primary',()=>confirmPlay());
+    mk('취소','ghost',()=>{ selectedId=null; render(); });
+    return;
+  }
+  if(state.turn===0){
+    els.hint.textContent = timerLeft>0 ? `내 차례 — 남은 시간 ${timerLeft}초` : '내 차례 — 낼 패를 고르세요 (빛나는 패가 먹을 수 있는 패)';
+    mk('힌트','ghost',()=>{ const ids=[...playableIds()]; toast(ids.length? '빛나는 패 중에 고르세요':'먹을 패가 없어요. 아무 패나 내세요'); });
+  } else {
+    els.hint.textContent=`${currentPlayer(state).name} 차례…`;
+    mk('기다리는 중','ghost',()=>{},true);
+  }
+}
+function onCardClick(id){
+  if(!state||state.over) return;
+  ac();
+  // 바닥 패 선택 (고르기 단계)
+  if(state.phase==='select'&&state.pending&&state.pending.seat===0){
+    if(state.pending.options.includes(id)){ Snd.eat(); chooseFloor(state,0,id); selectedId=null; afterMove(); }
+    else Snd.nope();
+    return;
+  }
+  // 내 손패
+  const me=state.players[0];
+  const card=me.hand.find(c=>c.id===id);
+  if(!card) return;
+  if(state.turn!==0||state.phase!=='play'){ Snd.nope(); return; }
+  if(card.kind==='bonus'){ Snd.bonus(); playBonus(state,0,id); selectedId=null; afterMove(); return; }
+  if(selectedId===id){ confirmPlay(); return; }
+  selectedId=id; Snd.eat(); render();
+}
+function confirmPlay(){
+  if(!selectedId) return;
+  const id=selectedId; selectedId=null;
+  const res=playHand(state,0,id);
+  if(!res||!res.ok){ Snd.nope(); toast(res&&res.reason?res.reason:'낼 수 없어요'); render(); return; }
+  Snd.slap(); // 뼈대 단계: 착지음 (다음 단계에서 비행 착지 순간으로 이동)
+  afterMove();
+}
+function afterMove(){ render(); scheduleAI(); }
+function scheduleAI(){
+  if(aiBusy||!state||state.over) return;
+  const p=currentPlayer(state);
+  if(!p.isAI) return;
+  aiBusy=true;
+  setTimeout(()=>{
+    aiBusy=false;
+    if(!state||state.over) return;
+    const cur=currentPlayer(state);
+    if(!cur.isAI){ render(); return; }
+    if(state.phase==='select'&&state.pending&&state.pending.seat===cur.seat){
+      const pick=aiPickFloor(state,cur.seat,state.pending.options,cur.difficulty);
+      if(pick) chooseFloor(state,cur.seat,pick.id);
+    } else if(state.phase==='gostop'&&state.pending&&state.pending.seat===cur.seat){
+      const c=aiGoStop(state,cur.seat,cur.difficulty);
+      if(c==='go') Snd.go(); else Snd.stop();
+      declareGostop(state,cur.seat,c);
+    } else if(state.phase==='play'){
+      const pick=aiPickCard(state,cur.seat,cur.difficulty);
+      if(!pick){ render(); return; }
+      if(pick.bonus) playBonus(state,cur.seat,pick.cardId);
+      else { playHand(state,cur.seat,pick.cardId); Snd.slap(); }
+    }
+    render(); scheduleAI();
+  }, 780);
+}
+function showResult(){
+  if(!state.result) { // 나가리
+    openModal(`<h2>나가리</h2><p style="font-size:18px">아무도 점수를 내지 못했어요.<br>다음 판에서 다시 쳐요.</p><div class="row"><button class="primary" style="background:#2e7d4f;color:#fff" onclick="document.getElementById('modalBack').classList.add('hidden');startGame()">다시 하기</button></div>`);
+    return;
+  }
+  const r=state.result;
+  const rows=r.rows.map(x=>`<div class="chip">${x.name} ${x.score}점 · ×${x.mult}${x.notes.length?' · '+x.notes.join(', '):''} → ${x.points}점</div>`).join('');
+  openModal(`<h2>🎉 ${r.winnerName} 승리!</h2><p style="font-size:20px">${r.score}점${r.go?` · ${r.go}고 ×${r.goMult}`:''}</p><div class="chips">${r.parts.map(p=>`<span class="chip">${p.text}</span>`).join('')||'<span class="chip">점수 없음</span>'}</div><div class="chips">${rows}</div><div class="row"><button style="background:#2e7d4f;color:#fff" onclick="document.getElementById('modalBack').classList.add('hidden');startGame()">다시 하기</button><button style="background:#eee" onclick="document.getElementById('modalBack').classList.add('hidden')">판 보기</button></div>`);
+  if(r.winnerSeat===0) Snd.win(); else Snd.lose();
+}
+function openModal(html){ els.modalBox.innerHTML=html; els.modalBack.classList.remove('hidden'); }
+function showPileModal(){
+  if(!state) return;
+  const me=state.players[0], sc=scorePile(me.pile);
+  const seen=new Set();
+  state.players.forEach(p=>{ Object.values(p.pile).forEach(arr=>arr.forEach(c=>seen.add(c.id))); });
+  state.floor.forEach(c=>seen.add(c.id));
+  state.players[0].hand.forEach(c=>seen.add(c.id)); // 내 손패는 이미 본 패라 '남은 패'에서 뺀다
+  const remain=CARDS.map(c=>{
+    const left=4-CARDS.filter(x=>x.month===c.month&&seen.has(x.id)).length;
+    return c;
+  });
+  // 월별 남은 장수
+  const months=Array.from({length:12},(_,i)=>i+1).map(m=>{
+    const left=4-CARDS.filter(c=>c.month===m&&seen.has(c.id)).length;
+    return `<div class="rcell"><b>${m}월</b>${MONTHS[m].name}<br>남은 ${left}장</div>`;
+  }).join('');
+  const prog=[
+    `고도리 ${sc.counts.birds}/3`, `홍단 ${sc.counts.hong}/3`, `청단 ${sc.counts.cheong}/3`, `초단 ${sc.counts.cho}/3`,
+    `광 ${sc.counts.gwang}/3`, `열끗 ${sc.counts.yeol}/5`, `띠 ${sc.counts.tti}/5`, `피 ${sc.counts.pi}/10`,
+  ].map(t=>`<span class="chip">${t}</span>`).join('');
+  openModal(`<h2>내 먹은 패 — ${sc.total}점</h2><div class="chips">${sc.parts.map(p=>`<span class="chip">${p.text}</span>`).join('')||'<span class="chip">아직 점수 없음</span>'}</div><div class="chips">${prog}</div><p style="font-size:16px">남은 광 <b>${gwangLeft()}장</b> · 덱 <b>${state.deck.length}장</b></p><h3 style="font-size:18px;margin:10px 0 4px">월별 남은 패</h3><div class="remain">${months}</div><div class="row"><button style="background:#2e7d4f;color:#fff" onclick="document.getElementById('modalBack').classList.add('hidden')">닫기</button></div>`);
+}
+function startGame(){
+  els.modalBack.classList.add('hidden');
+  els.home.classList.add('hidden');
+  const names = cfg.mode==='gostop3' ? SEAT_NAMES : SEAT_NAMES.slice(0,2);
+  const seats = names.map((n,i)=>({name:n,isAI:i!==0,difficulty:cfg.level}));
+  state=createGame({mode:cfg.mode,seats,bonus:cfg.bonus});
+  selectedId=null; lastEventId=0; timerLeft=cfg.timer; aiBusy=false;
+  document.documentElement.style.fontSize = cfg.big ? '19px' : '';
+  render(); scheduleAI();
+}
+/* 타이머 */
+setInterval(()=>{
+  if(!state||state.over) return;
+  if(cfg.timer>0&&state.turn===0&&state.phase==='play'){
+    timerLeft-=1;
+    if(timerLeft<=0){
+      const pick=aiPickCard(state,0,'mid');
+      if(pick){ if(pick.bonus) playBonus(state,0,pick.cardId); else playHand(state,0,pick.cardId); }
+      timerLeft=cfg.timer; selectedId=null; afterMove();
+    } else renderAction();
+  }
+},1000);
+/* 홈 설정 */
+function seg(id, key, parse){
+  const el=$(id);
+  el.addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    el.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    cfg[key]=parse?parse(b.dataset.v):b.dataset.v;
+  });
+}
+seg('segMode','mode'); seg('segLevel','level');
+seg('segBonus','bonus',v=>parseInt(v,10));
+seg('segTimer','timer',v=>parseInt(v,10));
+seg('segBig','big',v=>v==='1');
+seg('segConfirm','confirm',v=>v==='1');
+$('btnStart').addEventListener('click',()=>{ ac(); startGame(); });
+$('btnHome').addEventListener('click',()=>{ els.home.classList.remove('hidden'); });
+$('btnSound').addEventListener('click',()=>{ _muted=!_muted; $('btnSound').textContent=_muted?'🔇':'🔊'; });
+$('myPile').addEventListener('click',showPileModal);
+$('modalBack').addEventListener('click',e=>{ if(e.target===els.modalBack) els.modalBack.classList.add('hidden'); });
+// 확인 모드 꺼져 있으면: 손패 한 번 누르면 바로 내기
+const _onCardClick=onCardClick;
+onCardClick=function(id){
+  if(!cfg.confirm&&state&&!state.over&&state.turn===0&&state.phase==='play'){
+    const me=state.players[0]; const card=me.hand.find(c=>c.id===id);
+    if(card&&card.kind!=='bonus'){ selectedId=id; confirmPlay(); return; }
+  }
+  _onCardClick(id);
+};
+</script>
+</body>
+</html>
