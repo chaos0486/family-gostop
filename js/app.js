@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261212f';
-import { CARD_BY_ID } from './deck.js?v=20261212f';
-import { Table, escapeHtml } from './ui.js?v=20261212f';
-import * as sfx from './sound.js?v=20261212f';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212f';
-import { Room } from './room.js?v=20261212f';
+} from './engine.js?v=20261212g';
+import { CARD_BY_ID } from './deck.js?v=20261212g';
+import { Table, escapeHtml } from './ui.js?v=20261212g';
+import * as sfx from './sound.js?v=20261212g';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212g';
+import { Room } from './room.js?v=20261212g';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -360,13 +360,15 @@ function restart() {
 function openMenu() {
   table.modal(`
     <h3>잠시 쉬어갈까요?</h3>
-    <p>${S.kind === 'guest' ? '방장이 새 판을 시작하면 다시 이어집니다.' : ''}</p>
+    <p>${S.kind === 'guest' ? '방장이 새 판을 시작하면 다시 이어집니다.' : '급하지 않게, 천천히 두세요.'}</p>
     <div class="mbtns">
       <button class="btn" id="mExit">나가기</button>
+      <button class="btn" id="mRules">규칙 보기</button>
       <button class="btn primary" id="mClose">계속하기</button>
     </div>`, {
     onMount: (box) => {
       box.querySelector('#mClose').addEventListener('click', () => table.closeModal());
+      box.querySelector('#mRules').addEventListener('click', () => table.rulesModal());
       box.querySelector('#mExit').addEventListener('click', () => { table.closeModal(); goHome(); });
     },
   });

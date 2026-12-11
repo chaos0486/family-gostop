@@ -171,7 +171,7 @@ button{font-family:inherit;color:inherit}
 .card svg{display:block;width:100%;height:100%}
 .card.playable{cursor:pointer}
 .card.playable:active{transform:translateY(-3px)}
-.card.dim{opacity:.45}
+.card.dim{opacity:.62}
 .card.hl{outline:3px solid var(--gold);outline-offset:-1px}
 .card .byk{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);
