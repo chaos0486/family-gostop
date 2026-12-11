@@ -134,14 +134,14 @@ button{font-family:inherit;color:inherit}
 
 /* 먹은 패 선반 (상대·나 공통) */
 .pile-strip{
-  --cw:25px;--min-step:9px;--ov:6px;
+  --cw:30px;--min-step:12px;--ov:8px;
   display:flex;align-items:center;gap:0 4px;flex-wrap:nowrap;
   min-height:calc(var(--cw) * 1.4 + 4px);
   padding:2px;border-radius:7px;background:#f2ebd9;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
 }
 .pile-strip::-webkit-scrollbar{display:none}
-.pile-strip.mine{--cw:29px;--min-step:10px;background:#eee5d0;padding:3px}
+.pile-strip.mine{--cw:32px;--min-step:12px;background:#eee5d0;padding:3px}
 .pile-strip.grew{animation:stripPulse .9s ease-out}
 @keyframes stripPulse{
   0%{box-shadow:inset 0 0 0 2px rgba(201,162,39,.75);background:#fbf0cf}
@@ -151,8 +151,8 @@ button{font-family:inherit;color:inherit}
 .pg.empty{opacity:.55}
 .pg-label{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  width:15px;height:calc(var(--cw) * 1.4);border-radius:4px;flex:0 0 auto;
-  font-size:8.5px;line-height:1;font-weight:800;color:#fff;
+  width:16px;height:calc(var(--cw) * 1.4);border-radius:4px;flex:0 0 auto;
+  font-size:9px;line-height:1;font-weight:800;color:#fff;
   background:#8a7f68;
 }
 .pg-label b{font-size:8.5px;font-weight:800}
@@ -171,7 +171,7 @@ button{font-family:inherit;color:inherit}
 .mini-art,.mini-art svg{display:block;width:100%;height:100%}
 .mini .mn{
   position:absolute;left:0;top:0;padding:0 2px;border-radius:0 0 3px 0;
-  background:rgba(26,22,18,.9);color:#fff;font-size:8.5px;font-weight:800;line-height:1.35;
+  background:rgba(26,22,18,.9);color:#fff;font-size:9.2px;font-weight:800;line-height:1.3;
 }
 
 /* 바닥 판 */
