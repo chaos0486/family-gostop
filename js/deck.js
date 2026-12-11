@@ -253,23 +253,32 @@ function art1(card) {
   let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
 
   if (card.kind === 'gwang') {
-    // 붉은 해 + 소나무 + 두루미
     s += `
-      <circle cx="34" cy="44" r="22" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6"/>
-      <!-- 소나무 기둥 및 가지 -->
-      <path d="M-2 138 L-2 86 L24 92 L40 138 Z" fill="${P.ink}"/>
-      <path d="M68 138 L80 96 L102 90 L102 138 Z" fill="${P.ink}"/>
-      ${pineFan(20, 96, 1.15, -18)}
-      ${pineFan(82, 102, 1.1, 20)}
-      ${pineFan(50, 128, 1.25, 0)}
-      <!-- 두루미 -->
-      <g transform="translate(56 76)">
-        <path d="M-24 6 C-18 -14 4 -18 22 -8 C32 -2 34 10 20 16 C4 22 -18 18 -24 6 Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.8"/>
-        <path d="M-6 2 C8 0 18 4 24 12 C12 18 -4 18 -12 10 Z" fill="${P.ink}"/>
-        <path d="M-16 -2 C-22 -18 -20 -30 -10 -34 C-4 -36 0 -30 -4 -22 C-8 -14 -8 -4 -8 2" fill="${P.white}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
-        <circle cx="-11" cy="-32" r="4.5" fill="${P.red}" stroke="${P.ink}" stroke-width="1.6"/>
-        <polygon points="-16,-31 -30,-27 -16,-24" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
-        <path d="M-4 16 L-10 38 M6 16 L12 38" stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- 붉은 해 (좌상단 분리) -->
+      <circle cx="24" cy="40" r="14" fill="${P.red}" stroke="${P.ink}" stroke-width="2.4"/>
+      <!-- 소나무 기둥 및 솔잎 다발 -->
+      <path d="M-2 138 L-2 94 L26 102 L40 138 Z" fill="${P.ink}"/>
+      <path d="M70 138 L82 104 L102 98 L102 138 Z" fill="${P.ink}"/>
+      ${pineTuft(18, 108, 1.0, -18)}
+      ${pineTuft(82, 110, 1.0, 20)}
+      ${pineTuft(50, 130, 1.15, 0)}
+      <!-- 두루미 (긴 목 + 작은 머리/붉은 볏 + 검은 날개깃) -->
+      <g transform="translate(58 84)">
+        <!-- 다리 -->
+        <path d="M-4 14 L-8 34 M5 14 L10 34" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 흰 몸통 -->
+        <path d="M-18 4 C-14 -12 6 -16 22 -6 C30 0 30 12 16 16 C2 20 -16 16 -18 4 Z"
+          fill="${P.white}" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- 검은 날개깃 한 덩어리 -->
+        <path d="M2 0 C14 -2 24 2 28 10 C18 16 4 16 -4 10 Z" fill="${P.ink}"/>
+        <!-- 가늘고 긴 목 -->
+        <path d="M-11 0 C-14 -14 -12 -28 -6 -38" fill="none" stroke="${P.ink}" stroke-width="7.2" stroke-linecap="round"/>
+        <path d="M-11 0 C-14 -14 -12 -28 -6 -38" fill="none" stroke="${P.white}" stroke-width="3.6" stroke-linecap="round"/>
+        <!-- 작은 머리 + 지름 4 붉은 볏 + 긴 부리 -->
+        <circle cx="-6" cy="-40" r="5" fill="${P.white}" stroke="${P.ink}" stroke-width="2.2"/>
+        <circle cx="-5.5" cy="-43.5" r="2.1" fill="${P.red}"/>
+        <circle cx="-7.5" cy="-40" r="1.2" fill="${P.ink}"/>
+        <polygon points="-11,-41 -25,-38 -11,-36" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.6" stroke-linejoin="round"/>
       </g>
       ${gwangFrame()}
     `;
@@ -278,32 +287,33 @@ function art1(card) {
 
   if (card.kind === 'tti') {
     s += `
-      <path d="M22 138 L34 86 L68 50 L82 138 Z" fill="${P.ink}"/>
-      ${pineFan(32, 48, 1.3, -12)}
-      ${pineFan(72, 42, 1.25, 16)}
-      ${pineFan(24, 114, 1.3, -15)}
-      ${pineFan(74, 118, 1.35, 14)}
+      <path d="M20 138 L34 86 L68 48 L82 138 Z" fill="${P.ink}"/>
+      ${pineTuft(28, 48, 1.15, -14)}
+      ${pineTuft(72, 44, 1.15, 16)}
+      ${pineTuft(24, 114, 1.2, -16)}
+      ${pineTuft(74, 118, 1.2, 14)}
       ${ttiBand(card.tti || 'hong', 78, -8)}
     `;
     return s;
   }
 
-  // 피 (p0 / p1 구도 분리)
   if (card.art === 'p1') {
     s += `
-      <path d="M102 138 L66 138 L46 78 L8 52 L16 40 L58 64 L102 102 Z" fill="${P.ink}"/>
-      ${pineFan(26, 48, 1.35, -22)}
-      ${pineFan(72, 62, 1.4, 18)}
-      ${pineFan(34, 108, 1.4, -10)}
-      ${pineFan(78, 118, 1.35, 12)}
+      <path d="M102 138 L64 138 L44 76 L6 46 L16 34 L60 62 L102 100 Z" fill="${P.ink}"/>
+      ${pineTuft(24, 44, 1.15, -24)}
+      ${pineTuft(48, 54, 1.05, -8)}
+      ${pineTuft(74, 68, 1.2, 18)}
+      ${pineTuft(30, 108, 1.25, -12)}
+      ${pineTuft(68, 118, 1.2, 14)}
     `;
   } else {
     s += `
-      <path d="M-2 138 L34 138 L52 74 L92 48 L84 36 L44 60 L-2 98 Z" fill="${P.ink}"/>
-      ${pineFan(74, 46, 1.35, 22)}
-      ${pineFan(28, 62, 1.4, -18)}
-      ${pineFan(66, 108, 1.4, 10)}
-      ${pineFan(24, 120, 1.35, -14)}
+      <path d="M-2 138 L38 138 L58 76 L96 42 L86 30 L42 62 L-2 104 Z" fill="${P.ink}"/>
+      ${pineTuft(74, 44, 1.3, 20)}
+      ${pineTuft(44, 58, 1.2, -12)}
+      ${pineTuft(24, 72, 1.1, -26)}
+      ${pineTuft(68, 108, 1.3, 12)}
+      ${pineTuft(32, 122, 1.25, -14)}
     `;
   }
   return s;
@@ -441,17 +451,26 @@ function art4(card) {
   let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
 
   if (card.kind === 'yeol') {
-    // 등나무 줄기 + 날아가는 두견새 + 초승달/붉은 구름 느낌
     s += `
-      <path d="M-2 32 L102 32" stroke="${P.ink}" stroke-width="4.5"/>
-      ${wisteriaVine(22, 32, 66, 1)}
-      ${wisteriaVine(80, 32, 62, -1)}
-      <!-- 두견새 -->
-      <g transform="translate(50 94)">
-        <path d="M-32 -8 C-14 -16 4 -12 18 -2 L32 -14 C28 2 18 12 4 14 C-10 16 -22 8 -32 -8 Z" fill="${P.ink}"/>
-        <path d="M-12 0 C-2 8 10 10 20 4 C12 14 -4 16 -14 10 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="1.8"/>
-        <path d="M-26 -6 L-40 -10 L-28 -1 Z" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.6"/>
-        <circle cx="-20" cy="-5" r="2.2" fill="${P.white}"/>
+      <path d="M-2 30 L102 30" stroke="${P.ink}" stroke-width="4.5"/>
+      ${wisteriaVine(20, 30, 52, 1)}
+      ${wisteriaVine(80, 30, 50, -1)}
+      <!-- 나뭇가지 -->
+      <path d="M-2 114 Q46 98 102 88" fill="none" stroke="${P.ink}" stroke-width="6" stroke-linecap="round"/>
+      <!-- 나뭇가지에 앉은 두견새 -->
+      <g transform="translate(48 86)">
+        <!-- 위로 올라간 긴 꼬리 -->
+        <polygon points="10,-2 38,-22 42,-14 14,6" fill="${P.ink}" stroke="${P.ink}" stroke-width="2" stroke-linejoin="round"/>
+        <!-- 둥근 몸통 -->
+        <ellipse cx="-2" cy="2" rx="16" ry="12" fill="${P.ink}"/>
+        <path d="M-12 4 C-4 12 8 12 12 4 C4 8 -6 8 -12 4 Z" fill="${P.red}"/>
+        <!-- 작은 머리 + 뾰족 부리 + 눈 -->
+        <circle cx="-16" cy="-8" r="8" fill="${P.ink}"/>
+        <polygon points="-23,-10 -35,-7 -23,-4" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="-18" cy="-9" r="2.8" fill="${P.white}"/>
+        <circle cx="-18.5" cy="-9" r="1.3" fill="${P.ink}"/>
+        <!-- 가지 잡은 발 -->
+        <path d="M-5 12 L-7 20 M3 12 L3 19" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>
       </g>
     `;
     return s;
@@ -490,19 +509,25 @@ function art5(card) {
   let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
 
   if (card.kind === 'yeol') {
-    // 물결 + 지그재그 나무다리(팔교) + 붓꽃
     s += `
-      <path d="M2.5 104 Q28 96 50 104 T97.5 104 L97.5 137.5 L2.5 137.5 Z" fill="${P.teal}" stroke="${P.ink}" stroke-width="2.4"/>
-      <!-- 나무다리 -->
-      <polygon points="2.5,118 46,94 62,102 16,134" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
-      <polygon points="44,94 97.5,108 97.5,124 44,108" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
-      <line x1="20" y1="110" x2="34" y2="120" stroke="${P.ink}" stroke-width="2"/>
-      <line x1="68" y1="100" x2="68" y2="116" stroke="${P.ink}" stroke-width="2"/>
-      <!-- 붓꽃 잎과 꽃 -->
-      <path d="M22 136 Q26 84 18 44 Q32 76 34 136 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
-      <path d="M72 136 Q68 82 82 46 Q84 84 82 136 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
-      ${irisBloom(30, 56, 0.95, P.purple)}
-      ${irisBloom(70, 52, 0.95, P.navy)}
+      <!-- 물 바탕 & 물결선 -->
+      <rect x="2.5" y="76" width="95" height="61.5" rx="2" fill="${P.teal}" stroke="${P.ink}" stroke-width="2.2"/>
+      <path d="M8 124 Q20 118 32 124 T56 124 T80 124 T94 124" fill="none" stroke="${P.cream}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12 132 Q26 127 40 132 T68 132 T92 132" fill="none" stroke="${P.cream}" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- 지그재그 팔교(4구간) -->
+      <polygon points="2.5,112 28,96 34,106 2.5,124" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="24,96 54,108 50,119 20,107" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="48,107 76,90 82,100 54,117" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="72,91 97.5,102 97.5,114 68,101" fill="${P.red}" stroke="${P.ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- 다리 기둥 -->
+      <line x1="27" y1="108" x2="27" y2="122" stroke="${P.ink}" stroke-width="3"/>
+      <line x1="52" y1="118" x2="52" y2="132" stroke="${P.ink}" stroke-width="3"/>
+      <line x1="76" y1="102" x2="76" y2="118" stroke="${P.ink}" stroke-width="3"/>
+      <!-- 좌우 붓꽃 -->
+      <path d="M14 96 Q18 68 12 40 Q24 64 24 94 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
+      <path d="M78 90 Q78 64 88 40 Q88 68 86 92 Z" fill="${P.green}" stroke="${P.ink}" stroke-width="2.2"/>
+      ${irisBloom(24, 52, 0.85, P.purple)}
+      ${irisBloom(76, 50, 0.85, P.navy)}
     `;
     return s;
   }
@@ -589,6 +614,27 @@ function art6(card) {
     `;
   }
   return s;
+}
+
+function pineTuft(cx, cy, s = 1, rot = 0) {
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
+      <path d="M0 10 L-24 -2 L-16 -4 L-22 -14 L-12 -10 L-13 -22 L-5 -14 L0 -26 L5 -14 L13 -22 L12 -10 L22 -14 L16 -4 L24 -2 Z"
+        fill="${P.green}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M0 8 L-16 -3 M0 8 L-12 -12 M0 8 L-6 -16 M0 8 L0 -19 M0 8 L6 -16 M0 8 L12 -12 M0 8 L16 -3"
+        stroke="${P.ink}" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
+function maplePalm(cx, cy, s = 1, rot = 0, fill = P.red) {
+  return `
+    <g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">
+      <path d="M0 14 L-6 8 L-18 12 L-12 2 L-24 -2 L-13 -8 L-18 -18 L-7 -13 L0 -26 L7 -13 L18 -18 L13 -8 L24 -2 L12 2 L18 12 L6 8 Z"
+        fill="${fill}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="0" y1="8" x2="0" y2="22" stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  `;
 }
 
 const ART = {
@@ -699,21 +745,27 @@ function art7(card) {
 
   if (card.kind === 'yeol') {
     s += `
-      ${cloverSprig(24, 52, 1.05, -14)}
-      ${cloverSprig(76, 48, 1.05, 16)}
-      <!-- 멧돼지 -->
-      <g transform="translate(50 96)">
-        <path d="M-32 10 C-34 -12 -14 -24 12 -22 C28 -20 36 -8 34 8 C32 20 18 24 -8 24 C-24 24 -30 18 -32 10 Z"
-          fill="${P.gold}" stroke="${P.ink}" stroke-width="3"/>
-        <path d="M-28 6 C-24 -10 -6 -16 14 -14 C24 -12 30 -4 28 6 C14 2 -12 4 -28 6 Z"
+      ${cloverSprig(24, 48, 0.95, -14)}
+      ${cloverSprig(76, 46, 0.95, 16)}
+      <!-- 옆모습 멧돼지 -->
+      <g transform="translate(48 100)">
+        <!-- 등 위 뻣뻣한 털 -->
+        <path d="M-24 -12 L-20 -22 L-13 -15 L-7 -24 L0 -16 L7 -23 L13 -14 L18 -18 L20 -10 Z"
           fill="${P.ink}"/>
-        <!-- 주둥이 & 엄니 -->
-        <path d="M26 -4 L40 2 L36 12 L24 10 Z" fill="${P.crimson}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M28 8 Q34 16 38 6" fill="none" stroke="${P.white}" stroke-width="2.8" stroke-linecap="round"/>
-        <circle cx="20" cy="-4" r="2.8" fill="${P.white}"/>
-        <!-- 귀 & 다리 -->
-        <polygon points="10,-20 20,-30 22,-16" fill="${P.ink}"/>
-        <path d="M-20 20 L-22 36 M-8 22 L-8 36 M12 22 L12 36 M22 20 L26 36" stroke="${P.ink}" stroke-width="4" stroke-linecap="round"/>
+        <!-- 몸통 + 뾰족한 주둥이 -->
+        <path d="M-30 6 C-32 -8 -18 -16 6 -15 C18 -14 26 -8 38 -2 L38 6 L24 10 C18 16 -16 18 -26 14 C-30 12 -30 9 -30 6 Z"
+          fill="#4a2e1f" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- 귀 -->
+        <polygon points="8,-14 14,-24 18,-12" fill="${P.ink}"/>
+        <!-- 주둥이 끝 흰 엄니 -->
+        <path d="M28 5 Q34 10 38 1" fill="none" stroke="${P.white}" stroke-width="3" stroke-linecap="round"/>
+        <!-- 눈 -->
+        <circle cx="20" cy="-4" r="2.6" fill="${P.white}"/>
+        <circle cx="20.8" cy="-4" r="1.2" fill="${P.ink}"/>
+        <!-- 짧은 다리 4개 & 꼬리 -->
+        <path d="M-30 4 Q-36 0 -34 -6" fill="none" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M-22 14 L-24 28 M-11 16 L-12 28 M8 15 L8 28 M18 12 L22 28"
+          stroke="${P.ink}" stroke-width="4.2" stroke-linecap="round"/>
       </g>
     `;
     return s;
@@ -852,24 +904,27 @@ function art10(card) {
 
   if (card.kind === 'yeol') {
     s += `
-      ${mapleLeaf(26, 46, 0.95, -16, P.red)}
-      ${mapleLeaf(76, 44, 0.9, 18, P.crimson)}
+      ${maplePalm(26, 46, 0.95, -16, P.red)}
+      ${maplePalm(78, 44, 0.85, 18, P.crimson)}
       <!-- 사슴 -->
-      <g transform="translate(50 96)">
-        <path d="M-26 4 C-26 -10 -8 -16 14 -14 C26 -12 30 -2 26 10 C22 18 -18 18 -26 4 Z"
-          fill="${P.gold}" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- 목 & 고개 돌린 머리 -->
-        <path d="M12 -10 L18 -34 L4 -38 L2 -26 L10 -10 Z" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
-        <circle cx="8" cy="-33" r="2.2" fill="${P.ink}"/>
-        <!-- 사슴 뿔 -->
-        <path d="M14 -36 L10 -50 M12 -44 L4 -46 M18 -36 L26 -48 M22 -42 L28 -42"
-          stroke="${P.ink}" stroke-width="2.6" stroke-linecap="round"/>
-        <!-- 등 무늬 & 다리 -->
-        <circle cx="-10" cy="-2" r="3" fill="${P.cream}"/>
-        <circle cx="2" cy="-4" r="3" fill="${P.cream}"/>
-        <circle cx="-2" cy="5" r="2.8" fill="${P.cream}"/>
-        <path d="M-18 14 L-20 36 M-8 16 L-10 36 M12 16 L12 36 M20 14 L24 36"
-          stroke="${P.ink}" stroke-width="3.6" stroke-linecap="round"/>
+      <g transform="translate(50 98)">
+        <!-- 가는 다리 4개 -->
+        <path d="M-16 10 L-19 34 M-7 12 L-8 34 M10 12 L10 34 M18 10 L21 34"
+          stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- 몸통 -->
+        <path d="M-24 2 C-24 -10 -8 -14 14 -12 C24 -10 26 0 22 10 C18 16 -16 16 -24 2 Z"
+          fill="${P.gold}" stroke="${P.ink}" stroke-width="2.6"/>
+        <!-- 밝은 점 무늬 -->
+        <circle cx="-12" cy="-2" r="2.8" fill="${P.cream}"/>
+        <circle cx="-2" cy="-4" r="2.8" fill="${P.cream}"/>
+        <circle cx="6" cy="2" r="2.6" fill="${P.cream}"/>
+        <!-- 가는 목 + 옆얼굴 머리 -->
+        <path d="M12 -10 L14 -32 L20 -32 L20 -8 Z" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M14 -34 L2 -30 L4 -24 L20 -26 Z" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="11" cy="-29" r="1.8" fill="${P.ink}"/>
+        <!-- 갈라진 뿔 -->
+        <path d="M15 -34 L12 -48 M13 -42 L6 -44 M19 -34 L26 -47 M23 -41 L29 -40"
+          stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>
       </g>
     `;
     return s;
@@ -877,10 +932,10 @@ function art10(card) {
 
   if (card.kind === 'tti') {
     s += `
-      ${mapleLeaf(28, 48, 1.05, -14, P.red)}
-      ${mapleLeaf(74, 50, 1.0, 16, P.crimson)}
-      ${mapleLeaf(28, 114, 1.0, 12, P.crimson)}
-      ${mapleLeaf(74, 114, 1.05, -12, P.red)}
+      ${maplePalm(28, 48, 1.0, -14, P.red)}
+      ${maplePalm(74, 50, 0.95, 16, P.crimson)}
+      ${maplePalm(28, 114, 0.95, 12, P.crimson)}
+      ${maplePalm(74, 114, 1.0, -12, P.red)}
       ${ttiBand(card.tti || 'cheong', 80, -8)}
     `;
     return s;
@@ -889,16 +944,16 @@ function art10(card) {
   if (card.art === 'p1') {
     s += `
       <path d="M96 34 Q56 68 12 128" fill="none" stroke="${P.ink}" stroke-width="4.5" stroke-linecap="round"/>
-      ${mapleLeaf(72, 48, 1.15, 20, P.red)}
-      ${mapleLeaf(34, 78, 1.15, -18, P.crimson)}
-      ${mapleLeaf(66, 112, 1.1, 12, P.red)}
+      ${maplePalm(72, 48, 1.1, 20, P.red)}
+      ${maplePalm(34, 78, 1.1, -18, P.crimson)}
+      ${maplePalm(66, 112, 1.05, 12, P.red)}
     `;
   } else {
     s += `
       <path d="M4 34 Q44 68 88 128" fill="none" stroke="${P.ink}" stroke-width="4.5" stroke-linecap="round"/>
-      ${mapleLeaf(28, 48, 1.15, -20, P.red)}
-      ${mapleLeaf(66, 78, 1.15, 18, P.crimson)}
-      ${mapleLeaf(34, 112, 1.1, -12, P.red)}
+      ${maplePalm(28, 48, 1.1, -20, P.red)}
+      ${maplePalm(66, 78, 1.1, 18, P.crimson)}
+      ${maplePalm(34, 112, 1.05, -12, P.red)}
     `;
   }
   return s;
@@ -969,23 +1024,17 @@ function art12(card) {
   let s = `<rect x="2.5" y="2.5" width="95" height="135" rx="4.5" fill="${P.cream}"/>`;
 
   if (card.kind === 'gwang') {
-    // 빗줄기 + 버들 + 우산 쓴 선비(비광)
     s += `
-      <!-- 빗줄기 -->
       <path d="M18 32 L12 64 M34 28 L28 56 M76 30 L70 62 M88 46 L82 78"
         stroke="${P.bi}" stroke-width="2.2" stroke-linecap="round"/>
       ${willowBranch(82, 26, 86, -1)}
-      <!-- 우산 쓴 사람 -->
       <g transform="translate(44 82)">
-        <!-- 우산 -->
         <path d="M-28 -14 Q0 -38 28 -14 Z" fill="${P.red}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
         <path d="M-14 -14 Q0 -32 14 -14" fill="none" stroke="${P.white}" stroke-width="2.2"/>
         <line x1="0" y1="-14" x2="0" y2="12" stroke="${P.ink}" stroke-width="2.8"/>
-        <!-- 머리 & 도포(옷) -->
         <circle cx="0" cy="-4" r="6.5" fill="${P.white}" stroke="${P.ink}" stroke-width="2.4"/>
         <path d="M-16 42 L-10 4 L10 4 L16 42 Z" fill="${P.navy}" stroke="${P.ink}" stroke-width="2.8" stroke-linejoin="round"/>
         <path d="M-10 14 L10 14" stroke="${P.yellow}" stroke-width="3"/>
-        <!-- 발/나막신 -->
         <rect x="-12" y="42" width="9" height="6" fill="${P.ink}"/>
         <rect x="3" y="42" width="9" height="6" fill="${P.ink}"/>
       </g>
@@ -995,17 +1044,22 @@ function art12(card) {
   }
 
   if (card.kind === 'yeol') {
-    // 버들 + 날아가는 제비
     s += `
-      ${willowBranch(22, 26, 92, 1)}
-      ${willowBranch(80, 26, 88, -1)}
-      <!-- 제비 -->
-      <g transform="translate(50 78)">
-        <path d="M-30 -6 C-12 -18 4 -12 16 0 L34 -12 C26 4 14 14 0 14 C-12 14 -20 6 -30 -6 Z"
-          fill="${P.ink}"/>
-        <path d="M-10 2 C0 8 10 8 18 2 C10 12 -4 14 -12 8 Z" fill="${P.white}"/>
-        <path d="M-24 -4 L-36 -8 L-26 0 Z" fill="${P.red}"/>
-        <path d="M16 8 L32 22 L12 14 L24 26 L4 14 Z" fill="${P.ink}"/>
+      ${willowBranch(20, 26, 92, 1)}
+      ${willowBranch(82, 26, 88, -1)}
+      <!-- 제비 (삼각 날개 + 깊게 갈라진 V 제비꼬리) -->
+      <g transform="translate(50 78) rotate(-14)">
+        <!-- 위/아래 삼각 날개 -->
+        <polygon points="-4,-2 8,-34 16,-4" fill="${P.ink}" stroke="${P.ink}" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="-2,4 16,28 18,2" fill="${P.ink}" stroke="${P.ink}" stroke-width="2" stroke-linejoin="round"/>
+        <!-- 몸통 & 흰 배 -->
+        <ellipse cx="-6" cy="0" rx="16" ry="7" fill="${P.ink}"/>
+        <path d="M-14 2 Q-4 7 6 2 Q-4 4 -14 2 Z" fill="${P.white}"/>
+        <!-- 붉은 턱 & 부리 -->
+        <circle cx="-18" cy="-1" r="3" fill="${P.red}"/>
+        <polygon points="-21,-2 -32,-1 -21,2" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.4"/>
+        <!-- 깊게 갈라진 V 제비꼬리 -->
+        <polygon points="8,-2 34,-12 18,2 32,14 8,4" fill="${P.ink}" stroke="${P.ink}" stroke-width="1.8" stroke-linejoin="round"/>
       </g>
     `;
     return s;
@@ -1021,11 +1075,9 @@ function art12(card) {
     return s;
   }
 
-  // 쌍피 (c48: 개구리 + 비 + ×2)
   s += `
     <path d="M20 30 L14 62 M40 28 L34 60 M64 28 L58 60 M82 32 L76 64"
       stroke="${P.bi}" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- 개구리 -->
     <g transform="translate(50 82)">
       <ellipse cx="0" cy="4" rx="22" ry="15" fill="${P.green}" stroke="${P.ink}" stroke-width="2.8"/>
       <ellipse cx="0" cy="8" rx="13" ry="8" fill="${P.yellow}" stroke="${P.ink}" stroke-width="1.8"/>
