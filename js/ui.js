@@ -1,5 +1,5 @@
 /* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
-import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212R';
+import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212S';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -128,7 +128,11 @@ export class Table {
     this.renderHand(view, mySeat, myCards);
     this.renderBar(view, mySeat);
     this.renderFoot(view, mySeat);
-    requestAnimationFrame(() => { this.layoutFloor(); this.layoutStrips(); });
+    requestAnimationFrame(() => {
+      this.layoutFloor();
+      this.layoutStrips();
+      requestAnimationFrame(() => this.layoutStrips());
+    });
   }
 
   /* ── 상대 영역: 이름·점수·고 + 먹은 패 ── */
