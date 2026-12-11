@@ -123,10 +123,15 @@ const P = {
 
 const R = (n) => Math.round(n * 10) / 10;
 
-/* 그림 경로는 deck.js 위치 기준 절대 주소 — index.html에서도 test/에서도 같은 파일을 가리킨다 */
-const ART_BASE = new URL('../assets/cards/', import.meta.url);
+/* 그림 경로는 deck.js 위치 기준 절대 주소 — index.html에서도 test/에서도 같은 파일을 가리킨다.
+   주소 뒤 ?v= 는 이 모듈이 불릴 때의 버전을 그대로 붙여, 패 그림을 바꿔도 예전 그림이 남지 않게 한다. */
+const ART_SRC = new URL(import.meta.url);
+const ART_BASE = new URL('../assets/cards/', ART_SRC);
+const ART_VER = ART_SRC.searchParams.get('v') || '';
 export function cardArtURL(card) {
-  return new URL(`${card.id}.svg`, ART_BASE).href;
+  const u = new URL(`${card.id}.svg`, ART_BASE);
+  if (ART_VER) u.search = `?v=${encodeURIComponent(ART_VER)}`;
+  return u.href;
 }
 
 /* 보너스피(48장 외) — 실제 패의 빨간 테두리·한자 톤에 맞춘 자체 도안 */
