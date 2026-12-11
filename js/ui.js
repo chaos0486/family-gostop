@@ -1,5 +1,5 @@
 /* 화면 그리기 */
-import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js?v=20261212h';
+import { cardSVG, MONTHS, CARD_BY_ID } from './deck.js?v=20261212i';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -298,7 +298,7 @@ export class Table {
         <b>피박</b> 이긴 사람이 피로 점수를 냈고 진 사람의 피가 5장 미만이면 2배,
         <b>고박</b> 고를 부른 사람이 지면 2배.</p>
         <h4>보너스피 · 턴 제한</h4>
-        <p>보너스피는 바닥에 깔리거나 손에 들어오면 바로 내 피(2장)로 먹고 더미에서 1장을 보충합니다.
+        <p>보너스피는 바닥에 깔리면 <b>선</b>(먼저 시작한 사람)이, 손에 들어오면 그 사람이 바로 자기 피(2장)로 먹고 더미에서 1장을 보충합니다.
         뒤집다 나와도 먹고 1장 더 뒤집습니다. 손에 있는 동안 눌러서 먹을 수도 있습니다.</p>
         <p>턴 제한은 기본 <b>제한 없음</b>입니다. 30초·15초를 고르면 그 시간이 지나 자동으로 패를 냅니다.</p>
         <div class="mbtns"><button class="btn primary" id="mClose">알겠습니다</button></div>
