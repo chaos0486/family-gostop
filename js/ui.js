@@ -1,5 +1,5 @@
 /* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
-import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212T';
+import { cardSVG, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212U';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -261,10 +261,9 @@ export class Table {
       const gap = 4;
       const avail = el.clientWidth - 2;
       const fixed = groups.length * labelW + (groups.length - 1) * gap + k * cw;
-      let step = cw * 0.6;
+      let step = cw * 0.62;
       if (N - k > 0) {
-        step = (avail - fixed) / (N - k);
-        step = Math.max(minStep, Math.min(cw * 0.62, step));
+        step = Math.min(cw * 0.62, Math.max(minStep, (avail - fixed) / (N - k)));
       }
       el.style.setProperty('--ov', `${(cw - step).toFixed(1)}px`);
       el.classList.toggle('tight', el.scrollWidth > el.clientWidth + 1);

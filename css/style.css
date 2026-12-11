@@ -134,14 +134,14 @@ button{font-family:inherit;color:inherit}
 
 /* 먹은 패 선반 (상대·나 공통) */
 .pile-strip{
-  --cw:30px;--min-step:12px;--ov:8px;
-  display:flex;align-items:center;gap:0 4px;flex-wrap:nowrap;
+  --cw:30px;--min-step:14px;--ov:8px;
+  display:flex;align-items:center;gap:3px 4px;flex-wrap:wrap;
   min-height:calc(var(--cw) * 1.4 + 4px);
   padding:2px;border-radius:7px;background:#f2ebd9;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
 }
 .pile-strip::-webkit-scrollbar{display:none}
-.pile-strip.mine{--cw:32px;--min-step:12px;background:#eee5d0;padding:3px}
+.pile-strip.mine{--cw:32px;--min-step:14px;background:#eee5d0;padding:3px}
 .pile-strip.grew{animation:stripPulse .9s ease-out}
 @keyframes stripPulse{
   0%{box-shadow:inset 0 0 0 2px rgba(201,162,39,.75);background:#fbf0cf}
