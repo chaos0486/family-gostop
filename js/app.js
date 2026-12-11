@@ -376,7 +376,11 @@ function goHome() {
   clearTimeout(aiTimer);
   stopTimer();
   table.closeModal();
-  if (S.room) { S.room.leave(); S.room = null; }
+  if (S.room) {
+    if (S.kind === 'host' || S.kind === 'guest') S.room.notice({ type: 'bye', name: cfg.name, host: S.kind === 'host' });
+    S.room.leave();
+    S.room = null;
+  }
   S.kind = null; S.state = null; S.view = null;
   S.resultShown = false;
   $('lobbyPanel').hidden = true;
@@ -412,20 +416,55 @@ $('nameInput').addEventListener('input', (e) => {
 });
 
 let pendingHost = false;
+
+async function retryConnect() {
+  if (!S.room) return;
+  const bar = $('connBar');
+  bar.textContent = '다시 연결하는 중…';
+  try {
+    await S.room.reconnect();
+    bar.classList.add('hidden');
+    if (S.kind === 'guest') S.room.action({ type: 'resync' });
+    else if (S.kind === 'host') broadcastSnaps();
+    table.toast('다시 연결되었습니다');
+  } catch (e) {
+    bar.innerHTML = `연결 실패: ${escapeHtml(e.message || '')}`;
+  }
+}
 async function connectRoom(code, isHost) {
   const name = ($('nameInput').value || cfg.name || '나').trim().slice(0, 8);
   $('roomStatus').textContent = '연결하는 중…';
+  if (S.room) { try { await S.room.leave(); } catch (e) { /* noop */ } S.room = null; }
   const room = new Room({
     code, name, isHost,
     onPresence: renderLobby,
     onAction: handleRemoteAction,
     onSnap: handleSnap,
     onNotice: (msg) => {
-      if (msg.type === 'bye') table.toast(`${msg.name || '한 사람'}님이 나갔습니다`);
+      if (msg.type === 'bye') {
+        table.toast(`${msg.name || '한 사람'}님이 나갔습니다`);
+        if (msg.host) {
+          table.modal(`
+            <h3>방장이 나갔습니다</h3>
+            <p>새로 방을 만들거나 다른 방 번호로 다시 들어가 주세요.</p>
+            <div class="mbtns"><button class="btn primary" id="mOut">홈으로</button></div>`, {
+            onMount: (box) => box.querySelector('#mOut').addEventListener('click', () => { table.closeModal(); goHome(); }),
+          });
+        }
+      }
     },
     onStatus: (s) => {
       const bar = $('connBar');
-      if (s === 'error') { bar.textContent = '연결이 끊겼습니다. 잠시 후 다시 시도해 주세요.'; bar.classList.remove('hidden'); }
+      if (s === 'lost') {
+        bar.innerHTML = '연결이 끊겼습니다 &nbsp;<button class="btn" style="flex:0 0 auto;padding:6px 12px;font-size:13px" id="btnReconnect">다시 연결</button>';
+        bar.classList.remove('hidden');
+        const b = $('btnReconnect');
+        if (b) b.addEventListener('click', () => retryConnect());
+        if (!S.autoRetried) {
+          S.autoRetried = true;
+          setTimeout(() => { S.autoRetried = false; retryConnect(); }, 3000);
+        }
+      }
       if (s === 'ok') bar.classList.add('hidden');
     },
   });

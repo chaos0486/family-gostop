@@ -40,7 +40,8 @@ export class Room {
 
   async connect() {
     if (!Room.available()) throw new Error('실시간 모듈을 불러오지 못했습니다');
-    this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    this.closed = false;
+    this.sb = this.sb || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       realtime: { params: { eventsPerSecond: 20 } },
       auth: { persistSession: false },
     });
@@ -72,9 +73,9 @@ export class Room {
           } catch (e) { /* presence 실패는 치명적이지 않음 */ }
           resolve();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          this.onStatus('error');
+          this.onStatus('lost');
         } else if (status === 'CLOSED') {
-          this.onStatus('closed');
+          this.onStatus('lost');
         }
       });
     });
@@ -134,6 +135,15 @@ export class Room {
       this.privateChannels.set(participant.token, ch);
     }
     ch.send({ type: 'broadcast', event: 'snap', payload });
+  }
+
+  async reconnect() {
+    try { if (this.ch) this.sb.removeChannel(this.ch); } catch (e) { /* noop */ }
+    try { if (this.priv) this.sb.removeChannel(this.priv); } catch (e) { /* noop */ }
+    this.privateChannels.forEach((c) => { try { this.sb.removeChannel(c); } catch (e) { /* noop */ } });
+    this.privateChannels.clear();
+    this.ch = null; this.priv = null;
+    await this.connect();
   }
 
   async leave() {
