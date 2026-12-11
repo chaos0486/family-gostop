@@ -123,8 +123,10 @@ const P = {
 
 const R = (n) => Math.round(n * 10) / 10;
 
+/* 그림 경로는 deck.js 위치 기준 절대 주소 — index.html에서도 test/에서도 같은 파일을 가리킨다 */
+const ART_BASE = new URL('../assets/cards/', import.meta.url);
 export function cardArtURL(card) {
-  return `assets/cards/${card.id}.svg`;
+  return new URL(`${card.id}.svg`, ART_BASE).href;
 }
 
 /* 보너스피(48장 외) — 실제 패의 빨간 테두리·한자 톤에 맞춘 자체 도안 */
