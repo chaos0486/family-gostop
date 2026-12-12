@@ -20,7 +20,7 @@ const LOUD_META = {
    ③ 먹은 패: 0.6초에 걸쳐 천천히 제 칸으로 */
 const T = {
   play: 620,        // 바닥으로 이동
-  playLift: 430,    // 제 자리에서 보이는 시간
+  playLift: 600,    // 제 자리에서 보이는 시간
   playStagger: 120,
   playHold: 520,    // 착지 후 정지
   flipGrow: 300,    // 덱에서 크게 떠오르기
