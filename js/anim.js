@@ -13,20 +13,24 @@ const LOUD_META = {
   gostop: { text: '스톱!', sub: '이번 판 승리', bg: 'linear-gradient(135deg,#f5d04c,#b87d08)', color: '#1b1404', border: '#fff' },
 };
 
-/* ── 2026-12-13 어르신 맞춤 템포 ────────────────────────────────
-   예전보다 약 1.9배 느리게, 단계마다 '잠깐 멈춤'을 넣는다.
-   ① 손패 → 바닥 (착지 후 멈춤) ② 덱 뒤집기 (뒤집힌 그림을 보게) ③ 먹은 패가 제 칸으로 */
+/* ── 2026-12-13 9차 어르신 맞춤 템포 ──────────────────────────────
+   “누가 어디서 무슨 패를 내는지”가 눈에 남도록 단계마다 "보이는 시간"을 크게 늘렸다(약 1.8배).
+   ① 낸 패: 제 자리에서 살짝 떠서 0.45초 보임 → 0.6초에 걸쳐 바닥으로 → 착지 후 0.5초 정지
+   ② 덱 패: 덱 자리에서 1.8배로 커지며 천천히 뒤집힘 → 0.75초 정지 → 제 칸으로 내려앉기
+   ③ 먹은 패: 0.6초에 걸쳐 천천히 제 칸으로 */
 const T = {
-  play: 300,        // 패가 손패·상대 자리에서 바닥으로 날아가는 시간
-  playStagger: 90,  // 여러 장일 때 사이 간격
-  playHold: 240,    // 바닥에 닿은 뒤 무슨 패인지 볼 시간
-  flip: 430,        // 덱에서 바닥 자리까지 이동
-  flipTurn: 470,    // 3D로 뒤집히는 시간
-  flipStagger: 110,
-  flipHold: 430,    // 뒤집힌 그림을 또렷이 볼 시간
-  cap: 380,         // 바닥에서 먹은 사람 칸으로 날아가는 시간
-  capStagger: 90,
-  capHold: 160,     // 다 먹은 뒤 다음 차례로 넘어가기 전 여운
+  play: 620,        // 바닥으로 이동
+  playLift: 430,    // 제 자리에서 보이는 시간
+  playStagger: 120,
+  playHold: 520,    // 착지 후 정지
+  flipGrow: 300,    // 덱에서 크게 떠오르기
+  flipTurn: 600,    // 뒤집히는 시간
+  flipHold: 760,    // 뒤집힌 그림을 또렷이 보는 시간
+  flipSettle: 340,  // 제 칸으로 내려앉기
+  flipStagger: 140,
+  cap: 620,         // 먹은 패가 제 칸으로 날아가는 시간
+  capStagger: 110,
+  capHold: 240,     // 다 먹은 뒤 다음 차례로 넘어가기 전 여운
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -190,7 +194,7 @@ function createGhost(html, rect) {
   return el;
 }
 
-/* 1) 손패/상대 → 바닥 착지 애니메이션 (0.22s ease-out + 착지 바운스) */
+/* 1) 손패/상대 → 바닥: 제 자리에서 살짝 떠서(0.45초) 또렷이 보인 뒤 바닥으로 */
 function animatePlayToFloor(layer, fromRect, toRect, targetEl, delay = 0, htmlOverride = null) {
   const ghost = createGhost(htmlOverride || targetEl.innerHTML, toRect);
   layer.appendChild(ghost);
@@ -200,38 +204,58 @@ function animatePlayToFloor(layer, fromRect, toRect, targetEl, delay = 0, htmlOv
   const dy = fromRect.y + fromRect.h / 2 - (toRect.y + toRect.h / 2);
   const sx = Math.max(0.45, fromRect.w / Math.max(1, toRect.w));
   const sy = Math.max(0.45, fromRect.h / Math.max(1, toRect.h));
+  /* 제 자리에서 조금 커져(1.12배) 금색 빛을 두르고 잠깐 멈춰 있다가 날아간다 */
+  const at = `translate(${dx}px, ${dy}px) scale(${(sx * 1.12).toFixed(3)}, ${(sy * 1.12).toFixed(3)})`;
 
   const anim = ghost.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.92 },
-      { transform: 'translate(0, 0) scale(1.05)', opacity: 1, offset: 0.8 },
-      { transform: 'translate(0, 0) scale(0.97)', opacity: 1, offset: 0.91 },
-      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0, boxShadow: '0 0 0 0 rgba(243,198,63,0)' },
+      { transform: at, opacity: 1, boxShadow: '0 0 0 3px rgba(243,198,63,.9), 0 0 18px rgba(243,198,63,.6)', offset: 0.08 },
+      { transform: at, opacity: 1, boxShadow: '0 0 0 3px rgba(243,198,63,.9), 0 0 18px rgba(243,198,63,.6)', offset: 0.45 },
+      { transform: 'translate(0, -8px) scale(1.1)', opacity: 1, boxShadow: '0 0 0 2px rgba(243,198,63,.7)', offset: 0.72 },
+      { transform: 'translate(0, 0) scale(1.05)', opacity: 1, offset: 0.94 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 1 },
     ],
-    { duration: T.play, delay, easing: 'ease-out', fill: 'forwards' }
+    { duration: T.playLift + T.play, delay, easing: 'ease-in-out', fill: 'forwards' }
   );
 
   return anim.finished
     .catch(() => {})
     .finally(() => {
-      if (targetEl) targetEl.style.opacity = '';
+      if (targetEl) {
+        targetEl.style.opacity = '';
+        targetEl.classList.add('just-landed');
+        setTimeout(() => targetEl.classList.remove('just-landed'), 700);
+      }
       ghost.remove();
     });
 }
 
-/* 2) 덱 → 3D 뒤집기(rotateY 180도, 뒷면→앞면 0.32s) + 바닥 착지 흔들림 */
-function animateDeckFlip(layer, deckRect, toRect, targetEl, delay = 0) {
+/* 2) 덱 → 판 가운데에서 크게 떠올라(1.8배) 천천히 뒤집히고, 0.75초 보여 준 뒤 제 칸으로 내려앉기 */
+async function animateDeckFlip(layer, deckRect, toRect, targetEl, delay = 0) {
+  if (delay) await wait(delay);
+
+  /* 크기: 바닥 패보다 1.8배 크게 — 판 밖으로 넘치지 않을 만큼만 */
+  const layerRect = layer.getBoundingClientRect();
+  const kMax = Math.min(1.85, (layerRect.height * 0.94) / Math.max(1, toRect.h));
+  const k = Math.max(1.15, kMax);
+  const bigW = toRect.w * k;
+  const bigH = toRect.h * k;
+  const cx = deckRect.x + deckRect.w / 2; /* 덱 한가운데 = 판 정중앙 */
+  const cy = deckRect.y + deckRect.h / 2;
+
   const wrap = document.createElement('div');
   Object.assign(wrap.style, {
     position: 'absolute',
-    left: `${toRect.x}px`,
-    top: `${toRect.y}px`,
-    width: `${toRect.w}px`,
-    height: `${toRect.h}px`,
-    perspective: '700px',
-    zIndex: '22',
+    left: `${cx - bigW / 2}px`,
+    top: `${cy - bigH / 2}px`,
+    width: `${bigW}px`,
+    height: `${bigH}px`,
+    perspective: '900px',
+    zIndex: '23',
     pointerEvents: 'none',
     willChange: 'transform',
+    filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.55))',
   });
 
   const inner = document.createElement('div');
@@ -273,36 +297,48 @@ function animateDeckFlip(layer, deckRect, toRect, targetEl, delay = 0) {
   layer.appendChild(wrap);
   targetEl.style.opacity = '0';
 
-  const dx = deckRect.x + deckRect.w / 2 - (toRect.x + toRect.w / 2);
-  const dy = deckRect.y + deckRect.h / 2 - (toRect.y + toRect.h / 2);
-  const sx = Math.max(0.45, deckRect.w / Math.max(1, toRect.w));
-  const sy = Math.max(0.45, deckRect.h / Math.max(1, toRect.h));
+  const s0 = Math.max(0.2, deckRect.w / Math.max(1, bigW));
 
-  const moveAnim = wrap.animate(
+  /* ① 덱 자리에서 크게 떠오르기 */
+  const grow = wrap.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-      { transform: 'translate(0, -4px) scale(1.08)', offset: 0.72 },
-      { transform: 'translate(0, 0) scale(1) rotate(-2.5deg)', offset: 0.86 },
-      { transform: 'translate(0, 0) scale(1) rotate(1.5deg)', offset: 0.94 },
-      { transform: 'translate(0, 0) scale(1) rotate(0deg)' },
+      { transform: `scale(${s0.toFixed(3)})`, opacity: 0.9 },
+      { transform: 'scale(1.05)', opacity: 1, offset: 0.8 },
+      { transform: 'scale(1)', opacity: 1 },
     ],
-    { duration: T.flip, delay, easing: 'cubic-bezier(.22,.85,.32,1)', fill: 'forwards' }
+    { duration: T.flipGrow, easing: 'cubic-bezier(.2,.85,.3,1)', fill: 'forwards' }
   );
+  await grow.finished.catch(() => {});
 
-  const flipAnim = inner.animate(
+  /* ② 천천히 뒤집기 */
+  const flip = inner.animate(
     [
       { transform: 'rotateY(0deg)' },
       { transform: 'rotateY(180deg)' },
     ],
-    { duration: T.flipTurn, delay: delay + T.flip * 0.42, easing: 'ease-in-out', fill: 'forwards' }
+    { duration: T.flipTurn, easing: 'cubic-bezier(.42,0,.35,1)', fill: 'forwards' }
   );
+  await flip.finished.catch(() => {});
 
-  return Promise.all([moveAnim.finished, flipAnim.finished])
-    .catch(() => {})
-    .finally(() => {
-      targetEl.style.opacity = '';
-      wrap.remove();
-    });
+  /* ③ 뒤집힌 그림을 또렷이 보는 시간 */
+  await wait(T.flipHold);
+
+  /* ④ 제 바닥 칸으로 내려앉기 */
+  const tx = toRect.x + toRect.w / 2 - cx;
+  const ty = toRect.y + toRect.h / 2 - cy;
+  const settle = wrap.animate(
+    [
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${(1 / k).toFixed(3)})` },
+    ],
+    { duration: T.flipSettle, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }
+  );
+  await settle.finished.catch(() => {});
+
+  targetEl.style.opacity = '';
+  targetEl.classList.add('just-landed');
+  setTimeout(() => targetEl.classList.remove('just-landed'), 700);
+  wrap.remove();
 }
 
 /* 3) 먹기: 바닥 카드가 먹은 사람의 먹은 패 영역으로 날아가 사라짐 */
@@ -431,12 +467,11 @@ export async function play({ before, mySeat } = {}) {
     await wait(T.playHold);
   }
 
-  /* ── ② 덱 패 뒤집기 (천천히 뒤집고 잠깐 멈춤) ── */
+  /* ── ② 덱 패 뒤집기 (판 가운데에서 크게 떠올라 천천히 뒤집고 잠깐 멈춤) ── */
   if (fromDeck.length && deckLocal) {
     await Promise.all(fromDeck.map((item, idx) =>
       animateDeckFlip(layer, deckLocal, item.to, item.el, idx * T.flipStagger)
     ));
-    await wait(T.flipHold);
   } else if (handFly.length) {
     await wait(Math.round(T.playHold * 0.7));
   }

@@ -1,8 +1,8 @@
 /* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
    상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
    먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213Q';
-import * as anim from './anim.js?v=20261213Q';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213R';
+import * as anim from './anim.js?v=20261213R';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -51,6 +51,20 @@ const GROUPS = [
   { key: 'pi', label: '피', cls: 'p', name: '피' },
 ];
 
+/* 같은 종류끼리 붙여 놓아 '홍단 다 됐구나'가 한눈에 보이게 한다 (2026-12-13) */
+const TTI_ORDER = { hong: 0, cheong: 1, cho: 2, bi: 3 };
+function sortForDisplay(key, cards) {
+  const list = cards.slice();
+  if (key === 'tti') {
+    list.sort((a, b) => (TTI_ORDER[a.tti] != null ? TTI_ORDER[a.tti] : 9) - (TTI_ORDER[b.tti] != null ? TTI_ORDER[b.tti] : 9) || a.month - b.month);
+  } else if (key === 'yeol') {
+    list.sort((a, b) => (b.bird ? 1 : 0) - (a.bird ? 1 : 0) || a.month - b.month);
+  } else {
+    list.sort((a, b) => a.month - b.month || a.id.localeCompare(b.id));
+  }
+  return list;
+}
+
 function groupList(pile) {
   return {
     gwang: pile.gwang.slice(),
@@ -76,7 +90,7 @@ function miniHTML(card) {
 function stripHTML(pile) {
   const gl = groupList(pile);
   return GROUPS.map((g) => {
-    const cards = gl[g.key];
+    const cards = sortForDisplay(g.key, gl[g.key]);
     const n = groupCount(g.key, pile);
     if (!cards.length) return `<span class="pg pg-${g.cls} empty" aria-hidden="true"></span>`;
     return `<div class="pg pg-${g.cls}" role="group" aria-label="${g.name} ${n}장">
@@ -127,11 +141,15 @@ export class Table {
     this.actions = {};
     this.lastEventId = 0;
     this.lastPiles = new Map();
+    this.floorSlots = new Map(); /* 바닥 패마다 잡아 둔 칸 (패가 늘 같은 자리에 있게) */
+    this.floorSig = '';
     this.animPromise = Promise.resolve();
     /* 화면을 돌리거나 창 크기가 바뀌면 바닥·먹은 패·손패 크기를 다시 맞춘다 */
     this._onResize = () => {
       if (this._rz) cancelAnimationFrame(this._rz);
       this._rz = requestAnimationFrame(() => {
+        /* 화면을 돌리면 바닥 칸 구성(가로 1줄 ↔ 세로 3×3)이 달라지므로 다시 깐다 */
+        if (this.lastView) this.renderFloor(this.lastView, this.lastSeat);
         this.layoutFloor();
         this.layoutStrips();
         this.layoutHand();
@@ -145,6 +163,8 @@ export class Table {
 
   render(view, mySeat, myCards) {
     if (!view) return;
+    this.lastView = view;
+    this.lastSeat = mySeat;
     /* 애니메이션을 위해 그리기 전 위치를 잡아 둔다 */
     let before = null;
     try { before = anim.snapshot(); } catch (e) { before = null; }
@@ -166,7 +186,7 @@ export class Table {
     let finish;
     const self = new Promise((res) => { finish = res; });
     this.animPromise = Promise.resolve(this.animPromise).then(() => self);
-    const safety = setTimeout(() => finish && finish(), 9000);
+    const safety = setTimeout(() => finish && finish(), 15000); /* 느긋한 템포(한 수 ~5초)보다 넉넉히 */
 
     requestAnimationFrame(() => {
       this.layoutFloor();
@@ -196,11 +216,13 @@ export class Table {
     wrap.innerHTML = '';
     opps.forEach((p) => {
       const d = document.createElement('div');
-      d.className = `opp${view.turn === p.seat && !view.over ? ' turn' : ''}${view.pending && view.pending.seat === p.seat ? ' thinking' : ''}`;
+      const turn = view.turn === p.seat && !view.over;
+      d.className = `opp${turn ? ' turn' : ''}${view.pending && view.pending.seat === p.seat ? ' thinking' : ''}`;
       d.dataset.seat = String(p.seat);
       d.id = `seat${p.seat}Box`;
       d.innerHTML = `
         <div class="opp-head">
+          <span class="turn-flag${turn ? '' : ' off'}">▶ 차례</span>
           <span class="opp-name">${escapeHtml(p.name)}</span>
           ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
           <span class="opp-hand" title="손에 든 패"><b>${p.handCount}</b>장</span>
@@ -215,7 +237,7 @@ export class Table {
     this.pulseStrips(view);
   }
 
-  /* 빨간 덱 더미 (바닥 한가운데) */
+  /* 빨간 덱 더미 (바닥 한가운데 칸 고정) */
   deckElement(view) {
     const d = document.createElement('div');
     d.className = 'deck-center';
@@ -227,35 +249,71 @@ export class Table {
     return d;
   }
 
+  /* ── 바닥 칸 설계 ─────────────────────────────────────
+     2026-12-13: 남은 장수와 상관없이 카드 크기가 늘 같도록, 칸(슬롯)을 게임 내내 고정한다.
+     빨간 덱은 그 격자의 한가운데 칸에 늘 놓인다(가로=가운데 열, 세로=3×3 가운데).
+       · 가로: 2인 9칸(양쪽 4+4) · 3인 7칸(양쪽 3+3) — 한 줄이라 카드가 가장 크다
+       · 세로: 3×3에서 위 한 줄 · 아래 한 줄 → 남으면 양옆 */
+  floorGrid(view) {
+    const cards = (view && view.floor) || [];
+    const cap = view && view.mode === 'gostop3' ? 6 : 8;
+    const need = Math.max(cap, cards.length);
+    const portrait = window.matchMedia('(orientation: portrait)').matches;
+    if (!portrait) {
+      let cols = need + 1;
+      if (cols % 2 === 0) cols += 1;
+      const deck = (cols - 1) / 2;
+      const order = [];
+      for (let i = 0; i < cols; i += 1) if (i !== deck) order.push(i);
+      return { cols, rows: 1, deck, order };
+    }
+    if (need <= 8) return { cols: 3, rows: 3, deck: 4, order: [0, 1, 2, 6, 7, 8, 3, 5] };
+    return { cols: 5, rows: 3, deck: 7, order: [0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 5, 6, 8, 9] };
+  }
+
   /* ── 바닥 ── */
   renderFloor(view, mySeat) {
     const wrap = this.el.floor;
     wrap.innerHTML = '';
     const cards = view.floor || [];
-    const n = cards.length + 1; /* 덱 자리 포함 */
-    /* 덱이 그리드 가운데 열에 오도록 5열(가운데 칸)을 기본으로 쓴다.
-       가로모드처럼 바닥이 넓고 낮으면 열을 늘려 한 줄에 담고 카드를 크게 키운다 */
-    const wide = window.innerWidth > window.innerHeight * 1.2; /* 가로로 눕힌 화면 */
-    let cols = n <= 4 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6;
-    if (wide) cols = Math.max(cols, Math.min(9, n)); /* 가로: 바닥 패를 한 줄에 담아 크게 */
-    wrap.dataset.cols = String(cols);
+    const g = this.floorGrid(view);
+    this.floorGridNow = g;
+    wrap.dataset.cols = String(g.cols);
+    wrap.style.setProperty('--fcols', String(g.cols));
+    wrap.style.setProperty('--frows', String(g.rows));
+
+    const deck = this.deckElement(view);
+    deck.style.gridColumn = String((g.deck % g.cols) + 1);
+    deck.style.gridRow = String(Math.floor(g.deck / g.cols) + 1);
+
+    /* 이미 놓인 패는 제 칸을 지키고, 새로 깔린 패만 빈 칸에 들어간다.
+       (한 장을 먹었다고 나머지가 우르르 옮겨가지 않게) */
+    const sig = `${g.cols}x${g.rows}:${view.mode}`;
+    if (this.floorSig !== sig) { this.floorSlots.clear(); this.floorSig = sig; }
+    const slotOf = new Map();
+    const used = new Set();
+    cards.forEach((c) => {
+      const s = this.floorSlots.get(c.id);
+      if (s != null && g.order.includes(s) && !used.has(s)) { slotOf.set(c.id, s); used.add(s); }
+    });
+    const free = g.order.filter((s) => !used.has(s));
+    cards.forEach((c) => {
+      if (slotOf.has(c.id)) return;
+      const s = free.shift();
+      if (s == null) return;
+      slotOf.set(c.id, s);
+      used.add(s);
+    });
+    this.floorSlots = new Map([...slotOf.entries()]);
 
     const pend = view.pending;
     const mySelect = pend && pend.type === 'select' && pend.seat === mySeat;
     const bykMonths = {};
     cards.forEach((c) => { bykMonths[c.month] = (bykMonths[c.month] || 0) + 1; });
 
-    /* 덱은 바닥 패들 사이 가운데 칸에 놓는다 */
-    const deckAt = Math.min(cards.length, Math.floor(cols / 2));
-    const deck = this.deckElement(view);
-
-    if (!cards.length) {
-      wrap.appendChild(deck);
-      return;
-    }
-
-    cards.forEach((card, i) => {
-      if (i === deckAt) wrap.appendChild(deck);
+    cards.forEach((card) => {
+      const slot = slotOf.get(card.id);
+      if (slot == null) return;
       const isOption = mySelect && pend.options.includes(card.id);
       const el = makeCard(card, {
         byk: bykMonths[card.month] >= 3,
@@ -264,9 +322,11 @@ export class Table {
         onClick: (c) => this.actions.onSelect && this.actions.onSelect(c.id),
       });
       el.classList.add('floor-card');
+      el.style.gridColumn = String((slot % g.cols) + 1);
+      el.style.gridRow = String(Math.floor(slot / g.cols) + 1);
       wrap.appendChild(el);
     });
-    if (deckAt >= cards.length) wrap.appendChild(deck);
+    wrap.appendChild(deck);
   }
 
   /* ── 내 영역: 점수·고·옵션 + 먹은 패 ── */
@@ -276,10 +336,11 @@ export class Table {
     wrap.innerHTML = '';
     if (!p) return;
     const need = Math.max(0, view.threshold - p.score);
-    const myTurn = view.turn === mySeat && !view.over;
-    if (this.el.meStage) this.el.meStage.classList.toggle('my-turn', myTurn && view.phase === 'play');
+    const myTurn = !view.over && (view.turn === mySeat || (view.pending && view.pending.seat === mySeat));
+    if (this.el.meStage) this.el.meStage.classList.toggle('my-turn', !!myTurn);
     wrap.innerHTML = `
       <div class="me-head">
+        <span class="turn-flag${myTurn ? '' : ' off'}">▶ 차례</span>
         <span class="me-name">${escapeHtml(p.name)}</span>
         <span class="me-score">${p.score}<small>점</small></span>
         ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
@@ -311,52 +372,105 @@ export class Table {
     });
   }
 
-  /* 바닥 카드 크기를 남는 공간에 맞춰 키운다 */
+  /* 바닥 카드 크기 — 칸 수는 게임 내내 고정이므로 남은 장수와 상관없이 늘 같은 크기 */
   layoutFloor() {
     const wrap = this.el.floor;
-    const items = wrap.querySelectorAll('.floor-card, #deckBox').length;
-    if (!items) return;
-    const cols = Number(wrap.dataset.cols) || 4;
-    const rows = Math.ceil(items / cols);
-    const gap = 6;
-    const byW = (wrap.clientWidth - (cols - 1) * gap) / cols;
-    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.63;
-    const w = Math.max(34, Math.min(104, Math.min(byW, byH)));
+    const g = this.floorGridNow;
+    if (!g || !wrap) return;
+    const cs = getComputedStyle(wrap);
+    const gapX = parseFloat(cs.columnGap) || 6;
+    const gapY = parseFloat(cs.rowGap) || gapX;
+    const byW = (wrap.clientWidth - (g.cols - 1) * gapX) / g.cols;
+    const byH = ((wrap.clientHeight - (g.rows - 1) * gapY) / g.rows) / 1.63;
+    const w = Math.max(22, Math.min(108, Math.min(byW, byH)));
     wrap.style.setProperty('--fw', `${w.toFixed(1)}px`);
-    wrap.style.setProperty('--dw', `${Math.max(34, Math.min(56, w * 0.62)).toFixed(1)}px`);
   }
 
-  /* 겹침 간격을 칸 폭에 맞춰 계산 — 12장이 넘어도 한 줄 안에 들어가게 (2026-12-13 7차) */
+  /* 먹은 패 칸 나누기 — 광·열·띠는 넓게(그림이 다 보이게), 피는 촘촘히 (2026-12-13) */
   layoutStrips() {
+    const PREF = { g: 0.68, y: 0.62, t: 0.56, p: 0.3 }; /* 이만큼은 보이게 */
+    const MIN = { g: 0.5, y: 0.44, t: 0.4, p: 0.05 };
     document.querySelectorAll('.pile-strip').forEach((el) => {
       const cs = getComputedStyle(el);
       const cw = parseFloat(cs.getPropertyValue('--cw')) || 30;
       const groups = [...el.querySelectorAll('.pg')];
       const filled = groups.filter((g) => g.querySelector('.mini'));
-      if (!filled.length) {
-        el.style.setProperty('--ov', '0px');
-        return;
-      }
       const padL = parseFloat(cs.paddingLeft) || 0;
       const padR = parseFloat(cs.paddingRight) || 0;
       const gap = parseFloat(cs.columnGap) || 0;
-      const stripW = el.clientWidth - padL - padR - 1; /* 1px 여유: 딱 맞을 때 생기는 미세 넘침 방지 */
-      const nCards = filled.reduce((s, g) => s + g.querySelectorAll('.mini').length, 0);
+      const stripW = el.clientWidth - padL - padR - 1; /* 1px 여유 */
 
-      /* 빈 칸 표시(점)를 넣을지 먼저 정한다. 자리가 빠듯하면 빈 칸을 접는다 */
-      const fitStep = (withStubs) => {
-        const slots = withStubs ? groups.length : filled.length;
-        const stubs = withStubs ? groups.length - filled.length : 0;
-        const fixed = filled.length * cw + stubs * 6 + Math.max(0, slots - 1) * gap;
-        const overlaps = nCards - filled.length;
-        if (!overlaps) return cw * 0.62;
-        return (stripW - fixed) / overlaps;
-      };
-      let withStubs = true;
-      if (groups.length > filled.length && fitStep(true) < 5) withStubs = false;
-      const step = Math.max(1.2, Math.min(cw * 0.62, fitStep(withStubs))); /* 아주 많아도 절대 넘치지 않게 */
-      el.classList.toggle('tight', !withStubs);
-      el.style.setProperty('--ov', `${Math.max(0, cw - step).toFixed(1)}px`);
+      /* 빈 칸 표시(점)가 들어갈 자리가 있는지 먼저 본다 */
+      const stubs = groups.length - filled.length;
+      const slots = groups.length;
+      const fitsWithStubs = stripW - (stubs * 6 + Math.max(0, slots - 1) * gap) > cw * 2.2;
+      const showStubs = stubs === 0 || fitsWithStubs;
+      el.classList.toggle('tight', !showStubs);
+      const fixed = (showStubs ? stubs * 6 : 0) + Math.max(0, (showStubs ? slots : filled.length) - 1) * gap;
+      const avail = Math.max(cw * 1.2, stripW - fixed);
+
+      if (!filled.length) return;
+
+      const info = filled.map((g) => {
+        const k = g.classList.contains('pg-g') ? 'g' : g.classList.contains('pg-y') ? 'y' : g.classList.contains('pg-t') ? 't' : 'p';
+        return { g, k, n: g.querySelectorAll('.mini').length, step: PREF[k] };
+      });
+      const widthAt = (it, step) => cw + Math.max(0, it.n - 1) * cw * step;
+      const totalAt = () => info.reduce((s, it) => s + widthAt(it, it.step), 0);
+
+      /* ① 자리가 모자라면: 피 → 띠 → 열 → 광 순으로 조금씩 더 겹친다 */
+      for (const k of ['p', 't', 'y', 'g']) {
+        if (totalAt() <= avail) break;
+        info.filter((it) => it.k === k).forEach((it) => {
+          const over = totalAt() - avail;
+          if (over <= 0) return;
+          const span = Math.max(1, it.n - 1) * cw;
+          const room = (it.step - MIN[k]) * span;
+          if (room <= 0) return;
+          it.step = Math.max(MIN[k], it.step - Math.min(room, over) / span);
+        });
+      }
+      /* ② 그래도 넘치면 남은 자리에 맞춰 한 번 더 고르게 줄인다 */
+      let total = totalAt();
+      if (total > avail) {
+        const scale = Math.max(0, (avail - info.length * cw)) / Math.max(1, total - info.length * cw);
+        info.forEach((it) => { it.step = Math.max(0.02, it.step * Math.max(0, Math.min(1, scale))); });
+        total = totalAt();
+      }
+      /* ③ 자리가 남으면: 광·열·띠는 겹침을 풀어 그림을 다 보여 주고, 피는 조금씩 편다 */
+      let spare = avail - total;
+      if (spare > 0) {
+        for (const k of ['g', 't', 'y']) {
+          if (spare <= 0) break;
+          const list = info.filter((it) => it.k === k);
+          list.forEach((it) => {
+            if (spare <= 0) return;
+            const span = Math.max(1, it.n - 1) * cw;
+            const room = (1 - it.step) * span;
+            if (room <= 0) return;
+            const take = Math.min(room, spare / list.length);
+            it.step += take / span;
+            spare -= take;
+          });
+        }
+        if (spare > 0) {
+          const list = info.filter((it) => it.k === 'p');
+          list.forEach((it) => {
+            if (spare <= 0) return;
+            const span = Math.max(1, it.n - 1) * cw;
+            const room = (0.9 - it.step) * span;
+            if (room <= 0) return;
+            const take = Math.min(room, spare / list.length);
+            it.step += take / span;
+            spare -= take;
+          });
+        }
+      }
+
+      info.forEach((it) => {
+        it.g.style.width = `${widthAt(it, it.step).toFixed(1)}px`;
+        it.g.style.setProperty('--ov', `${Math.max(0, cw * (1 - it.step)).toFixed(1)}px`);
+      });
     });
   }
 

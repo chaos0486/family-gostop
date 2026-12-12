@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261213Q';
-import { CARD_BY_ID } from './deck.js?v=20261213Q';
-import { Table, escapeHtml } from './ui.js?v=20261213Q';
-import * as sfx from './sound.js?v=20261213Q';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213Q';
-import { Room } from './room.js?v=20261213Q';
+} from './engine.js?v=20261213R';
+import { CARD_BY_ID } from './deck.js?v=20261213R';
+import { Table, escapeHtml } from './ui.js?v=20261213R';
+import * as sfx from './sound.js?v=20261213R';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213R';
+import { Room } from './room.js?v=20261213R';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -89,6 +89,16 @@ document.querySelectorAll('.mode-btn').forEach((b) => {
 });
 
 /* ── AI 대전 ──────────────────────────────────────── */
+/* 세로로 열었을 때 "가로로 돌리면 먹은 패가 잘 보여요" 안내를 잠깐 보여 준다 (9초 뒤 사라짐) */
+let rotateHintTimer = null;
+function showRotateHint() {
+  const el = $('rotateHint');
+  if (!el) return;
+  el.classList.remove('gone');
+  clearTimeout(rotateHintTimer);
+  rotateHintTimer = setTimeout(() => el.classList.add('gone'), 9000);
+}
+
 function startAIGame(mode) {
   const names = mode === 'matgo' ? ['나', 'AI 상대'] : ['나', 'AI 1', 'AI 2'];
   const seats = names.map((n, i) => (i === 0
@@ -103,6 +113,7 @@ function startAIGame(mode) {
   S.room = null;
   table.resetEvents();
   show('game');
+  showRotateHint();
   render();
   pumpAI();
 }
@@ -194,7 +205,7 @@ function seatIsAuto(seat) {
 
 /* ── 2026-12-13 어르신 맞춤 템포: 애니메이션이 끝난 뒤에 다음 차례 ──
    AI가 내기 전에 잠깐 뜸을 들여, 어르신이 방금 무슨 일이 있었는지 볼 시간을 준다 */
-const AI_TEMPO = { play: 1450, select: 1350, gostop: 1400, bonus: 950 };
+const AI_TEMPO = { play: 1200, select: 1150, gostop: 1200, bonus: 800 };
 let aiGen = 0;
 
 function later(ms, fn, gen) {
@@ -566,6 +577,7 @@ function hostStartGame() {
   S.resultShown = false;
   table.resetEvents();
   show('game');
+  showRotateHint();
   render();
   broadcastSnaps();
   pumpAI();

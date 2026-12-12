@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>가로 검증 (844×390 · 1280×720)</title>
+<style>
+  body{margin:0;background:#1b1a18;color:#ddd;font-family:system-ui,sans-serif;padding:10px;display:flex;flex-direction:column;gap:10px}
+  h2{font-size:14px;margin:0;color:#f3c63f}
+  .row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  figure{margin:0}
+  figcaption{font-size:11px;opacity:.8;margin-bottom:4px}
+  iframe{border:0;background:#123720;box-shadow:0 6px 18px rgba(0,0,0,.6);display:block}
+  .col{display:flex;flex-direction:column;gap:6px;max-width:330px}
+  button{font:inherit;font-size:12.5px;padding:7px 9px;border-radius:8px;border:0;background:#f2e6c9;color:#241f16;font-weight:700;cursor:pointer}
+  button.alt{background:#2f4a38;color:#e8f3ea}
+  pre{font-size:11px;line-height:1.4;background:#0e0d0c;color:#9fe0a8;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:340px;overflow:auto;margin:0}
+</style>
+</head>
+<body>
+<div class="row">
+  <figure>
+    <figcaption>폰 가로 844 × 390</figcaption>
+    <iframe id="f1" width="844" height="390"></iframe>
+  </figure>
+  <div class="col">
+    <h2>가로 검증</h2>
+    <button data-run="late2">2인 맞고 · 바닥 2장 남음</button>
+    <button data-run="late3">3인 고스톱 · 홍단·청단·고도리 많이</button>
+    <button data-run="turn3" class="alt">3인 · AI1 차례로 돌리기</button>
+    <button data-run="turnMe" class="alt">2인 · 내 차례로 돌리기</button>
+    <button data-run="measure" class="alt">치수 재기</button>
+    <button data-run="auto3" class="alt">자동 진행 3인 (한 수 걸리는 시간)</button>
+    <pre id="log">준비 중…</pre>
+  </div>
+</div>
+<figure>
+  <figcaption>PC · 태블릿 가로 1280 × 720</figcaption>
+  <iframe id="f2" width="1280" height="720"></iframe>
+</figure>
+<script>
+const V = new URLSearchParams(location.search).get('v') || '20261213R';
+const frames = [document.getElementById('f1'), document.getElementById('f2')];
+frames.forEach((f) => { f.src = '../index.html?v=' + V; });
+const log = document.getElementById('log');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function start(f, mode) {
+  const d = f.contentWindow.document;
+  const btn = d.querySelector(`.mode-btn[data-mode="${mode}"]`);
+  if (!btn) return 'no mode button';
+  d.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
+  d.getElementById('home').classList.remove('hidden');
+  btn.click();
+  await sleep(700);
+  return null;
+}
+
+/* 무대 만들기: 바닥 장수 · 상대 먹은 패를 일부러 채운다 */
+async function stage(f, mode, kind) {
+  const err = await start(f, mode);
+  const w = f.contentWindow;
+  const d = w.document;
+  const sc = d.createElement('script');
+  sc.type = 'module';
+  sc.textContent = `
+    import { CARDS, CARD_BY_ID } from './js/deck.js?v=${V}';
+    import { publicState, scorePile } from './js/engine.js?v=${V}';
+    const { S, table } = w_GOSTOP;
+    const st = S.state;
+    const ids = (list) => list.map((id) => CARD_BY_ID[id]);
+    const pile = (g, y, t, p) => ({ gwang: ids(g), yeol: ids(y), tti: ids(t), pi: ids(p), ssangpi: [] });
+    const kind = '${kind}';
+    if (kind === 'late') {
+      st.floor = st.floor.slice(0, 2);
+    }
+    if (kind === 'rich') {
+      /* AI 1: 홍단 3 + 청단 3 + 고도리 3 + 광 2 + 피 4  /  AI 2: 초단 3 + 광 2 + 열 4 + 비띠 + 피 8 */
+      st.players[1].pile = pile(['c01','c09'], ['c05','c13','c30'], ['c02','c06','c10','c22','c34','c38'], ['c03','c07','c11','c15']);
+      st.players[2].pile = pile(['c29','c41'], ['c17','c21','c25','c33'], ['c14','c18','c26','c47'], ['c04','c08','c12','c16','c20','c24','c28','c32']);
+      st.floor = st.floor.slice(0, 3);
+    }
+    st.players.forEach((p) => { p.score = scorePile(p.pile).total; });
+    window.__setTurn = (seat) => {
+      st.turn = seat; st.phase = 'play'; st.pending = null;
+      table.render(publicState(st), 0, st.players[0].hand);
+    };
+    table.render(publicState(st), 0, st.players[0].hand);
+  `;
+  sc.textContent = sc.textContent.replace('w_GOSTOP', 'window.GOSTOP');
+  d.body.appendChild(sc);
+  await sleep(900);
+  return err;
+}
+
+function rect(el) {
+  if (!el) return null;
+  const b = el.getBoundingClientRect();
+  return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) };
+}
+
+function measure(f, label) {
+  const w = f.contentWindow;
+  const d = w.document;
+  const floor = d.getElementById('floor');
+  const deck = d.getElementById('deckBox');
+  const fr = floor.getBoundingClientRect();
+  const dr = deck ? deck.getBoundingClientRect() : null;
+  const cards = [...d.querySelectorAll('.floor .card')].map((c) => Math.round(c.getBoundingClientRect().width));
+  const strips = [...d.querySelectorAll('.pile-strip')].map((el) => ({
+    seat: el.dataset.seat,
+    w: Math.round(el.clientWidth),
+    groups: [...el.querySelectorAll('.pg')].map((g) => ({
+      k: g.className.replace('pg ', '').replace('pg-', ''),
+      n: g.querySelectorAll('.mini').length,
+      w: Math.round(g.getBoundingClientRect().width),
+      ov: g.style.getPropertyValue('--ov'),
+      over: g.scrollWidth - g.clientWidth,
+    })),
+  }));
+  const flags = [...d.querySelectorAll('.opp, .me-stage')].map((el) => ({
+    seat: el.dataset.seat || 'me',
+    turn: el.classList.contains('turn') || el.classList.contains('my-turn'),
+    flag: (() => { const fl = el.querySelector('.turn-flag'); return fl ? getComputedStyle(fl).visibility : 'none'; })(),
+  }));
+  const hand = d.querySelector('.hand .card');
+  return {
+    label,
+    viewport: `${w.innerWidth}x${w.innerHeight}`,
+    floor: rect(floor),
+    floorCardW: cards,
+    floorCount: cards.length,
+    deck: rect(deck),
+    deckCenterOffset: dr ? { x: Math.round(dr.left + dr.width / 2 - (fr.left + fr.width / 2)), y: Math.round(dr.top + dr.height / 2 - (fr.top + fr.height / 2)) } : null,
+    oppBoxes: [...d.querySelectorAll('.opp')].map((o) => ({ ...rect(o), over: o.scrollHeight - o.clientHeight })),
+    strips,
+    flags,
+    handCardW: hand ? +hand.getBoundingClientRect().width.toFixed(1) : null,
+    meStage: rect(d.querySelector('.me-stage')),
+    board: rect(d.querySelector('.felt-board')),
+    rotateHint: (() => { const h = d.getElementById('rotateHint'); return h ? getComputedStyle(h).display : 'none'; })(),
+    err: (w.__err || []).slice(0, 3),
+  };
+}
+
+/* 바닥 장수를 8 → 1로 줄이며 카드 크기가 그대로인지 확인 */
+async function sizeCheck(f, mode) {
+  const w = f.contentWindow;
+  const d = w.document;
+  const out = [];
+  const sc = d.createElement('script');
+  sc.type = 'module';
+  sc.textContent = `
+    import { publicState } from './js/engine.js?v=${V}';
+    const { S, table } = window.GOSTOP;
+    const st = S.state;
+    window.__sizeCheck = (n) => {
+      st.floor = st.floor.slice(0, n);
+      table.render(publicState(st), 0, st.players[0].hand);
+      return [...document.querySelectorAll('.floor .card')].map((c) => +c.getBoundingClientRect().width.toFixed(1));
+    };
+  `;
+  d.body.appendChild(sc);
+  await sleep(500);
+  for (const n of [8, 6, 4, 2, 1]) {
+    const widths = w.__sizeCheck(n);
+    await sleep(350);
+    const dr = w.document.getElementById('deckBox').getBoundingClientRect();
+    const fr = w.document.getElementById('floor').getBoundingClientRect();
+    out.push({
+      floorCount: n,
+      widths,
+      deckOffset: { x: Math.round(dr.left + dr.width / 2 - (fr.left + fr.width / 2)), y: Math.round(dr.top + dr.height / 2 - (fr.top + fr.height / 2)) },
+    });
+  }
+  return out;
+}
+
+async function autoPlay(f, mode, turns = 8) {
+  const err = await start(f, mode);
+  const w = f.contentWindow;
+  const d = w.document;
+  const gaps = [];
+  let last = performance.now();
+  const t = w.GOSTOP.table;
+  const orig = t.render.bind(t);
+  t.render = (...a) => { const now = performance.now(); gaps.push(Math.round(now - last)); last = now; return orig(...a); };
+  for (let i = 0; i < turns * 8; i++) {
+    const st = w.GOSTOP.S.state;
+    if (!st || st.over) break;
+    if (st.phase === 'play' && st.turn === 0) { const c = d.querySelector('.hand .card.playable'); if (c) c.click(); }
+    else if (st.phase === 'select' && st.pending && st.pending.seat === 0) { const c = d.querySelector('.floor .card.playable'); if (c) c.click(); }
+    else if (st.phase === 'gostop' && st.pending && st.pending.seat === 0) { const b = d.querySelector('.action-bar .btn-stop'); if (b) b.click(); }
+    await sleep(500);
+  }
+  t.render = orig;
+  return { injectErr: err, renders: gaps.length, gapsMs: gaps.slice(1), avgGapMs: gaps.length > 1 ? Math.round(gaps.slice(1).reduce((s, x) => s + x, 0) / (gaps.length - 1)) : null };
+}
+
+async function run(kind) {
+  const f = frames[0];
+  log.textContent = '그리는 중…';
+  if (kind === 'late2') {
+    const e = await stage(f, 'matgo', 'late');
+    const sizes = await sizeCheck(f, 'matgo');
+    log.textContent = JSON.stringify({ injectErr: e, sizes, now: measure(f, '2인 바닥2') }, null, 1);
+  } else if (kind === 'late3') {
+    const e = await stage(f, 'gostop3', 'rich');
+    log.textContent = JSON.stringify({ injectErr: e, now: measure(f, '3인 풍부') }, null, 1);
+  } else if (kind === 'turn3') {
+    await stage(f, 'gostop3', '');
+    f.contentWindow.__setTurn(1);
+    await sleep(120);
+    const ai = measure(f, '3인 AI1 차례');
+    f.contentWindow.__setTurn(0);
+    await sleep(120);
+    const me = measure(f, '3인 내 차례');
+    log.textContent = JSON.stringify({ ai, me }, null, 1);
+  } else if (kind === 'turnMe') {
+    await stage(f, 'matgo', '');
+    f.contentWindow.__setTurn(1);
+    await sleep(120);
+    const ai = measure(f, '2인 AI 차례');
+    f.contentWindow.__setTurn(0);
+    await sleep(120);
+    const me = measure(f, '2인 내 차례');
+    log.textContent = JSON.stringify({ ai, me }, null, 1);
+  } else if (kind === 'measure') {
+    log.textContent = JSON.stringify(frames.map((x, i) => measure(x, i ? '1280x720' : '844x390')), null, 1);
+  } else if (kind === 'auto3') {
+    log.textContent = JSON.stringify(await autoPlay(f, 'gostop3'), null, 1);
+  }
+}
+document.querySelectorAll('button[data-run]').forEach((b) => b.addEventListener('click', () => run(b.dataset.run)));
+window.__stage = stage;
+window.__measure = () => frames.map((x, i) => measure(x, i ? '1280x720' : '844x390'));
+window.__run = run;
+</script>
+</body>
+</html>
