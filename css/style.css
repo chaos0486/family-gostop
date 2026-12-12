@@ -652,3 +652,13 @@ button{font-family:inherit;color:inherit}
   .hand .card{max-width:74px}
   .hand[style*="--hand-cols: 5"] .card{max-width:66px}
 }
+
+/* ── 2026-12-13 4차: 내 먹은 패 라벨을 위로 (좁은 칸에서 패가 더 보이게) ── */
+.me-area .pile-strip.mine{--cw:32px;--ov:14px}
+.me-area .pile-strip.mine .pg{flex-direction:column;align-items:stretch;gap:2px;min-width:0}
+.me-area .pile-strip.mine .pg-label{
+  flex-direction:row;justify-content:center;align-items:center;gap:3px;
+  width:100%;min-width:0;height:15px;padding:0 2px;border-radius:4px;
+}
+.me-area .pile-strip.mine .pg-label b,.me-area .pile-strip.mine .pg-label i{font-size:12px;line-height:1}
+.me-area .pile-strip.mine .pg-cards{height:auto;flex:1 1 auto;min-height:0;align-items:center}
