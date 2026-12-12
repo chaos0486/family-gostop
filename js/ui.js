@@ -256,9 +256,11 @@ export class Table {
        · 세로: 3×3에서 위 한 줄 · 아래 한 줄 → 남으면 양옆 */
   floorGrid(view) {
     const cards = (view && view.floor) || [];
-    const cap = view && view.mode === 'gostop3' ? 6 : 8;
+    /* 가로: 바닥에 9장까지는 늘 같은 크기로 놓을 수 있게 칸을 미리 넓게 잡는다 (높이가 한계라 손해 없음) */
+    const portraitNow = window.matchMedia('(orientation: portrait)').matches;
+    const cap = portraitNow ? (view && view.mode === 'gostop3' ? 6 : 8) : 9;
     const need = Math.max(cap, cards.length);
-    const portrait = window.matchMedia('(orientation: portrait)').matches;
+    const portrait = portraitNow;
     if (!portrait) {
       let cols = need + 1;
       if (cols % 2 === 0) cols += 1;
