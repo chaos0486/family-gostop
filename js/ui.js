@@ -69,8 +69,7 @@ function groupCount(key, pile) {
 }
 
 function miniHTML(card) {
-  const num = card.kind === 'bonus' ? '보' : card.month;
-  return `<span class="mini" data-id="${card.id}"><span class="mini-art">${artFor(card)}</span><b class="mn">${num}</b></span>`;
+  return `<span class="mini" data-id="${card.id}"><span class="mini-art">${artFor(card)}</span></span>`;
 }
 
 /* 먹은 패 4칸 — 글자 막대 없이 그림만, 칸 모서리에 장수 뱃지만 (2026-12-13) */
@@ -82,7 +81,7 @@ function stripHTML(pile) {
     if (!cards.length) return `<span class="pg pg-${g.cls} empty" aria-hidden="true"></span>`;
     return `<div class="pg pg-${g.cls}" role="group" aria-label="${g.name} ${n}장">
       <span class="pg-cards">${cards.map(miniHTML).join('')}</span>
-      <b class="pg-badge" aria-hidden="true">${n}</b>
+      <b class="pg-badge" aria-hidden="true">${g.key === 'pi' ? `${n}/10` : n}</b>
     </div>`;
   }).join('');
 }
@@ -192,9 +191,7 @@ export class Table {
         <div class="opp-head">
           <span class="opp-name">${escapeHtml(p.name)}</span>
           ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
-          <span class="opp-hand" title="손에 든 패">
-            <span class="opp-backs" aria-hidden="true">${backHTML(p.handCount)}</span><b>${p.handCount}</b>
-          </span>
+          <span class="opp-hand" title="손에 든 패"><b>${p.handCount}</b>장</span>
           <span class="opp-score">${p.score}<small>점</small></span>
         </div>
         <div class="pile-strip" data-seat="${p.seat}" role="button" tabindex="0"
@@ -348,19 +345,26 @@ export class Table {
     });
   }
 
-  /* 내 손패: 장수와 화면 폭에 맞춰 카드 폭을 잡아 한 줄에 다 넣는다 */
+  /* 내 손패: 한 줄에 다 넣되, 장수가 많으면 조금씩 겹쳐서 카드를 크게 유지한다 */
   layoutHand() {
     const wrap = this.el.hand;
     if (!wrap) return;
     const n = wrap.querySelectorAll('.card').length;
-    if (!n) { wrap.style.removeProperty('--hcw'); return; }
+    if (!n) { wrap.style.removeProperty('--hcw'); wrap.style.removeProperty('--hov'); return; }
     const cs = getComputedStyle(wrap);
-    const gap = parseFloat(cs.columnGap) || 3;
+    const gap = parseFloat(cs.columnGap) || 2;
     const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     const maxW = parseFloat(cs.getPropertyValue('--hmax')) || 62;
     const avail = wrap.clientWidth - pad - (n - 1) * gap;
-    const cw = Math.max(24, Math.min(maxW, avail / n));
+    let cw = Math.min(maxW, avail / n);
+    let ov = 0;
+    if (cw < maxW) {
+      /* 조금 겹치면 그만큼 카드를 키울 수 있다 (최대 9px) */
+      cw = Math.min(maxW, (avail + (n - 1) * 9) / n);
+      ov = n > 1 ? Math.max(0, Math.min(9, (n * cw - avail) / (n - 1))) : 0;
+    }
     wrap.style.setProperty('--hcw', `${cw.toFixed(1)}px`);
+    wrap.style.setProperty('--hov', `${ov.toFixed(1)}px`);
   }
 
   renderHand(view, mySeat, myCards) {

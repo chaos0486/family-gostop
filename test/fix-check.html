@@ -8,10 +8,10 @@
   figure{margin:0;text-align:center}
   figcaption{font-size:12px;margin-bottom:6px;opacity:.85}
   iframe{border:0;border-radius:18px;background:#123720;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-  .bar{display:flex;flex-direction:column;gap:8px;max-width:360px}
+  .bar{display:flex;flex-direction:column;gap:7px;max-width:380px}
   button{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:0;background:#f2e6c9;color:#241f16;font-weight:700;cursor:pointer}
   button.alt{background:#2f4a38;color:#e8f3ea}
-  pre{font-size:11px;line-height:1.45;background:#111;color:#9fe0a8;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:640px;overflow:auto;margin:0}
+  pre{font-size:11px;line-height:1.45;background:#111;color:#9fe0a8;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:560px;overflow:auto;margin:0}
 </style>
 </head>
 <body>
@@ -28,6 +28,8 @@
   <button data-mode="gostop3" data-deal="late">3인 고스톱 · 후반(패 많이)</button>
   <button data-mode="matgo" data-deal="early" class="alt">2인 맞고 · 초반(빈 칸)</button>
   <button data-mode="gostop3" data-deal="early" class="alt">3인 고스톱 · 초반(빈 칸)</button>
+  <button id="auto2">자동 진행 2인 (속도 재기)</button>
+  <button id="auto3">자동 진행 3인 (속도 재기)</button>
   <button id="measure" class="alt">치수 재기</button>
   <pre id="log">준비 중…</pre>
 </div>
@@ -39,21 +41,21 @@ frames.forEach((f) => { f.src = '../index.html?v=' + q; });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function frameDoc(f) { return f.contentWindow.document; }
-
 async function startGame(f, mode, deal) {
-  const w = f.contentWindow;
-  const d = frameDoc(f);
-  // 홈으로
-  if (!d.getElementById('home').classList.contains('hidden')) { /* already */ }
-  d.querySelector(`.mode-btn[data-mode="${mode}"]`).click();
-  await sleep(500);
+  const d = f.contentWindow.document;
+  const homeBtn = d.querySelector(`.mode-btn[data-mode="${mode}"]`);
+  if (!homeBtn) return;
+  d.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
+  d.getElementById('home').classList.remove('hidden');
+  homeBtn.click();
+  await sleep(400);
 
   const script = d.createElement('script');
   script.type = 'module';
+  /* iframe 문서 기준 경로 (index.html이 있는 폴더) */
   script.textContent = `
-    import { CARDS } from '../js/deck.js?v=${q}';
-    import { publicState } from '../js/engine.js?v=${q}';
+    import { CARDS } from './js/deck.js?v=${q}';
+    import { publicState } from './js/engine.js?v=${q}';
     const { S, table } = window.GOSTOP;
     const st = S.state;
     const deal = '${deal}';
@@ -77,66 +79,130 @@ async function startGame(f, mode, deal) {
         st.players[i].score = 0;
       }
     }
-    st.over = false;
-    table.render(publicState(st), 0, st.players[0].hand);
+    window.__injectErr = null;
+    try {
+      table.render(publicState(st), 0, st.players[0].hand);
+    } catch (e) { window.__injectErr = String(e); }
   `;
+  script.onerror = () => { f.contentWindow.__injectErr = 'script load error'; };
   d.body.appendChild(script);
-  await sleep(700);
+  await sleep(600);
+  return f.contentWindow.__injectErr;
+}
+
+function r(el, d) {
+  if (!el) return null;
+  const b = el.getBoundingClientRect();
+  return { h: Math.round(b.height), w: Math.round(b.width), top: Math.round(b.top), bottom: Math.round(b.bottom) };
 }
 
 function measureOne(f, label) {
-  const d = frameDoc(f);
-  const r = (sel) => {
-    const el = d.querySelector(sel);
-    if (!el) return null;
-    const b = el.getBoundingClientRect();
-    return { h: Math.round(b.height), w: Math.round(b.width), top: Math.round(b.top), bottom: Math.round(b.bottom) };
-  };
+  const w = f.contentWindow;
+  const d = w.document;
   const strips = [...d.querySelectorAll('.pile-strip')].map((el) => ({
     seat: el.dataset.seat,
     w: Math.round(el.clientWidth),
     scroll: Math.round(el.scrollWidth),
-    over: el.scrollWidth - el.clientWidth,
-    cards: el.querySelectorAll('.mini').length,
+    overX: el.scrollWidth - el.clientWidth,
+    cards: [...el.querySelectorAll('.mini')].length,
+    badges: [...el.querySelectorAll('.pg-badge')].map((b) => b.textContent),
     ov: el.style.getPropertyValue('--ov'),
     tight: el.classList.contains('tight'),
   }));
   const hand = d.querySelector('.hand .card');
-  const handBox = hand ? { w: Math.round(hand.getBoundingClientRect().width), h: Math.round(hand.getBoundingClientRect().height), n: d.querySelectorAll('.hand .card').length } : null;
+  const handRow = d.querySelector('.hand');
   const floorCard = d.querySelector('.floor .card');
+  const oppOverflow = [...d.querySelectorAll('.opp')].some((o) => o.scrollHeight > o.clientHeight + 1);
   return {
     label,
-    board: r('.felt-board'),
-    opp: r('.opp-area'),
-    table: r('.table-area'),
-    me: r('.me-stage'),
-    foot: r('.table-foot'),
-    floor: r('.floor'),
+    board: r(d.querySelector('.felt-board'), d),
+    opp: r(d.querySelector('.opp-area'), d),
+    table: r(d.querySelector('.table-area'), d),
+    me: r(d.querySelector('.me-stage'), d),
+    floor: r(d.querySelector('.floor'), d),
     floorCard: floorCard ? Math.round(floorCard.getBoundingClientRect().width) : null,
-    hand: handBox,
+    hand: hand ? {
+      w: +hand.getBoundingClientRect().width.toFixed(1),
+      h: +hand.getBoundingClientRect().height.toFixed(1),
+      n: d.querySelectorAll('.hand .card').length,
+      rowW: Math.round(handRow.getBoundingClientRect().width),
+      hov: handRow.style.getPropertyValue('--hov'),
+    } : null,
+    oppOverflow,
     strips,
-    err: (f.contentWindow.__err || []).slice(),
+    err: (w.__err || []).slice(0, 4),
   };
 }
 
 async function run(mode, deal) {
   log.textContent = '그리는 중…';
-  for (const f of frames) await startGame(f, mode, deal);
-  await sleep(600);
+  const errs = [];
+  for (const f of frames) { const e = await startGame(f, mode, deal); if (e) errs.push(e); }
+  await sleep(500);
   const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
-  log.textContent = JSON.stringify(out, null, 1);
+  log.textContent = JSON.stringify(out, null, 1) + (errs.length ? '\nINJECT: ' + errs.join(' | ') : '');
   return out;
+}
+
+/* 자동으로 10턴쯤 두면서 렌더 간격(=한 수 걸리는 시간)을 잰다 */
+async function autoPlay(mode, turns = 12) {
+  const f = frames[0];
+  const fd = await startGame(f, mode, 'early');
+  const w = f.contentWindow;
+  const d = w.document;
+  const gaps = [];
+  let last = performance.now();
+  const t = w.GOSTOP.table;
+  const orig = t.render.bind(t);
+  t.render = (...a) => {
+    const now = performance.now();
+    gaps.push(Math.round(now - last));
+    last = now;
+    return orig(...a);
+  };
+  const t0 = performance.now();
+  for (let i = 0; i < turns * 6; i++) {
+    const st = w.GOSTOP.S.state;
+    if (!st) break;
+    if (st.over) break;
+    if (st.phase === 'play' && st.turn === 0) {
+      const c = d.querySelector('.hand .card.playable');
+      if (c) c.click();
+    } else if (st.phase === 'select' && st.pending && st.pending.seat === 0) {
+      const c = d.querySelector('.floor .card.playable');
+      if (c) c.click();
+    } else if (st.phase === 'gostop' && st.pending && st.pending.seat === 0) {
+      const b = d.querySelector('.action-bar .btn-stop');
+      if (b) b.click();
+    }
+    await sleep(450);
+  }
+  const dur = Math.round(performance.now() - t0);
+  t.render = orig;
+  const turnsDone = gaps.length;
+  log.textContent = JSON.stringify({
+    injectErr: fd || null,
+    turnsDone,
+    totalSec: Math.round(dur / 1000),
+    gapsMs: gaps.slice(1),
+    avgGapMs: gaps.length > 1 ? Math.round(gaps.slice(1).reduce((s, x) => s + x, 0) / (gaps.length - 1)) : null,
+    state: (() => { const st = w.GOSTOP.S.state; return st ? { turn: st.turn, phase: st.phase, over: st.over, floor: st.floor.length, deck: st.deck.length } : null; })(),
+    measure: measureOne(f, '390x844'),
+  }, null, 1);
 }
 
 document.querySelectorAll('button[data-mode]').forEach((b) => {
   b.addEventListener('click', () => run(b.dataset.mode, b.dataset.deal));
 });
+document.getElementById('auto2').addEventListener('click', () => autoPlay('matgo'));
+document.getElementById('auto3').addEventListener('click', () => autoPlay('gostop3'));
 document.getElementById('measure').addEventListener('click', () => {
   const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
   log.textContent = JSON.stringify(out, null, 1);
 });
 window.__run = run;
 window.__measure = () => frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+window.__autoPlay = autoPlay;
 </script>
 </body>
 </html>
