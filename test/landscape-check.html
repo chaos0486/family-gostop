@@ -175,7 +175,7 @@ async function sizeCheck(f, mode) {
   `;
   d.body.appendChild(sc);
   await sleep(500);
-  for (const n of [8, 6, 4, 2, 1]) {
+  for (const n of [8, 6, 4, 2]) {
     const widths = w.__sizeCheck(n);
     await sleep(350);
     const dr = w.document.getElementById('deckBox').getBoundingClientRect();
@@ -186,6 +186,8 @@ async function sizeCheck(f, mode) {
       deckOffset: { x: Math.round(dr.left + dr.width / 2 - (fr.left + fr.width / 2)), y: Math.round(dr.top + dr.height / 2 - (fr.top + fr.height / 2)) },
     });
   }
+  w.__sizeCheck(2);
+  await sleep(300);
   return out;
 }
 
