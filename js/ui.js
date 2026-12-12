@@ -263,8 +263,12 @@ export class Table {
       let cols = need + 1;
       if (cols % 2 === 0) cols += 1;
       const deck = (cols - 1) / 2;
+      /* 덱 옆에서부터 양쪽으로 번져 나가게 — 남은 장수가 적어도 판 가운데에 모여 보인다 */
       const order = [];
-      for (let i = 0; i < cols; i += 1) if (i !== deck) order.push(i);
+      for (let d = 1; d <= deck; d += 1) {
+        if (deck - d >= 0) order.push(deck - d);
+        if (deck + d < cols) order.push(deck + d);
+      }
       return { cols, rows: 1, deck, order };
     }
     if (need <= 8) return { cols: 3, rows: 3, deck: 4, order: [0, 1, 2, 6, 7, 8, 3, 5] };

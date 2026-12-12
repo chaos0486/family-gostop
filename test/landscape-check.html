@@ -39,12 +39,26 @@
 </figure>
 <script>
 const V = new URLSearchParams(location.search).get('v') || '20261213R';
-const frames = [document.getElementById('f1'), document.getElementById('f2')];
+const params = new URLSearchParams(location.search);
+if (params.get('only')) {
+  const fig = document.getElementById('f2').closest('figure');
+  if (fig) fig.remove();
+}
+const frames = [...document.querySelectorAll('iframe')];
 frames.forEach((f) => { f.src = '../index.html?v=' + V; });
 const log = document.getElementById('log');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+async function ensure(f) {
+  for (let i = 0; i < 60; i++) {
+    if (f.contentWindow && f.contentWindow.GOSTOP) return true;
+    await sleep(250);
+  }
+  return false;
+}
+
 async function start(f, mode) {
+  await ensure(f);
   const d = f.contentWindow.document;
   const btn = d.querySelector(`.mode-btn[data-mode="${mode}"]`);
   if (!btn) return 'no mode button';
@@ -231,6 +245,10 @@ async function run(kind) {
   }
 }
 document.querySelectorAll('button[data-run]').forEach((b) => b.addEventListener('click', () => run(b.dataset.run)));
+/* ?run=late3 처럼 열면 화면이 뜬 뒤 바로 그 장면을 만든다 (스크린샷용) */
+const auto = params.get('run');
+if (auto) setTimeout(async () => { await ensure(frames[0]); await sleep(300); run(auto); }, 500);
+
 window.__stage = stage;
 window.__measure = () => frames.map((x, i) => measure(x, i ? '1280x720' : '844x390'));
 window.__run = run;
