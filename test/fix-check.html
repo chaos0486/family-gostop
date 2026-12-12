@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <title>고스톱 수정 검증 (390×844 / 360×640)</title>
 <style>
-  body{margin:0;background:#242220;color:#ddd;font-family:system-ui,sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
+  body{margin:0;background:#242220;color:#ddd;font-family:system-ui,sans-serif;display:flex;gap:14px;padding:12px;align-items:flex-start;flex-wrap:wrap}
   figure{margin:0;text-align:center}
   figcaption{font-size:12px;margin-bottom:6px;opacity:.85}
   iframe{border:0;border-radius:18px;background:#123720;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -23,6 +23,10 @@
   <figcaption>작은 화면 360 × 640</figcaption>
   <iframe id="f2" width="360" height="640"></iframe>
 </figure>
+<figure>
+  <figcaption>가로모드 844 × 390</figcaption>
+  <iframe id="f3" width="844" height="390"></iframe>
+</figure>
 <div class="bar">
   <button data-mode="matgo" data-deal="late">2인 맞고 · 후반(패 많이)</button>
   <button data-mode="gostop3" data-deal="late">3인 고스톱 · 후반(패 많이)</button>
@@ -34,9 +38,10 @@
   <pre id="log">준비 중…</pre>
 </div>
 <script>
-const frames = [document.getElementById('f1'), document.getElementById('f2')];
+const frames = [document.getElementById('f1'), document.getElementById('f2'), document.getElementById('f3')];
+const LABELS = { f1: '390x844', f2: '360x640', f3: '844x390 가로' };
 const log = document.getElementById('log');
-const q = new URLSearchParams(location.search).get('v') || '20261213J';
+const q = new URLSearchParams(location.search).get('v') || '20261213K';
 frames.forEach((f) => { f.src = '../index.html?v=' + q; });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -139,7 +144,7 @@ async function run(mode, deal) {
   const errs = [];
   for (const f of frames) { const e = await startGame(f, mode, deal); if (e) errs.push(e); }
   await sleep(500);
-  const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+  const out = frames.map((f) => measureOne(f, LABELS[f.id] || f.id));
   log.textContent = JSON.stringify(out, null, 1) + (errs.length ? '\nINJECT: ' + errs.join(' | ') : '');
   return out;
 }
@@ -197,11 +202,11 @@ document.querySelectorAll('button[data-mode]').forEach((b) => {
 document.getElementById('auto2').addEventListener('click', () => autoPlay('matgo'));
 document.getElementById('auto3').addEventListener('click', () => autoPlay('gostop3'));
 document.getElementById('measure').addEventListener('click', () => {
-  const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+  const out = frames.map((f) => measureOne(f, LABELS[f.id] || f.id));
   log.textContent = JSON.stringify(out, null, 1);
 });
 window.__run = run;
-window.__measure = () => frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+window.__measure = () => frames.map((f) => measureOne(f, LABELS[f.id] || f.id));
 window.__autoPlay = autoPlay;
 </script>
 </body>

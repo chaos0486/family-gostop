@@ -583,3 +583,44 @@ button{font-family:inherit;color:inherit}
   .me-score{font-size:20px}
   .action-bar{min-height:42px;padding-bottom:calc(3px + var(--safe-b))}
 }
+
+/* ══ 2026-12-13 8차: 가로모드(폰·태블릿을 눕혀서) ══
+   가로에서는 세로 높이가 짧으니, 내 영역을 [점수+먹은 패] / [손패] 두 칸으로 접어
+   위·가운데·아래가 한 화면에 다 들어오게 한다. */
+@media (orientation: landscape){
+  .me-stage{
+    display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);
+    align-items:center;gap:8px;padding:5px 8px 6px;
+  }
+  .me-area{gap:4px}
+  .me-head{min-height:30px}
+  .me-name{max-width:88px}
+  .me-area .pile-strip.mine{--cw:28px}
+  .opp-area:not(.many) .pile-strip{--cw:30px}
+  .opp-area.many .pile-strip{--cw:24px}
+  .hand{--hmax:56px}
+  .ghead{padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:5px}
+}
+
+@media (orientation: landscape) and (max-height:560px){
+  .ghead{padding:3px 8px}
+  .ghead-mid b{font-size:13px}
+  .ghead-mid span{font-size:12px}
+  .ghead .icon-btn{width:38px;height:38px}
+  .felt-board{gap:4px;padding:4px 6px 3px}
+  .opp{padding:4px 6px;gap:3px}
+  .opp-head{min-height:19px}
+  .opp-area.many .pile-strip{--cw:22px}
+  .opp-area:not(.many) .pile-strip{--cw:26px}
+  .me-area .pile-strip.mine{--cw:24px}
+  .me-stage{gap:6px;padding:4px 6px 4px}
+  .me-head{min-height:26px;gap:5px}
+  .me-opt-btn{min-height:26px;padding:0 9px;font-size:12.5px}
+  .me-score{font-size:18px}
+  .me-need{font-size:12px;padding:1px 7px}
+  .hand{--hmax:42px}
+  .table-foot .hint-chip{padding:1px 8px;font-size:12px}
+  .action-bar{min-height:38px;padding:2px 8px calc(3px + var(--safe-b))}
+  .action-bar .hintmsg{font-size:12.5px}
+  .action-bar .btn{min-height:34px;padding:4px 12px;font-size:14px}
+}
