@@ -36,7 +36,7 @@
 <script>
 const frames = [document.getElementById('f1'), document.getElementById('f2')];
 const log = document.getElementById('log');
-const q = new URLSearchParams(location.search).get('v') || '20261213I';
+const q = new URLSearchParams(location.search).get('v') || '20261213J';
 frames.forEach((f) => { f.src = '../index.html?v=' + q; });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
