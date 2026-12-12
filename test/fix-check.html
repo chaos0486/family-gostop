@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>고스톱 수정 검증 (390×844 / 360×640)</title>
+<style>
+  body{margin:0;background:#242220;color:#ddd;font-family:system-ui,sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
+  figure{margin:0;text-align:center}
+  figcaption{font-size:12px;margin-bottom:6px;opacity:.85}
+  iframe{border:0;border-radius:18px;background:#123720;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .bar{display:flex;flex-direction:column;gap:8px;max-width:360px}
+  button{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:0;background:#f2e6c9;color:#241f16;font-weight:700;cursor:pointer}
+  button.alt{background:#2f4a38;color:#e8f3ea}
+  pre{font-size:11px;line-height:1.45;background:#111;color:#9fe0a8;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:640px;overflow:auto;margin:0}
+</style>
+</head>
+<body>
+<figure>
+  <figcaption>iPhone 14 세로 390 × 844</figcaption>
+  <iframe id="f1" width="390" height="844"></iframe>
+</figure>
+<figure>
+  <figcaption>작은 화면 360 × 640</figcaption>
+  <iframe id="f2" width="360" height="640"></iframe>
+</figure>
+<div class="bar">
+  <button data-mode="matgo" data-deal="late">2인 맞고 · 후반(패 많이)</button>
+  <button data-mode="gostop3" data-deal="late">3인 고스톱 · 후반(패 많이)</button>
+  <button data-mode="matgo" data-deal="early" class="alt">2인 맞고 · 초반(빈 칸)</button>
+  <button data-mode="gostop3" data-deal="early" class="alt">3인 고스톱 · 초반(빈 칸)</button>
+  <button id="measure" class="alt">치수 재기</button>
+  <pre id="log">준비 중…</pre>
+</div>
+<script>
+const frames = [document.getElementById('f1'), document.getElementById('f2')];
+const log = document.getElementById('log');
+const q = new URLSearchParams(location.search).get('v') || '20261213I';
+frames.forEach((f) => { f.src = '../index.html?v=' + q; });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function frameDoc(f) { return f.contentWindow.document; }
+
+async function startGame(f, mode, deal) {
+  const w = f.contentWindow;
+  const d = frameDoc(f);
+  // 홈으로
+  if (!d.getElementById('home').classList.contains('hidden')) { /* already */ }
+  d.querySelector(`.mode-btn[data-mode="${mode}"]`).click();
+  await sleep(500);
+
+  const script = d.createElement('script');
+  script.type = 'module';
+  script.textContent = `
+    import { CARDS } from '../js/deck.js?v=${q}';
+    import { publicState } from '../js/engine.js?v=${q}';
+    const { S, table } = window.GOSTOP;
+    const st = S.state;
+    const deal = '${deal}';
+    const take = (from, n) => CARDS.slice(from, from + n);
+    if (deal === 'late') {
+      st.players.forEach((p, i) => {
+        p.pile = {
+          gwang: take(i * 3, 3),
+          yeol: take(10 + i * 5, 5),
+          tti: take(20 + i * 4, 4),
+          pi: take(28 + i * 12, 12),
+          ssangpi: [],
+        };
+        p.score = 9 + i;
+      });
+    } else {
+      st.players[0].pile = { gwang: take(0, 1), yeol: take(10, 1), tti: [], pi: take(28, 2), ssangpi: [] };
+      st.players[0].score = 1;
+      for (let i = 1; i < st.players.length; i++) {
+        st.players[i].pile = { gwang: take(3, 1), yeol: [], tti: take(20, 1), pi: take(30, 1), ssangpi: [] };
+        st.players[i].score = 0;
+      }
+    }
+    st.over = false;
+    table.render(publicState(st), 0, st.players[0].hand);
+  `;
+  d.body.appendChild(script);
+  await sleep(700);
+}
+
+function measureOne(f, label) {
+  const d = frameDoc(f);
+  const r = (sel) => {
+    const el = d.querySelector(sel);
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    return { h: Math.round(b.height), w: Math.round(b.width), top: Math.round(b.top), bottom: Math.round(b.bottom) };
+  };
+  const strips = [...d.querySelectorAll('.pile-strip')].map((el) => ({
+    seat: el.dataset.seat,
+    w: Math.round(el.clientWidth),
+    scroll: Math.round(el.scrollWidth),
+    over: el.scrollWidth - el.clientWidth,
+    cards: el.querySelectorAll('.mini').length,
+    ov: el.style.getPropertyValue('--ov'),
+    tight: el.classList.contains('tight'),
+  }));
+  const hand = d.querySelector('.hand .card');
+  const handBox = hand ? { w: Math.round(hand.getBoundingClientRect().width), h: Math.round(hand.getBoundingClientRect().height), n: d.querySelectorAll('.hand .card').length } : null;
+  const floorCard = d.querySelector('.floor .card');
+  return {
+    label,
+    board: r('.felt-board'),
+    opp: r('.opp-area'),
+    table: r('.table-area'),
+    me: r('.me-stage'),
+    foot: r('.table-foot'),
+    floor: r('.floor'),
+    floorCard: floorCard ? Math.round(floorCard.getBoundingClientRect().width) : null,
+    hand: handBox,
+    strips,
+    err: (f.contentWindow.__err || []).slice(),
+  };
+}
+
+async function run(mode, deal) {
+  log.textContent = '그리는 중…';
+  for (const f of frames) await startGame(f, mode, deal);
+  await sleep(600);
+  const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+  log.textContent = JSON.stringify(out, null, 1);
+  return out;
+}
+
+document.querySelectorAll('button[data-mode]').forEach((b) => {
+  b.addEventListener('click', () => run(b.dataset.mode, b.dataset.deal));
+});
+document.getElementById('measure').addEventListener('click', () => {
+  const out = frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+  log.textContent = JSON.stringify(out, null, 1);
+});
+window.__run = run;
+window.__measure = () => frames.map((f, i) => measureOne(f, i === 0 ? '390x844' : '360x640'));
+</script>
+</body>
+</html>

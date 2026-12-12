@@ -1,8 +1,8 @@
 /* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
    상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
    먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213H';
-import * as anim from './anim.js?v=20261213H';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213I';
+import * as anim from './anim.js?v=20261213I';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -73,15 +73,16 @@ function miniHTML(card) {
   return `<span class="mini" data-id="${card.id}"><span class="mini-art">${artFor(card)}</span><b class="mn">${num}</b></span>`;
 }
 
+/* 먹은 패 4칸 — 글자 막대 없이 그림만, 칸 모서리에 장수 뱃지만 (2026-12-13) */
 function stripHTML(pile) {
   const gl = groupList(pile);
   return GROUPS.map((g) => {
     const cards = gl[g.key];
     const n = groupCount(g.key, pile);
-    const empty = !cards.length;
-    return `<div class="pg pg-${g.cls}${empty ? ' empty' : ''}">
-      <span class="pg-label"><b>${g.label}</b><i>${n}</i></span>
+    if (!cards.length) return `<span class="pg pg-${g.cls} empty" aria-hidden="true"></span>`;
+    return `<div class="pg pg-${g.cls}" role="group" aria-label="${g.name} ${n}장">
       <span class="pg-cards">${cards.map(miniHTML).join('')}</span>
+      <b class="pg-badge" aria-hidden="true">${n}</b>
     </div>`;
   }).join('');
 }
@@ -127,6 +128,7 @@ export class Table {
     this.actions = {};
     this.lastEventId = 0;
     this.lastPiles = new Map();
+    this.animPromise = Promise.resolve();
   }
 
   setActions(a) { this.actions = a || {}; }
@@ -149,14 +151,30 @@ export class Table {
     this.renderBar(view, mySeat);
     this.renderFoot(view, mySeat);
 
+    /* 이번 그림의 애니메이션이 끝났는지 알려 주는 약속 — 다음 차례는 이게 끝난 뒤에 움직인다.
+       앞선 애니메이션이 아직 돌고 있으면 그것까지 끝난 뒤에 풀린다 */
+    let finish;
+    const self = new Promise((res) => { finish = res; });
+    this.animPromise = Promise.resolve(this.animPromise).then(() => self);
+    const safety = setTimeout(() => finish && finish(), 9000);
+
     requestAnimationFrame(() => {
       this.layoutFloor();
       this.layoutStrips();
+      this.layoutHand();
       requestAnimationFrame(() => {
         this.layoutStrips();
-        if (before) { try { anim.play({ before, mySeat }); } catch (e) { /* 무시 */ } }
+        this.layoutHand();
+        let p = Promise.resolve();
+        if (before) { try { p = anim.play({ before, mySeat }) || Promise.resolve(); } catch (e) { /* 무시 */ } }
+        Promise.resolve(p).catch(() => {}).then(() => { clearTimeout(safety); finish(); });
       });
     });
+  }
+
+  /* 지금 그리기의 애니메이션이 끝나면 풀리는 약속 */
+  animDone() {
+    return this.animPromise || Promise.resolve();
   }
 
   /* ── 상대 영역: 이름·점수·고 + 손패 뒷면 + 먹은 패 ── */
@@ -253,10 +271,8 @@ export class Table {
         <span class="me-name">${escapeHtml(p.name)}</span>
         <span class="me-score">${p.score}<small>점</small></span>
         ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
-        <button type="button" class="me-opt-btn" id="btnMeOpt" aria-label="게임 옵션">옵션</button>
-      </div>
-      <div class="me-subrow">
         <span class="me-need">${need > 0 ? `${view.threshold}점까지 ${need}점` : '고/스톱 가능'}</span>
+        <button type="button" class="me-opt-btn" id="btnMeOpt" aria-label="게임 옵션">옵션</button>
       </div>
       <div class="pile-strip mine" data-seat="${mySeat}" role="button" tabindex="0" aria-label="내가 먹은 패 보기">${stripHTML(p.pile)}</div>`;
     wrap.querySelector('.pile-strip').addEventListener('click', () => this.actions.onPile && this.actions.onPile(mySeat));
@@ -298,31 +314,53 @@ export class Table {
     wrap.style.setProperty('--dw', `${Math.max(34, Math.min(56, w * 0.62)).toFixed(1)}px`);
   }
 
-  /* 겹침 간격을 폭에 맞춰 계산 */
+  /* 겹침 간격을 칸 폭에 맞춰 계산 — 12장이 넘어도 한 줄 안에 들어가게 (2026-12-13 7차) */
   layoutStrips() {
     document.querySelectorAll('.pile-strip').forEach((el) => {
       const cs = getComputedStyle(el);
       const cw = parseFloat(cs.getPropertyValue('--cw')) || 30;
-      const minStep = parseFloat(cs.getPropertyValue('--min-step')) || 9;
       const groups = [...el.querySelectorAll('.pg')];
-      if (!groups.length) return;
-      let k = 0; let N = 0; let labelW = 0;
-      groups.forEach((g) => {
-        const n = g.querySelectorAll('.mini').length;
-        const lab = g.querySelector('.pg-label');
-        if (lab) labelW = Math.max(labelW, lab.offsetWidth);
-        if (n) { k += 1; N += n; }
-      });
-      const gap = 3;
-      const avail = el.clientWidth - 6;
-      const fixed = groups.length * labelW + (groups.length - 1) * gap + k * cw;
-      let step = cw * 0.6;
-      if (N - k > 0) {
-        step = Math.min(cw * 0.6, Math.max(minStep, (avail - fixed) / (N - k)));
+      const filled = groups.filter((g) => g.querySelector('.mini'));
+      if (!filled.length) {
+        el.style.setProperty('--ov', '0px');
+        return;
       }
+      const padL = parseFloat(cs.paddingLeft) || 0;
+      const padR = parseFloat(cs.paddingRight) || 0;
+      const gap = parseFloat(cs.columnGap) || 0;
+      const stripW = el.clientWidth - padL - padR;
+      const nCards = filled.reduce((s, g) => s + g.querySelectorAll('.mini').length, 0);
+
+      /* 빈 칸 표시(점)를 넣을지 먼저 정한다. 자리가 빠듯하면 빈 칸을 접는다 */
+      const fitStep = (withStubs) => {
+        const slots = withStubs ? groups.length : filled.length;
+        const stubs = withStubs ? groups.length - filled.length : 0;
+        const fixed = filled.length * cw + stubs * 6 + Math.max(0, slots - 1) * gap;
+        const overlaps = nCards - filled.length;
+        if (!overlaps) return cw * 0.62;
+        return (stripW - fixed) / overlaps;
+      };
+      let withStubs = true;
+      if (groups.length > filled.length && fitStep(true) < 5) withStubs = false;
+      const step = Math.max(2.5, Math.min(cw * 0.62, fitStep(withStubs)));
+      el.classList.toggle('tight', !withStubs);
       el.style.setProperty('--ov', `${Math.max(0, cw - step).toFixed(1)}px`);
-      el.classList.toggle('tight', el.scrollWidth > el.clientWidth + 1);
     });
+  }
+
+  /* 내 손패: 장수와 화면 폭에 맞춰 카드 폭을 잡아 한 줄에 다 넣는다 */
+  layoutHand() {
+    const wrap = this.el.hand;
+    if (!wrap) return;
+    const n = wrap.querySelectorAll('.card').length;
+    if (!n) { wrap.style.removeProperty('--hcw'); return; }
+    const cs = getComputedStyle(wrap);
+    const gap = parseFloat(cs.columnGap) || 3;
+    const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const maxW = parseFloat(cs.getPropertyValue('--hmax')) || 62;
+    const avail = wrap.clientWidth - pad - (n - 1) * gap;
+    const cw = Math.max(24, Math.min(maxW, avail / n));
+    wrap.style.setProperty('--hcw', `${cw.toFixed(1)}px`);
   }
 
   renderHand(view, mySeat, myCards) {

@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261213H';
-import { CARD_BY_ID } from './deck.js?v=20261213H';
-import { Table, escapeHtml } from './ui.js?v=20261213H';
-import * as sfx from './sound.js?v=20261213H';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213H';
-import { Room } from './room.js?v=20261213H';
+} from './engine.js?v=20261213I';
+import { CARD_BY_ID } from './deck.js?v=20261213I';
+import { Table, escapeHtml } from './ui.js?v=20261213I';
+import * as sfx from './sound.js?v=20261213I';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213I';
+import { Room } from './room.js?v=20261213I';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -192,40 +192,58 @@ function seatIsAuto(seat) {
   return false;
 }
 
+/* ── 2026-12-13 어르신 맞춤 템포: 애니메이션이 끝난 뒤에 다음 차례 ──
+   AI가 내기 전에 잠깐 뜸을 들여, 어르신이 방금 무슨 일이 있었는지 볼 시간을 준다 */
+const AI_TEMPO = { play: 1450, select: 1350, gostop: 1400, bonus: 950 };
+let aiGen = 0;
+
+function later(ms, fn, gen) {
+  const p = table && table.animDone ? table.animDone() : Promise.resolve();
+  Promise.resolve(p).catch(() => {}).then(() => {
+    if (gen !== aiGen) return;
+    aiTimer = setTimeout(() => {
+      if (gen !== aiGen) return;
+      fn();
+    }, ms);
+  });
+}
+
 function pumpAI() {
   clearTimeout(aiTimer);
+  aiTimer = null;
+  const gen = ++aiGen;
   const st = S.state;
   if (!st || st.over || S.kind === 'guest') return;
 
   if (st.phase === 'gostop') {
     const seat = st.pending.seat;
     if (seatIsAuto(seat)) {
-      aiTimer = setTimeout(() => {
+      later(AI_TEMPO.gostop, () => {
         const choice = aiGoStop(st, seat, lvl());
         if (choice === 'go') sfx.go(); else sfx.stop();
         declareGostop(st, seat, choice);
         render();
         pumpAI();
         if (S.kind === 'host') broadcastSnaps();
-      }, 800);
+      }, gen);
     }
     return;
   }
   if (st.phase === 'select') {
     const seat = st.pending.seat;
     if (seatIsAuto(seat)) {
-      aiTimer = setTimeout(() => {
+      later(AI_TEMPO.select, () => {
         const pick = aiPickFloor(st, seat, st.pending.options, lvl());
         if (pick) chooseFloor(st, seat, pick.id);
         render();
         pumpAI();
         if (S.kind === 'host') broadcastSnaps();
-      }, 750);
+      }, gen);
     }
     return;
   }
   if (st.phase === 'play' && seatIsAuto(st.turn)) {
-    aiTimer = setTimeout(aiTurn, 780);
+    later(AI_TEMPO.play, aiTurn, gen);
   }
 }
 
@@ -240,7 +258,7 @@ function aiTurn() {
     playBonus(st, seat, pick.cardId);
     sfx.bonus();
     render();
-    aiTimer = setTimeout(aiTurn, 520);
+    later(AI_TEMPO.bonus, aiTurn, aiGen);
     if (S.kind === 'host') broadcastSnaps();
     return;
   }

@@ -198,40 +198,48 @@ button{font-family:inherit;color:inherit}
 .tag.ppeok{background:#f3c63f;color:#241c06}
 .tag.shake{background:#2d7dd2;color:#fff}
 
-/* 먹은 패 4칸 (광/열/띠/피 — 실제 화투 그림 겹침 + 장수 뱃지) */
+/* 먹은 패 4칸 (광/열/띠/피 — 글자 막대 없이 실제 화투 그림 + 장수 뱃지)
+   2026-12-13 7차: 칸 높이를 고정해 패가 아무리 늘어도 판을 밀지 않는다 */
 .pile-strip{
-  --cw:30px;--min-step:12px;--ov:10px;
-  display:flex;align-items:center;gap:3px;flex-wrap:wrap;
-  min-height:calc(var(--cw) * var(--ar) + 4px);
-  padding:3px;border-radius:8px;
+  --cw:32px;--ov:12px;
+  position:relative;
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;
+  height:calc(var(--cw) * var(--ar) + 8px);
+  min-height:calc(var(--cw) * var(--ar) + 8px);
+  max-height:calc(var(--cw) * var(--ar) + 8px);
+  padding:4px;border-radius:9px;
   background:rgba(8,24,14,.52);
   border:1px solid rgba(255,255,255,.12);
-  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  overflow:hidden;
   cursor:pointer;
 }
-.pile-strip::-webkit-scrollbar{display:none}
-.pile-strip.mine{--cw:33px;--min-step:13px;background:rgba(8,24,14,.58);padding:3px}
+.pile-strip.mine{background:rgba(8,24,14,.58)}
 .pile-strip.grew{animation:stripPulse .9s ease-out}
 @keyframes stripPulse{
   0%{box-shadow:0 0 0 2px rgba(243,198,63,.85), inset 0 0 0 2px rgba(243,198,63,.7)}
   100%{box-shadow:none}
 }
-.pg{display:flex;align-items:center;flex:0 0 auto;border-radius:5px}
-.pg.empty{opacity:.58}
-.pg-label{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  min-width:19px;height:calc(var(--cw) * var(--ar));padding:0 2px;border-radius:4px;flex:0 0 auto;
-  font-size:13px;line-height:1;font-weight:900;color:#fff;
-  background:#5f6b63;
+.pg{position:relative;flex:0 0 auto;min-width:0;display:flex;align-items:center;height:100%}
+.pg.empty{
+  flex:0 0 6px;height:64%;align-self:center;
+  background:rgba(255,255,255,.09);border-radius:3px;
 }
-.pg-label b{font-size:13px;font-weight:900}
-.pg-label i{font-style:normal;font-size:13px;font-weight:900;color:#fff}
-.pg-g .pg-label{background:#c68b08}
-.pg-y .pg-label{background:#b52b20}
-.pg-t .pg-label{background:#1f6fa3}
-.pg-p .pg-label{background:#4d6b56}
-
+.pile-strip.tight .pg.empty{display:none}
 .pg-cards{display:flex;align-items:center;height:calc(var(--cw) * var(--ar))}
+.pg-badge{
+  position:absolute;right:1px;top:1px;z-index:3;
+  min-width:15px;height:15px;padding:0 3px;border-radius:999px;
+  display:grid;place-items:center;
+  font-size:11px;font-weight:900;line-height:1;color:#fff;
+  background:#3c4a40;border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 1px 3px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+.pg-g .pg-badge{background:#b57c05}
+.pg-y .pg-badge{background:#b52b20}
+.pg-t .pg-badge{background:#1f6fa3}
+.pg-p .pg-badge{background:#4d6b56}
+
 .mini{
   position:relative;flex:0 0 auto;width:var(--cw);height:calc(var(--cw) * var(--ar));
   display:block;border-radius:4px;overflow:hidden;background:#fffdf8;
@@ -241,8 +249,8 @@ button{font-family:inherit;color:inherit}
 .mini + .mini{margin-left:calc(-1 * var(--ov))}
 .mini-art,.mini-art img,.mini-art svg,.mini-art .card{display:block;width:100%;height:100%;object-fit:cover;box-shadow:none;border-radius:0}
 .mini .mn{
-  position:absolute;right:0;bottom:0;padding:0 3px;border-radius:4px 0 0 0;
-  background:rgba(18,16,14,.92);color:#ffe89e;font-size:13px;font-weight:900;line-height:1.15;
+  position:absolute;right:0;bottom:0;padding:0 2px;border-radius:4px 0 0 0;
+  background:rgba(18,16,14,.92);color:#ffe89e;font-size:11px;font-weight:900;line-height:1.2;
 }
 
 /* ── 가운데: 바닥 패 + 중앙 빨간 덱 더미 ────────────── */
@@ -487,187 +495,87 @@ button{font-family:inherit;color:inherit}
   .action-bar{min-height:44px;padding-bottom:calc(3px + var(--safe-b))}
 }
 
-/* ══ 2026-12-13 390×844 레이아웃 보정 (제미나이 2차 패치, 비율만 조정) ══ */
-/* ── 390×844 레이아웃 보정 패치 (파일 맨 아래 추가) ── */
-.me-stage {
-  grid-template-columns: minmax(118px, 34%) minmax(0, 66%);
-  gap: 8px;
-  padding: 6px 8px 6px 6px;
+/* ══ 2026-12-13 7차: 먹은 패 라벨 제거 · 3단 높이 고정 · 내 영역 2줄 · 어르신 템포 ══
+   (앞선 2~6차 임시 보정을 이 한 곳으로 정리했다) */
+
+/* 판 3단 — 위(상대) / 가운데(바닥) / 아래(나).
+   위·아래는 내용 높이만큼만, 가운데가 남는 높이를 전부 쓴다. 넘치면 잘라서 판을 절대 못 밀게 한다. */
+.felt-board{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:5px;padding:5px 5px 4px;
 }
+.opp-area{min-height:0;min-width:0;overflow:hidden;align-content:start}
+.opp{min-height:0;overflow:hidden;padding:5px 6px;gap:4px}
+.opp-head{min-height:22px}
 
-.me-area {
-  gap: 5px;
-  justify-content: flex-start;
-}
-
-.me-area .pile-strip.mine {
-  --cw: 34px;
-  --min-step: 16px;
-  --ov: 11px;
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(calc(var(--cw) * var(--ar) + 4px), auto);
-  align-content: stretch;
-  gap: 5px;
-  padding: 5px;
-  overflow: hidden;
-}
-
-.me-area .pile-strip.mine .pg {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.me-area .pile-strip.mine .pg-label {
-  min-width: 21px;
-  height: calc(var(--cw) * var(--ar));
-  gap: 2px;
-}
-
-.me-area .pile-strip.mine .pg-label b,
-.me-area .pile-strip.mine .pg-label i {
-  font-size: 13.5px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.me-area .pile-strip.mine .pg-cards {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-}
-
-.me-area .pile-strip.mine .mini {
-  width: var(--cw);
-  height: calc(var(--cw) * var(--ar));
-}
-
-.me-area .pile-strip.mine .mini + .mini {
-  margin-left: calc(-1 * var(--ov, 16px));
-}
-
-.hand {
-  grid-template-columns: repeat(var(--hand-cols, 4), minmax(50px, 1fr));
-  gap: 5px;
-  padding: 2px 2px 2px 0;
-  align-content: center;
-}
-
-.hand[style*="--hand-cols: 5"],
-.hand[style*="--hand-cols:5"] {
-  grid-template-columns: repeat(5, minmax(48px, 1fr));
-  gap: 4px;
-}
-
-.hand .card {
-  min-width: 0;
-  max-width: 66px;
-  width: 100%;
-  justify-self: center;
-}
-
-.table-area {
-  gap: 2px;
-  padding: 2px 2px 2px;
-}
-
-.floor {
-  gap: 3px;
-  align-content: center;
-}
-
-.floor .card {
-  width: var(--fw, 64px);
-  max-width: 104px;
-  height: calc(var(--fw, 64px) * var(--ar));
-}
-
-.floor .deck-center{justify-self:center;align-self:center;z-index:2}
-
-
-.table-foot {
-  margin-top: 0;
-  padding-top: 0;
-  gap: 6px;
-}
-
-.table-foot .hint-chip,
-.table-foot .deck-chip {
-  padding: 2px 9px;
-  font-size: 13px;
-}
-
-@media (min-width: 560px) {
-  .me-stage {
-    grid-template-columns: minmax(195px, 42%) minmax(0, 58%);
-    padding: 8px;
-  }
-  .hand .card {
-    max-width: 74px;
-  }
-}
-
-@media (max-height: 700px) {
-  .me-area .pile-strip.mine {
-    --cw: 33px;
-    --min-step: 14px;
-    --ov: 15px;
-    gap: 4px;
-    padding: 4px;
-  }
-  .hand {
-    grid-template-columns: repeat(var(--hand-cols, 4), minmax(50px, 1fr));
-    gap: 4px;
-  }
-  .hand[style*="--hand-cols: 5"],
-  .hand[style*="--hand-cols:5"] {
-    grid-template-columns: repeat(5, minmax(46px, 1fr));
-  }
-  .hand .card {
-    max-width: 58px;
-  }
-}
-/* ── 2026-12-13 3차: 손패 넘침 방지 + 내 먹은 패 2×2 세로 채움 ── */
-.me-stage{grid-template-columns:minmax(110px,32%) minmax(0,68%)}
-.me-area .pile-strip.mine{grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
-.me-area .pile-strip.mine .pg{align-items:center}
-.hand{grid-template-columns:repeat(var(--hand-cols,4),minmax(0,1fr));gap:4px;padding:0 2px 0 0}
-.hand .card{min-width:0;max-width:58px;width:100%;justify-self:center}
-.hand[style*="--hand-cols: 5"],.hand[style*="--hand-cols:5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-.hand[style*="--hand-cols: 5"] .card{max-width:52px}
-@media (min-width:560px){
-  .me-stage{grid-template-columns:minmax(170px,36%) minmax(0,64%)}
-  .hand .card{max-width:74px}
-  .hand[style*="--hand-cols: 5"] .card{max-width:66px}
-}
-
-/* ── 2026-12-13 4차: 내 먹은 패 라벨을 위로 (좁은 칸에서 패가 더 보이게) ── */
-.me-area .pile-strip.mine{--cw:32px;--ov:14px}
-.me-area .pile-strip.mine .pg{flex-direction:column;align-items:stretch;gap:2px;min-width:0}
-.me-area .pile-strip.mine .pg-label{
-  flex-direction:row;justify-content:center;align-items:center;gap:3px;
-  width:100%;min-width:0;height:15px;padding:0 2px;border-radius:4px;
-}
-.me-area .pile-strip.mine .pg-label b,.me-area .pile-strip.mine .pg-label i{font-size:12px;line-height:1}
-.me-area .pile-strip.mine .pg-cards{height:auto;flex:1 1 auto;min-height:0;align-items:center}
-
-/* ── 2인 맞고: 상대 한 명이 위쪽을 다 쓰므로 먹은 패·손패를 조금 더 크게 ── */
-.opp-area:not(.many) .pile-strip{--cw:36px;--min-step:14px}
-.opp-area:not(.many) .opp-backs .red-back{width:12px;height:19px}
-.opp-area:not(.many) .opp-name{font-size:15px}
+/* 2인 맞고: 한 명이 위쪽 전체를 쓴다 — 패를 조금 크게 */
+.opp-area:not(.many) .pile-strip{--cw:34px}
+.opp-area:not(.many) .opp-name{font-size:15px;max-width:88px}
 .opp-area:not(.many) .opp-score{font-size:22px}
-.opp-area:not(.many) .opp{min-height:86px}
 
-/* ── 2026-12-13 5차: 내 먹은 패 2×2 칸에 라벨+패가 다 들어가게 세로 확보 ── */
-.me-area .pile-strip.mine{min-height:140px;--cw:30px;--ov:13px}
-.me-area .pile-strip.mine .pg{justify-content:flex-start}
-.me-area .pile-strip.mine .pg-cards{overflow:hidden}
-@media (max-height:700px){.me-area .pile-strip.mine{min-height:118px}}
+/* 3인 고스톱: 좌·우 반칸 — 좁으니 패를 작게, 이름·점수도 한 줄에 */
+.opp-area.many{gap:5px}
+.opp-area.many .pile-strip{--cw:27px;gap:4px}
+.opp-area.many .opp-name{max-width:56px}
+.opp-area.many .opp-score{font-size:19px}
+.opp-area.many .opp-hand{font-size:12px}
 
-/* ── 2026-12-13 6차: 내 먹은 패 4칸 위쪽 정렬 고정(칸마다 높이 들쭉날쭉 방지) ── */
-.me-area .pile-strip.mine .pg{align-items:stretch;justify-content:flex-start}
-.me-area .pile-strip.mine .pg-cards{align-items:flex-start}
+/* 가운데 바닥은 남는 높이 전부, 넘치면 잘라서 위아래를 침범하지 않는다 */
+.table-area{flex:1 1 auto;min-height:0;overflow:hidden;gap:3px;padding:2px}
+.floor{min-height:0}
+.table-foot{flex:0 0 auto}
 
-/* 덱은 JS가 바닥 그리드 가운데 칸에 넣는다 (열 병합 금지) */
-.floor .deck-center{grid-column:auto}
+/* ── 내 영역: ① 얇은 점수·옵션 줄 ② 먹은 패 한 줄 ③ 손패 한 줄 ── */
+.me-stage{
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;
+  padding:5px 6px 6px;min-width:0;
+}
+.me-area{display:flex;flex-direction:column;gap:5px;min-width:0;justify-content:flex-start}
+.me-head{display:flex;align-items:center;gap:6px;min-height:34px;flex-wrap:nowrap;min-width:0}
+.me-name{font-size:14px;font-weight:800;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-score{font-size:22px}
+.me-need{
+  font-size:12.5px;font-weight:700;color:#dff3e6;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;
+  background:rgba(255,255,255,.10);border-radius:999px;padding:2px 8px;
+}
+.me-opt-btn{margin-left:auto;min-height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.me-subrow{display:none}
+
+/* 내 먹은 패: 가로 한 줄, 라벨 없이 그림 4구역 + 장수 뱃지 */
+.me-area .pile-strip.mine{--cw:30px;width:100%;gap:5px}
+
+/* 내 손패: 한 줄에 다 들어가게 JS가 카드 폭(--hcw)을 계산한다 */
+.hand{
+  --hmax:62px;
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;
+  gap:var(--hgap,3px);min-width:0;
+  height:calc(var(--hcw,34px) * var(--ar));
+}
+.hand .card{
+  flex:0 0 auto;width:var(--hcw,34px);height:calc(var(--hcw,34px) * var(--ar));
+  max-width:none;min-width:0;margin:0;
+}
+.hand .floor-empty{height:auto;padding:8px 0}
+
+@media (min-width:560px){
+  .me-stage{padding:7px 8px 8px}
+  .opp-area:not(.many) .pile-strip{--cw:40px}
+  .opp-area.many .pile-strip{--cw:32px}
+  .me-area .pile-strip.mine{--cw:36px}
+  .me-name{max-width:80px}
+}
+
+/* 작은 화면(높이 700 이하): 카드·먹은 패를 조금 줄여 가운데 판을 지킨다 */
+@media (max-height:700px){
+  .ghead{padding-top:calc(2px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  .felt-board{gap:4px;padding:3px 4px 2px}
+  .opp-area:not(.many) .pile-strip{--cw:29px}
+  .opp-area.many .pile-strip{--cw:23px}
+  .me-area .pile-strip.mine{--cw:26px}
+  .hand{--hmax:46px}
+  .me-head{min-height:30px}
+  .me-opt-btn{min-height:30px}
+  .me-score{font-size:20px}
+  .action-bar{min-height:42px;padding-bottom:calc(3px + var(--safe-b))}
+}
