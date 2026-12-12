@@ -1,8 +1,8 @@
 /* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
    상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
    먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213L';
-import * as anim from './anim.js?v=20261213L';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213M';
+import * as anim from './anim.js?v=20261213M';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -128,6 +128,17 @@ export class Table {
     this.lastEventId = 0;
     this.lastPiles = new Map();
     this.animPromise = Promise.resolve();
+    /* 화면을 돌리거나 창 크기가 바뀌면 바닥·먹은 패·손패 크기를 다시 맞춘다 */
+    this._onResize = () => {
+      if (this._rz) cancelAnimationFrame(this._rz);
+      this._rz = requestAnimationFrame(() => {
+        this.layoutFloor();
+        this.layoutStrips();
+        this.layoutHand();
+      });
+    };
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('orientationchange', () => setTimeout(this._onResize, 250));
   }
 
   setActions(a) { this.actions = a || {}; }
@@ -162,6 +173,7 @@ export class Table {
       this.layoutStrips();
       this.layoutHand();
       requestAnimationFrame(() => {
+        this.layoutFloor();
         this.layoutStrips();
         this.layoutHand();
         let p = Promise.resolve();
