@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#2c2a26" />
+<meta name="theme-color" content="#123720" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>화투 고스톱 · 우리 가족</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232c2a26'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23f5efe2'%3E%E8%8A%B1%3C/text%3E%3C/svg%3E" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="css/style.css?v=20261212AC" />
+<link rel="stylesheet" href="css/style.css?v=20261213A" />
 <script>
   /* 테스트 초안용 오류 수집기 (화면에는 보이지 않습니다) */
   window.__err = [];
@@ -131,33 +131,41 @@
   </div>
 </section>
 
-<!-- ══ 게임 ═══════════════════════════════════════════ -->
+<!-- ══ 게임 (한게임 3단 구도) ══════════════════════════ -->
 <section id="game" class="screen game hidden">
   <header class="ghead">
-    <button class="icon-btn" id="btnMenu">☰</button>
+    <button class="icon-btn" id="btnMenu" type="button" aria-label="메뉴">☰</button>
     <div class="ghead-mid">
-      <b id="gMode">2인 맞고</b>
-      <span id="gSub">7점 기준</span>
+      <b id="gMode">3인 고스톱</b>
+      <span id="gSub">3점 기준</span>
     </div>
-    <button class="icon-btn" id="btnSoundGame">🔊</button>
+    <button class="icon-btn" id="btnSoundGame" type="button" aria-label="소리">🔊</button>
   </header>
 
-  <!-- 상대가 먹은 패 -->
-  <div class="opp-area" id="oppArea"></div>
+  <div class="felt-board">
+    <!-- 상단: 상대 영역 (2인 맞고는 전체 폭, 3인은 좌/우 반씩) -->
+    <div class="opp-area" id="oppArea"></div>
 
-  <!-- 바닥 + 더미 -->
-  <div class="table-area">
-    <div class="floor" id="floor"></div>
-    <div class="table-foot">
-      <span class="deck-chip"><span class="deck-stack" aria-hidden="true"><i></i><i></i><i></i></span><b id="deckMini">20</b></span>
-      <span class="hint-chip" id="footGwang">남은 광 5</span>
-      <span class="hint-chip" id="footNow">지금 나면 0점</span>
+    <!-- 가운데: 바닥 패 + 중앙 빨간 덱 더미 -->
+    <div class="table-area">
+      <div class="floor" id="floor" data-cols="4"></div>
+      <div class="table-foot">
+        <span class="hint-chip" id="footGwang">남은 광 5</span>
+        <span class="hint-chip" id="footNow">지금 나면 0점</span>
+      </div>
     </div>
+
+    <!-- 하단: 나(왼쪽 먹은 패 + 점수/고/뻑/옵션, 오른쪽 손패) -->
+    <div class="me-stage" id="meStage">
+      <div class="me-area" id="meArea"></div>
+      <div class="hand" id="hand"></div>
+    </div>
+
+    <!-- 애니메이션 레이어 (JS 전용, 터치 통과) -->
+    <div id="animLayer" class="anim-layer" aria-hidden="true"></div>
   </div>
 
-  <!-- 내가 먹은 패 · 내 손패 -->
-  <div class="me-area" id="meArea"></div>
-  <div class="hand" id="hand"></div>
+  <!-- 맨 아래 얇은 액션 바 -->
   <div class="action-bar" id="actionBar"></div>
 </section>
 
@@ -170,6 +178,6 @@
 <div class="conn-bar hidden" id="connBar"></div>
 
 <script src="vendor/supabase.js"></script>
-<script type="module" src="js/app.js?v=20261212AC"></script>
+<script type="module" src="js/app.js?v=20261213A"></script>
 </body>
 </html>

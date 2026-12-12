@@ -1,5 +1,8 @@
-/* 화면 그리기 — 2026-12-12 판 개편: 상대·내 먹은 패를 광/열/띠/피 그룹 미니 화투패로 표시 */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261212AC';
+/* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
+   상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
+   먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213A';
+import * as anim from './anim.js?v=20261213A';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -107,13 +110,19 @@ function pileSets(pile) {
   return sets;
 }
 
+/* 상대 손패 뒷면 (빨간 뒷면 겹침) — 최대 8장까지만 그린다 */
+function backHTML(n) {
+  const k = Math.max(0, Math.min(8, n));
+  return '<i class="red-back"></i>'.repeat(k);
+}
+
 export class Table {
   constructor() {
     this.el = {
       mode: $('gMode'), sub: $('gSub'),
-      opp: $('oppArea'), floor: $('floor'), me: $('meArea'),
+      opp: $('oppArea'), floor: $('floor'), me: $('meArea'), meStage: $('meStage'),
       hand: $('hand'), bar: $('actionBar'),
-      deck: $('deckMini'), footGwang: $('footGwang'), footNow: $('footNow'),
+      footGwang: $('footGwang'), footNow: $('footNow'),
     };
     this.actions = {};
     this.lastEventId = 0;
@@ -124,6 +133,10 @@ export class Table {
 
   render(view, mySeat, myCards) {
     if (!view) return;
+    /* 애니메이션을 위해 그리기 전 위치를 잡아 둔다 */
+    let before = null;
+    try { before = anim.snapshot(); } catch (e) { before = null; }
+
     const info = view.info || {};
     this.el.mode.textContent = info.label || '';
     const bonusTxt = view.bonusCount ? `보너스피 ${view.bonusCount}장` : '';
@@ -135,14 +148,18 @@ export class Table {
     this.renderHand(view, mySeat, myCards);
     this.renderBar(view, mySeat);
     this.renderFoot(view, mySeat);
+
     requestAnimationFrame(() => {
       this.layoutFloor();
       this.layoutStrips();
-      requestAnimationFrame(() => this.layoutStrips());
+      requestAnimationFrame(() => {
+        this.layoutStrips();
+        if (before) { try { anim.play({ before, mySeat }); } catch (e) { /* 무시 */ } }
+      });
     });
   }
 
-  /* ── 상대 영역: 이름·점수·고 + 먹은 패 ── */
+  /* ── 상대 영역: 이름·점수·고 + 손패 뒷면 + 먹은 패 ── */
   renderOpponents(view, mySeat) {
     const wrap = this.el.opp;
     const opps = view.players.filter((p) => p.seat !== mySeat);
@@ -151,11 +168,15 @@ export class Table {
     opps.forEach((p) => {
       const d = document.createElement('div');
       d.className = `opp${view.turn === p.seat && !view.over ? ' turn' : ''}${view.pending && view.pending.seat === p.seat ? ' thinking' : ''}`;
+      d.dataset.seat = String(p.seat);
+      d.id = `seat${p.seat}Box`;
       d.innerHTML = `
         <div class="opp-head">
           <span class="opp-name">${escapeHtml(p.name)}</span>
           ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
-          <span class="opp-hand" title="손에 든 패">${'<i></i>'.repeat(p.handCount)}<b>${p.handCount}</b></span>
+          <span class="opp-hand" title="손에 든 패">
+            <span class="opp-backs" aria-hidden="true">${backHTML(p.handCount)}</span><b>${p.handCount}</b>
+          </span>
           <span class="opp-score">${p.score}<small>점</small></span>
         </div>
         <div class="pile-strip" data-seat="${p.seat}" role="button" tabindex="0"
@@ -167,26 +188,42 @@ export class Table {
     this.pulseStrips(view);
   }
 
+  /* 빨간 덱 더미 (바닥 한가운데) */
+  deckElement(view) {
+    const d = document.createElement('div');
+    d.className = 'deck-center';
+    d.id = 'deckBox';
+    d.innerHTML = `<span class="red-deck" aria-hidden="true">
+        <i class="red-back"></i><i class="red-back"></i><i class="red-back"></i>
+      </span>
+      <b class="deck-count" id="deckMini">${view.deckCount}</b>`;
+    return d;
+  }
+
   /* ── 바닥 ── */
   renderFloor(view, mySeat) {
     const wrap = this.el.floor;
     wrap.innerHTML = '';
-    const n = view.floor.length;
-    wrap.dataset.cols = n <= 8 ? '4' : n <= 10 ? '5' : n <= 15 ? '6' : '8';
+    const cards = view.floor || [];
+    const n = cards.length + 1; /* 덱 자리 포함 */
+    wrap.dataset.cols = n <= 4 ? '3' : n <= 6 ? '3' : n <= 9 ? '4' : n <= 12 ? '5' : '6';
+
     const pend = view.pending;
     const mySelect = pend && pend.type === 'select' && pend.seat === mySeat;
     const bykMonths = {};
-    view.floor.forEach((c) => { bykMonths[c.month] = (bykMonths[c.month] || 0) + 1; });
+    cards.forEach((c) => { bykMonths[c.month] = (bykMonths[c.month] || 0) + 1; });
 
-    if (!view.floor.length) {
-      const d = document.createElement('div');
-      d.className = 'floor-empty';
-      d.textContent = '바닥에 패가 없습니다';
-      wrap.appendChild(d);
+    /* 덱은 바닥 패들 사이 가운데 자리에 놓는다 */
+    const deckAt = Math.floor(cards.length / 2);
+    const deck = this.deckElement(view);
+
+    if (!cards.length) {
+      wrap.appendChild(deck);
       return;
     }
 
-    view.floor.forEach((card) => {
+    cards.forEach((card, i) => {
+      if (i === deckAt) wrap.appendChild(deck);
       const isOption = mySelect && pend.options.includes(card.id);
       const el = makeCard(card, {
         byk: bykMonths[card.month] >= 3,
@@ -197,24 +234,32 @@ export class Table {
       el.classList.add('floor-card');
       wrap.appendChild(el);
     });
+    if (deckAt >= cards.length) wrap.appendChild(deck);
   }
 
-  /* ── 내 영역: 점수 + 먹은 패 ── */
+  /* ── 내 영역: 점수·고·옵션 + 먹은 패 ── */
   renderMe(view, mySeat) {
     const wrap = this.el.me;
     const p = view.players.find((x) => x.seat === mySeat);
     wrap.innerHTML = '';
     if (!p) return;
     const need = Math.max(0, view.threshold - p.score);
+    const myTurn = view.turn === mySeat && !view.over;
+    if (this.el.meStage) this.el.meStage.classList.toggle('my-turn', myTurn && view.phase === 'play');
     wrap.innerHTML = `
       <div class="me-head">
         <span class="me-name">${escapeHtml(p.name)}</span>
         <span class="me-score">${p.score}<small>점</small></span>
         ${p.go ? `<span class="tag go">${p.go}고</span>` : ''}
+        <button type="button" class="me-opt-btn" id="btnMeOpt" aria-label="게임 옵션">옵션</button>
+      </div>
+      <div class="me-subrow">
         <span class="me-need">${need > 0 ? `${view.threshold}점까지 ${need}점` : '고/스톱 가능'}</span>
       </div>
       <div class="pile-strip mine" data-seat="${mySeat}" role="button" tabindex="0" aria-label="내가 먹은 패 보기">${stripHTML(p.pile)}</div>`;
     wrap.querySelector('.pile-strip').addEventListener('click', () => this.actions.onPile && this.actions.onPile(mySeat));
+    const opt = wrap.querySelector('#btnMeOpt');
+    if (opt) opt.addEventListener('click', () => this.actions.onMenu && this.actions.onMenu());
     this.pulseStrips(view);
   }
 
@@ -239,22 +284,23 @@ export class Table {
   /* 바닥 카드 크기를 남는 공간에 맞춰 키운다 */
   layoutFloor() {
     const wrap = this.el.floor;
-    const n = wrap.querySelectorAll('.floor-card').length;
-    if (!n) return;
-    const cols = Number(wrap.dataset.cols) || 6;
-    const rows = Math.ceil(n / cols);
-    const gap = 4;
+    const items = wrap.querySelectorAll('.floor-card, #deckBox').length;
+    if (!items) return;
+    const cols = Number(wrap.dataset.cols) || 4;
+    const rows = Math.ceil(items / cols);
+    const gap = 6;
     const byW = (wrap.clientWidth - (cols - 1) * gap) / cols;
-    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.63; /* 화투패 실제 비율 */
-    const w = Math.max(34, Math.min(94, Math.min(byW, byH)));
+    const byH = ((wrap.clientHeight - (rows - 1) * gap) / rows) / 1.63;
+    const w = Math.max(34, Math.min(104, Math.min(byW, byH)));
     wrap.style.setProperty('--fw', `${w.toFixed(1)}px`);
+    wrap.style.setProperty('--dw', `${Math.max(34, Math.min(56, w * 0.62)).toFixed(1)}px`);
   }
 
   /* 겹침 간격을 폭에 맞춰 계산 */
   layoutStrips() {
     document.querySelectorAll('.pile-strip').forEach((el) => {
       const cs = getComputedStyle(el);
-      const cw = parseFloat(cs.getPropertyValue('--cw')) || 26;
+      const cw = parseFloat(cs.getPropertyValue('--cw')) || 30;
       const minStep = parseFloat(cs.getPropertyValue('--min-step')) || 9;
       const groups = [...el.querySelectorAll('.pg')];
       if (!groups.length) return;
@@ -265,14 +311,14 @@ export class Table {
         if (lab) labelW = Math.max(labelW, lab.offsetWidth);
         if (n) { k += 1; N += n; }
       });
-      const gap = 4;
-      const avail = el.clientWidth - 2;
+      const gap = 3;
+      const avail = el.clientWidth - 6;
       const fixed = groups.length * labelW + (groups.length - 1) * gap + k * cw;
-      let step = cw * 0.62;
+      let step = cw * 0.6;
       if (N - k > 0) {
-        step = Math.min(cw * 0.62, Math.max(minStep, (avail - fixed) / (N - k)));
+        step = Math.min(cw * 0.6, Math.max(minStep, (avail - fixed) / (N - k)));
       }
-      el.style.setProperty('--ov', `${(cw - step).toFixed(1)}px`);
+      el.style.setProperty('--ov', `${Math.max(0, cw - step).toFixed(1)}px`);
       el.classList.toggle('tight', el.scrollWidth > el.clientWidth + 1);
     });
   }
@@ -307,7 +353,6 @@ export class Table {
   /* ── 바닥 아래 힌트 ── */
   renderFoot(view, mySeat) {
     const me = view.players.find((p) => p.seat === mySeat);
-    if (this.el.deck) this.el.deck.textContent = String(view.deckCount);
     const gwangOnTable = view.floor.filter((c) => c.kind === 'gwang').length;
     const gwangTaken = view.players.reduce((s, p) => s + p.pile.gwang.length, 0);
     if (this.el.footGwang) this.el.footGwang.textContent = `남은 광 ${Math.max(0, 5 - gwangOnTable - gwangTaken)}`;
@@ -447,6 +492,9 @@ export class Table {
       if (e.type === 'turn' || e.type === 'flip' || e.type === 'start' || e.type === 'select') return;
       const big = ['ppeok', 'ddadak', 'jjok', 'go', 'end'].includes(e.type);
       this.toast(e.text, big);
+      if (big && ['ppeok', 'ddadak', 'jjok', 'go'].includes(e.type)) {
+        try { anim.loud(e.type); } catch (err2) { /* 무시 */ }
+      }
     });
   }
 
@@ -475,7 +523,7 @@ export class Table {
         <p>내 차례에 <b>손패 1장</b>을 내고, 바로 <b>더미에서 1장</b>을 뒤집습니다.
         바닥에 같은 달 패가 있으면 가져옵니다. 같은 달 2장이 바닥에 있으면 <b>고르는 창</b>이 뜹니다.</p>
         <p>2인 맞고는 <b>10장씩, 바닥 8장, 7점</b>이 기준이고, 3인 고스톱은 <b>7장씩, 바닥 6장, 3점</b>이 기준입니다.</p>
-        <p>내가 먹은 패는 <b>내 점수 아래</b>, 상대가 먹은 패는 <b>상대 이름 아래</b>에 광·열·띠·피로 나뉘어 보입니다.
+        <p>내가 먹은 패는 <b>아래 왼쪽</b>, 상대가 먹은 패는 <b>위쪽</b>에 광·열·띠·피로 나뉘어 보입니다.
         겹친 패를 <b>누르면 크게</b> 펼쳐 볼 수 있습니다.</p>
         <h4>쪽 · 따닥 · 뻑</h4>
         <p><b>쪽</b> — 짝이 없어 바닥에 놓은 패를, 뒤집은 패가 그대로 먹는 것.</p>

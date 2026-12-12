@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261212AC';
-import { CARD_BY_ID } from './deck.js?v=20261212AC';
-import { Table, escapeHtml } from './ui.js?v=20261212AC';
-import * as sfx from './sound.js?v=20261212AC';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261212AC';
-import { Room } from './room.js?v=20261212AC';
+} from './engine.js?v=20261213A';
+import { CARD_BY_ID } from './deck.js?v=20261213A';
+import { Table, escapeHtml } from './ui.js?v=20261213A';
+import * as sfx from './sound.js?v=20261213A';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213A';
+import { Room } from './room.js?v=20261213A';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -130,6 +130,7 @@ function render() {
     onSelect: onSelectFloor,
     onGoStop: onGoStop,
     onBonus: onBonusCard,
+    onMenu: openMenu,
     onPile: (seat) => table.pileModal(seat, view, S.mySeat),
   });
   if (view.over) showResult(view);
