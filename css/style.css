@@ -268,7 +268,9 @@ button{font-family:inherit;color:inherit}
 .floor[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .floor[data-cols="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
 .floor[data-cols="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.floor[data-cols="7"]{grid-template-columns:repeat(7,minmax(0,1fr))}
 .floor[data-cols="8"]{grid-template-columns:repeat(8,minmax(0,1fr))}
+.floor[data-cols="9"]{grid-template-columns:repeat(9,minmax(0,1fr))}
 .floor .card{
   width:var(--fw,62px);height:calc(var(--fw,62px) * var(--ar));
   aspect-ratio:auto;max-width:none;
