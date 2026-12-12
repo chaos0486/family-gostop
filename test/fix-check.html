@@ -41,7 +41,7 @@
 const frames = [document.getElementById('f1'), document.getElementById('f2'), document.getElementById('f3')];
 const LABELS = { f1: '390x844', f2: '360x640', f3: '844x390 가로' };
 const log = document.getElementById('log');
-const q = new URLSearchParams(location.search).get('v') || '20261213K';
+const q = new URLSearchParams(location.search).get('v') || '20261213L';
 frames.forEach((f) => { f.src = '../index.html?v=' + q; });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -64,7 +64,7 @@ async function startGame(f, mode, deal) {
     const { S, table } = window.GOSTOP;
     const st = S.state;
     const deal = '${deal}';
-    const take = (from, n) => CARDS.slice(from, from + n);
+    const take = (from, n) => Array.from({ length: n }, (_, k) => CARDS[(from + k) % CARDS.length]);
     if (deal === 'late') {
       st.players.forEach((p, i) => {
         p.pile = {

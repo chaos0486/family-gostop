@@ -588,6 +588,7 @@ button{font-family:inherit;color:inherit}
    가로에서는 세로 높이가 짧으니, 내 영역을 [점수+먹은 패] / [손패] 두 칸으로 접어
    위·가운데·아래가 한 화면에 다 들어오게 한다. */
 @media (orientation: landscape){
+  .game{max-width:960px}
   .me-stage{
     display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);
     align-items:center;gap:8px;padding:5px 8px 6px;

@@ -1,8 +1,8 @@
 /* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
    상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
    먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213K';
-import * as anim from './anim.js?v=20261213K';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213L';
+import * as anim from './anim.js?v=20261213L';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -221,8 +221,11 @@ export class Table {
     wrap.innerHTML = '';
     const cards = view.floor || [];
     const n = cards.length + 1; /* 덱 자리 포함 */
-    /* 덱이 그리드 가운데 열에 오도록 5열(가운데 칸)을 기본으로 쓴다 */
-    const cols = n <= 4 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6;
+    /* 덱이 그리드 가운데 열에 오도록 5열(가운데 칸)을 기본으로 쓴다.
+       가로모드처럼 바닥이 넓고 낮으면 열을 늘려 한 줄에 담고 카드를 크게 키운다 */
+    const wide = wrap.clientWidth > wrap.clientHeight * 1.55;
+    let cols = n <= 4 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : 6;
+    if (wide) cols = Math.max(cols, n <= 3 ? 3 : n <= 6 ? 6 : n <= 8 ? 8 : 8);
     wrap.dataset.cols = String(cols);
 
     const pend = view.pending;
