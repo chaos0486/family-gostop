@@ -3,7 +3,7 @@
    중급 : 광 > 열끗·띠 > 쌍피 > 피 순으로 가치를 따지고, 한 번은 고에 도전
    고수 : 단·고도리·광박·피박을 노리고, 상대 점수 위험을 줄이는 버리기와 역전 판단
 */
-import { scorePile } from './engine.js?v=20261213B';
+import { scorePile } from './engine.js?v=20261213C';
 
 const VAL = (c) => (
   c.kind === 'gwang' ? 20 : c.kind === 'yeol' ? 10 : c.kind === 'tti' ? 5

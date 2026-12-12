@@ -639,3 +639,16 @@ button{font-family:inherit;color:inherit}
     max-width: 58px;
   }
 }
+/* ── 2026-12-13 3차: 손패 넘침 방지 + 내 먹은 패 2×2 세로 채움 ── */
+.me-stage{grid-template-columns:minmax(110px,32%) minmax(0,68%)}
+.me-area .pile-strip.mine{grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
+.me-area .pile-strip.mine .pg{align-items:center}
+.hand{grid-template-columns:repeat(var(--hand-cols,4),minmax(0,1fr));gap:4px;padding:0 2px 0 0}
+.hand .card{min-width:0;max-width:58px;width:100%;justify-self:center}
+.hand[style*="--hand-cols: 5"],.hand[style*="--hand-cols:5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.hand[style*="--hand-cols: 5"] .card{max-width:52px}
+@media (min-width:560px){
+  .me-stage{grid-template-columns:minmax(170px,36%) minmax(0,64%)}
+  .hand .card{max-width:74px}
+  .hand[style*="--hand-cols: 5"] .card{max-width:66px}
+}
