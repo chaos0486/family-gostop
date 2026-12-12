@@ -662,3 +662,10 @@ button{font-family:inherit;color:inherit}
 }
 .me-area .pile-strip.mine .pg-label b,.me-area .pile-strip.mine .pg-label i{font-size:12px;line-height:1}
 .me-area .pile-strip.mine .pg-cards{height:auto;flex:1 1 auto;min-height:0;align-items:center}
+
+/* ── 2인 맞고: 상대 한 명이 위쪽을 다 쓰므로 먹은 패·손패를 조금 더 크게 ── */
+.opp-area:not(.many) .pile-strip{--cw:36px;--min-step:14px}
+.opp-area:not(.many) .opp-backs .red-back{width:12px;height:19px}
+.opp-area:not(.many) .opp-name{font-size:15px}
+.opp-area:not(.many) .opp-score{font-size:22px}
+.opp-area:not(.many) .opp{min-height:86px}
