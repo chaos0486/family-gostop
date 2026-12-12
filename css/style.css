@@ -585,17 +585,6 @@ button{font-family:inherit;color:inherit}
 
 .floor .deck-center{justify-self:center;align-self:center;z-index:2}
 
-.floor[data-cols="4"] .deck-center {
-  grid-column: 2 / 4;
-}
-
-.floor[data-cols="6"] .deck-center {
-  grid-column: 3 / 4;
-}
-
-.floor[data-cols="8"] .deck-center {
-  grid-column: 4 / 5;
-}
 
 .table-foot {
   margin-top: 0;
@@ -679,3 +668,6 @@ button{font-family:inherit;color:inherit}
 /* ── 2026-12-13 6차: 내 먹은 패 4칸 위쪽 정렬 고정(칸마다 높이 들쭉날쭉 방지) ── */
 .me-area .pile-strip.mine .pg{align-items:stretch;justify-content:flex-start}
 .me-area .pile-strip.mine .pg-cards{align-items:flex-start}
+
+/* 덱은 JS가 바닥 그리드 가운데 칸에 넣는다 (열 병합 금지) */
+.floor .deck-center{grid-column:auto}
