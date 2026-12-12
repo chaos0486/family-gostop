@@ -669,3 +669,9 @@ button{font-family:inherit;color:inherit}
 .opp-area:not(.many) .opp-name{font-size:15px}
 .opp-area:not(.many) .opp-score{font-size:22px}
 .opp-area:not(.many) .opp{min-height:86px}
+
+/* ── 2026-12-13 5차: 내 먹은 패 2×2 칸에 라벨+패가 다 들어가게 세로 확보 ── */
+.me-area .pile-strip.mine{min-height:140px;--cw:30px;--ov:13px}
+.me-area .pile-strip.mine .pg{justify-content:flex-start}
+.me-area .pile-strip.mine .pg-cards{overflow:hidden}
+@media (max-height:700px){.me-area .pile-strip.mine{min-height:118px}}
