@@ -675,3 +675,7 @@ button{font-family:inherit;color:inherit}
 .me-area .pile-strip.mine .pg{justify-content:flex-start}
 .me-area .pile-strip.mine .pg-cards{overflow:hidden}
 @media (max-height:700px){.me-area .pile-strip.mine{min-height:118px}}
+
+/* ── 2026-12-13 6차: 내 먹은 패 4칸 위쪽 정렬 고정(칸마다 높이 들쭉날쭉 방지) ── */
+.me-area .pile-strip.mine .pg{align-items:stretch;justify-content:flex-start}
+.me-area .pile-strip.mine .pg-cards{align-items:flex-start}
