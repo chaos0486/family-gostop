@@ -40,6 +40,14 @@ if (only) {
   frames.forEach((f) => { if (f !== keep) f.closest('figure').remove(); });
 }
 const list = [...document.querySelectorAll('iframe')];
+/* ?w=844&h=315 처럼 한 화면만 임의 크기로 띄울 수 있다 */
+if (P.get('w') && P.get('h')) {
+  list.forEach((f) => { if (f !== list[0]) f.closest('figure').remove(); });
+  list.length = 1;
+  const f0 = list[0];
+  f0.width = P.get('w'); f0.height = P.get('h');
+  f0.closest('figure').querySelector('figcaption').textContent = `${P.get('w')} × ${P.get('h')}`;
+}
 list.forEach((f) => { f.src = `../index.html?v=${V}`; });
 const log = document.getElementById('log');
 const tag = document.getElementById('tag');
@@ -125,8 +133,8 @@ async function stage(f, mode, kind) {
   const s = d.createElement('script');
   s.type = 'module';
   s.textContent = `
-    import { publicState, scorePile } from '../js/engine.js?v=${V}';
-    import { CARD_BY_ID } from '../js/deck.js?v=${V}';
+    import { publicState, scorePile } from '/family-gostop/js/engine.js?v=${V}';
+    import { CARD_BY_ID } from '/family-gostop/js/deck.js?v=${V}';
     const { S, table } = window.GOSTOP;
     const st = S.state;
     const ids = (a) => a.map((id) => CARD_BY_ID[id]);
