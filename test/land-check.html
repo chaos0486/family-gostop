@@ -156,11 +156,13 @@ async function stage(f, mode, kind) {
       st.players[0].pile = pile(['c25','c37'], ['c21','c41','c45'], ['c46','c30'], ['c19','c23','c27','c31','c35']);
     }
     if (kind === 'gostop') {
+      st.turn = 0;
       st.players[0].score = 5;
       st.phase = 'gostop';
       st.pending = { type: 'gostop', seat: 0, score: 5 };
     }
     if (kind === 'select') {
+      st.turn = 0;
       const f = st.floor[0];
       const c = st.players[0].hand[0];
       st.phase = 'select';
