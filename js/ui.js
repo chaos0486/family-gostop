@@ -1,8 +1,8 @@
 /* 화면 그리기 — 2026-12-13 한게임 3단 구도 개편
    상대(위) / 바닥·덱(가운데) / 나(아래: 먹은 패 + 손패) 구조로 다시 그린다.
    먹은 패는 광/열/띠/피 4칸에 실제 화투 그림을 겹쳐 보여 준다. */
-import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213U';
-import * as anim from './anim.js?v=20261213U';
+import { cardSVG, cardArt, MONTHS, CARD_BY_ID, TTI_LABEL } from './deck.js?v=20261213V';
+import * as anim from './anim.js?v=20261213V';
 
 const svgCache = new Map();
 function svgFor(card) {
@@ -135,7 +135,7 @@ export class Table {
     this.el = {
       mode: $('gMode'), sub: $('gSub'),
       opp: $('oppArea'), floor: $('floor'), me: $('meArea'), meStage: $('meStage'),
-      hand: $('hand'), bar: $('actionBar'),
+      hand: $('hand'), bar: $('actionBar'), gheadHint: $('gheadHint'),
       footGwang: $('footGwang'), footNow: $('footNow'),
     };
     this.actions = {};
@@ -540,11 +540,14 @@ export class Table {
 
   renderBar(view, mySeat) {
     const bar = this.el.bar;
+    const gh = this.el.gheadHint;
     bar.innerHTML = '';
+    if (gh) gh.textContent = '';
+    bar.classList.remove('bar-hintonly'); /* 가로: 안내만 있으면 이 줄을 접는다 */
     const myTurn = view.turn === mySeat;
     const pend = view.pending;
 
-    if (view.over) return;
+    if (view.over) { bar.classList.add('bar-hintonly'); return; }
 
     if (pend && pend.type === 'gostop' && pend.seat === mySeat) {
       const wrap = document.createElement('div');
@@ -606,6 +609,9 @@ export class Table {
       hint.textContent = `${p ? p.name : ''} 차례입니다`;
     }
     bar.appendChild(hint);
+    /* 같은 안내를 가로 헤더 오른쪽에도 띄우고, 아래 줄은 접을 수 있게 표시 */
+    if (gh) gh.textContent = hint.textContent;
+    bar.classList.add('bar-hintonly');
   }
 
   /* ── 먹은 패 크게 보기 ── */

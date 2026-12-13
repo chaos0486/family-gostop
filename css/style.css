@@ -125,6 +125,8 @@ button{font-family:inherit;color:inherit}
 .ghead-mid{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .ghead-mid b{font-size:14.5px;font-weight:800;color:#fff}
 .ghead-mid span{font-size:13px;color:#cde4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 가로에서만 헤더 오른쪽에 뜨는 안내(세로는 아래 액션 바가 그대로 맡는다) */
+.ghead-hint{display:none}
 
 /* 100dvh 내부 초록 융 판 */
 .felt-board{
@@ -607,46 +609,67 @@ button{font-family:inherit;color:inherit}
   .action-bar{min-height:42px;padding-bottom:calc(3px + var(--safe-b))}
 }
 
-/* ══ 2026-12-13 8차: 가로모드(폰·태블릿을 눕혀서) ══
-   가로에서는 세로 높이가 짧으니, 내 영역을 [점수+먹은 패] / [손패] 두 칸으로 접어
-   위·가운데·아래가 한 화면에 다 들어오게 한다. */
+/* ══ 2026-12-13 10차: 폰 가로 실제 높이(화면 300~420px)에 맞춘 초슬림 3단 ══
+   실제 폰 가로(844×360 · 800×360, 주소창을 빼면 높이 300~360)에서 헤더·상대·내 영역이
+   세로를 다 먹어 가운데 바닥이 20px로 찌그러지던 것을 고쳤다.
+     · 헤더 — 한 줄 28px(메뉴·제목·소리). 안내 문구는 헤더 오른쪽에 합쳐 별도 줄을 없앴다
+     · 상대 — 76px 안팎(머리줄 17 + 먹은 패 50 + 여백)
+     · 내 영역 — 83px 안팎(점수 줄 22 + 먹은 패 50 + 손패 한 줄)
+     · 가운데 바닥 — 남는 높이 전부(폰 가로 315px에서도 110px 이상 → 카드 55px 이상)
+     · 안내 문구만 있는 액션 바는 가로에서 자리를 차지하지 않는다(고/스톱·고르기·타이머일 때만 뜬다) */
 @media (orientation: landscape){
   .game{max-width:960px}
-  .me-stage{
-    display:grid;grid-template-columns:minmax(0,47%) minmax(0,1fr);
-    align-items:center;gap:8px;padding:5px 8px 6px;
-  }
-  .me-area{gap:4px}
-  .me-head{min-height:30px}
-  .me-name{max-width:88px}
-  .me-area .pile-strip.mine{--cw:28px}
-  .opp-area:not(.many) .pile-strip{--cw:30px}
-  .opp-area.many .pile-strip{--cw:24px}
-  .hand{--hmax:56px}
-  .ghead{padding-top:calc(3px + env(safe-area-inset-top,0px));padding-bottom:5px}
-}
 
-@media (orientation: landscape) and (max-height:560px){
-  .ghead{padding:3px 8px}
-  .ghead-mid b{font-size:13px}
-  .ghead-mid span{font-size:12px}
-  .ghead .icon-btn{width:38px;height:38px}
-  .felt-board{gap:4px;padding:4px 6px 3px}
-  .opp{padding:4px 6px;gap:3px}
-  .opp-head{min-height:19px}
-  .opp-area.many .pile-strip{--cw:22px}
-  .opp-area:not(.many) .pile-strip{--cw:26px}
-  .me-area .pile-strip.mine{--cw:24px}
-  .me-stage{gap:6px;padding:4px 6px 4px}
-  .me-head{min-height:26px;gap:5px}
-  .me-opt-btn{min-height:26px;padding:0 9px;font-size:12.5px}
+  .ghead{gap:6px;padding:2px 6px}
+  .ghead .icon-btn{width:28px;height:28px;font-size:15px;border-radius:8px}
+  .ghead-mid{flex:0 0 auto;flex-direction:row;align-items:baseline;gap:5px}
+  .ghead-mid b{font-size:12.5px}
+  .ghead-mid span{font-size:11.5px;max-width:170px}
+  .ghead-hint{display:block;flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;
+    color:#d6ecdd;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .felt-board{gap:3px;padding:3px 5px 3px}
+
+  .opp{padding:3px 5px;gap:3px;border-radius:9px}
+  .opp-head{min-height:17px;gap:3px}
+  .opp-name{font-size:12px;max-width:72px}
+  .opp-hand{font-size:11.5px}
+  .opp-hand b{font-size:11.5px}
+  .opp-backs .red-back{width:9px;height:15px}
+  .opp-score{font-size:17px}
+  .opp-score small{font-size:11px}
+  .opp-area.many{gap:4px}
+  .opp-area:not(.many) .pile-strip{--cw:28px}
+  .opp-area.many .pile-strip{--cw:26px}
+
+  .table-area{gap:2px;padding:1px 2px}
+  .floor{gap:5px}
+  .table-foot{gap:4px}
+  .table-foot .hint-chip{font-size:10.5px;padding:0 7px;line-height:1.6}
+  .deck-count{font-size:10.5px;padding:0 6px}
+
+  .me-stage{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);
+    align-items:center;gap:6px;padding:3px 6px 4px;border-radius:10px}
+  .me-area{gap:4px}
+  .me-head{min-height:22px;gap:4px}
+  .me-name{font-size:12px;max-width:70px}
   .me-score{font-size:18px}
-  .me-need{font-size:12px;padding:1px 7px}
-  .hand{--hmax:42px}
-  .table-foot .hint-chip{padding:1px 8px;font-size:12px}
-  .action-bar{min-height:38px;padding:2px 8px calc(3px + var(--safe-b))}
-  .action-bar .hintmsg{font-size:12.5px}
-  .action-bar .btn{min-height:34px;padding:4px 12px;font-size:14px}
+  .me-score small{font-size:11px}
+  .me-need{font-size:11px;padding:1px 6px}
+  .me-opt-btn{min-height:22px;padding:0 8px;font-size:11.5px;border-radius:7px}
+  .me-area .pile-strip.mine{--cw:26px}
+  .hand{--hmax:38px}
+  .hand .card{border-radius:5px}
+
+  .action-bar{min-height:0;padding:1px 6px calc(2px + var(--safe-b));
+    background:transparent;border-top:0}
+  .action-bar.bar-hintonly{display:none}
+  .action-bar .btn{min-height:26px;padding:2px 10px;font-size:12px;flex-direction:row;gap:4px;border-radius:8px}
+  .action-bar .btn small{font-size:10.5px}
+  .action-bar .mini-card{width:22px}
+  .ga-score{font-size:16px}
+  .ga-q{font-size:11.5px}
+  .timer{font-size:12px;min-width:26px}
 }
 
 /* ══ 2026-12-13 9차: 바닥 크기 고정 · 가로 우선 · 먹은 패 가독성 · 차례 표시 ══
@@ -674,17 +697,7 @@ button{font-family:inherit;color:inherit}
 }
 .card.just-landed{animation:landFlash .6s ease-out}
 
-/* 가로(주 화면) — 3인은 좌·우 반칸이라 먹은 패 그림이 잘 보이도록 조금 크게 */
-@media (orientation: landscape){
-  .opp-area:not(.many) .pile-strip{--cw:30px}
-  .opp-area.many .pile-strip{--cw:27px}
-  .me-area .pile-strip.mine{--cw:28px}
-}
-@media (orientation: landscape) and (max-height:560px){
-  .opp-area:not(.many) .pile-strip{--cw:28px}
-  .opp-area.many .pile-strip{--cw:26px}
-  .me-area .pile-strip.mine{--cw:26px}
-}
+/* 가로 먹은 패 크기는 위 10차 블록에서 정한다(짧은 높이에서도 바닥을 지키는 값) */
 
 /* 세로 — 3인은 상대 두 명을 위아래로 쌓아 먹은 패에 화면 폭을 다 준다 */
 @media (orientation: portrait){
