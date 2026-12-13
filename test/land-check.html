@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>폰 가로 검증 (844×360 · 800×360)</title>
+<style>
+  body{margin:0;background:#1b1a18;color:#ddd;font-family:system-ui,sans-serif;padding:8px;display:flex;flex-direction:column;gap:8px}
+  h2{font-size:13px;margin:0;color:#f3c63f}
+  .row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  figure{margin:0}
+  figcaption{font-size:11px;opacity:.85;margin-bottom:3px}
+  iframe{border:0;background:#123720;box-shadow:0 6px 18px rgba(0,0,0,.6);display:block}
+  pre{font-size:10.5px;line-height:1.35;background:#0e0d0c;color:#9fe0a8;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:260px;overflow:auto;margin:0;flex:1;min-width:320px}
+  .bar{display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;font-size:12px;padding:6px 9px;border-radius:8px;border:0;background:#f2e6c9;color:#241f16;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-run="start2">2인 첫 화면</button>
+  <button data-run="late2">2인 후반(바닥 2장)</button>
+  <button data-run="start3">3인 첫 화면</button>
+  <button data-run="rich3">3인 후반(먹은 패 많음)</button>
+  <button data-run="measure">치수</button>
+  <span id="tag" style="font-size:11px;opacity:.8"></span>
+</div>
+<div class="row">
+  <figure><figcaption>844 × 360</figcaption><iframe id="f844" width="844" height="360"></iframe></figure>
+  <figure><figcaption>800 × 360</figcaption><iframe id="f800" width="800" height="360"></iframe></figure>
+  <figure id="fig390"><figcaption>844 × 390</figcaption><iframe id="f390" width="844" height="390"></iframe></figure>
+</div>
+<pre id="log">준비 중…</pre>
+<script type="module">
+const P = new URLSearchParams(location.search);
+const V = P.get('v') || '20261213U';
+const only = P.get('only');
+const frames = [...document.querySelectorAll('iframe')];
+if (only) {
+  const keep = document.getElementById(only === '2' ? 'f800' : only === '3' ? 'f390' : 'f844');
+  frames.forEach((f) => { if (f !== keep) f.closest('figure').remove(); });
+}
+const list = [...document.querySelectorAll('iframe')];
+list.forEach((f) => { f.src = `../index.html?v=${V}`; });
+const log = document.getElementById('log');
+const tag = document.getElementById('tag');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ensure(f) {
+  for (let i = 0; i < 80; i++) {
+    if (f.contentWindow && f.contentWindow.GOSTOP) return true;
+    await sleep(200);
+  }
+  return false;
+}
+
+function rect(el) {
+  if (!el) return null;
+  const b = el.getBoundingClientRect();
+  return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) };
+}
+
+function measure(f) {
+  const w = f.contentWindow;
+  const d = w.document;
+  const q = (s) => d.querySelector(s);
+  const floor = d.getElementById('floor');
+  const fr = floor.getBoundingClientRect();
+  const cards = [...d.querySelectorAll('.floor .card')].map((c) => {
+    const r = c.getBoundingClientRect();
+    return { w: +r.width.toFixed(1), h: +r.height.toFixed(1), top: Math.round(r.top), bottom: Math.round(r.bottom) };
+  });
+  const deck = d.getElementById('deckBox');
+  const dr = deck ? deck.getBoundingClientRect() : null;
+  const over = (el) => (el ? { sw: el.scrollWidth - el.clientWidth, sh: el.scrollHeight - el.clientHeight } : null);
+  return {
+    viewport: `${w.innerWidth}x${w.innerHeight}`,
+    ghead: rect(q('.ghead')),
+    board: rect(q('.felt-board')),
+    oppArea: rect(q('.opp-area')),
+    oppBoxes: [...d.querySelectorAll('.opp')].map((o) => ({ ...rect(o), ...over(o) })),
+    tableArea: rect(q('.table-area')),
+    floor: rect(floor),
+    floorCount: cards.length,
+    floorCardW: cards.map((c) => c.w),
+    floorCardH: cards.length ? cards[0].h : null,
+    floorOverflowBottom: cards.length ? Math.max(...cards.map((c) => c.bottom)) - Math.round(fr.bottom) : null,
+    deck: dr ? { ...rect(deck), cx: Math.round(dr.left + dr.width / 2 - (fr.left + fr.width / 2)) } : null,
+    foot: rect(q('.table-foot')),
+    meStage: rect(q('.me-stage')),
+    meHead: rect(q('.me-head')),
+    myStrip: rect(q('.pile-strip.mine')),
+    hand: rect(q('.hand')),
+    handCardW: q('.hand .card') ? +q('.hand .card').getBoundingClientRect().width.toFixed(1) : null,
+    actionBar: rect(q('.action-bar')),
+    actionText: (q('.action-bar .hintmsg') || {}).textContent?.trim() || '',
+    stripCardWs: [...d.querySelectorAll('.pile-strip')].map((s) => +s.getBoundingClientRect().height.toFixed(1)),
+    err: (w.__err || []).slice(0, 4)
+  };
+}
+
+function inject(f, body) {
+  const d = f.contentWindow.document;
+  const s = d.createElement('script');
+  s.type = 'module';
+  s.textContent = body;
+  d.body.appendChild(s);
+}
+
+async function start(f, mode) {
+  await ensure(f);
+  const d = f.contentWindow.document;
+  const btn = d.querySelector(`.mode-btn[data-mode="${mode}"]`);
+  if (!btn) return 'no mode button';
+  d.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
+  d.getElementById('home').classList.remove('hidden');
+  btn.click();
+  await sleep(900);
+  return null;
+}
+
+async function stage(f, mode, kind) {
+  const err = await start(f, mode);
+  if (err) return err;
+  const d = f.contentWindow.document;
+  const s = d.createElement('script');
+  s.type = 'module';
+  s.textContent = `
+    import { publicState, scorePile } from '../js/engine.js?v=${V}';
+    import { CARD_BY_ID } from '../js/deck.js?v=${V}';
+    const { S, table } = window.GOSTOP;
+    const st = S.state;
+    const ids = (a) => a.map((id) => CARD_BY_ID[id]);
+    const pile = (g, y, t, p, sp) => ({ gwang: ids(g), yeol: ids(y), tti: ids(t), pi: ids(p), ssangpi: ids(sp || []) });
+    const kind = '${kind}';
+    if (kind === 'start') {
+      /* 첫 화면 그대로 */
+    }
+    if (kind === 'late') {
+      st.floor = st.floor.slice(0, 2);
+      st.players[1].pile = pile(['c01','c09'], ['c05','c13','c30'], ['c02','c06','c10'], ['c03','c07','c11','c15']);
+    }
+    if (kind === 'rich') {
+      st.players[1].pile = pile(['c01','c09'], ['c05','c13','c30'], ['c02','c06','c10','c22','c34','c38'], ['c03','c07','c11','c15']);
+      st.players[2].pile = pile(['c29','c41'], ['c17','c21','c25','c33'], ['c14','c18','c26','c47'], ['c04','c08','c12','c16','c20','c24','c28','c32']);
+      st.floor = st.floor.slice(0, 3);
+      st.players[0].pile = pile(['c25','c37'], ['c21','c41','c45'], ['c46','c30'], ['c19','c23','c27','c31','c35']);
+    }
+    st.players.forEach((p) => { p.score = scorePile(p.pile).total; });
+    table.render(publicState(st), 0, st.players[0].hand);
+  `;
+  d.body.appendChild(s);
+  await sleep(1000);
+  return null;
+}
+
+async function run(kind) {
+  tag.textContent = kind;
+  log.textContent = '그리는 중…';
+  const out = {};
+  for (const f of list) {
+    const sz = `${f.width}×${f.height}`;
+    if (kind === 'measure') {
+      await ensure(f);
+      out[sz] = measure(f);
+      continue;
+    }
+    const mode = kind.endsWith('3') ? 'gostop3' : 'matgo';
+    const st = kind.startsWith('late') ? 'late' : kind.startsWith('rich') ? 'rich' : 'start';
+    const e = await stage(f, mode, st);
+    out[sz] = { err: e, ...measure(f) };
+  }
+  log.textContent = JSON.stringify(out, null, 1);
+}
+
+document.querySelectorAll('button[data-run]').forEach((b) => b.addEventListener('click', () => run(b.dataset.run)));
+const auto = P.get('run');
+if (auto) setTimeout(async () => { if (list[0]) await ensure(list[0]); await sleep(300); run(auto); }, 300);
+window.__run = run;
+window.__measure = () => list.map((f) => measure(f));
+</script>
+</body>
+</html>
