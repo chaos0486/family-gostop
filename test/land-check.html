@@ -21,6 +21,8 @@
   <button data-run="late2">2인 후반(바닥 2장)</button>
   <button data-run="start3">3인 첫 화면</button>
   <button data-run="rich3">3인 후반(먹은 패 많음)</button>
+  <button data-run="gostop">고/스톱 줄</button>
+  <button data-run="select">고르기 줄</button>
   <button data-run="measure">치수</button>
   <span id="tag" style="font-size:11px;opacity:.8"></span>
 </div>
@@ -32,7 +34,7 @@
 <pre id="log">준비 중…</pre>
 <script type="module">
 const P = new URLSearchParams(location.search);
-const V = P.get('v') || '20261213W';
+const V = P.get('v') || '20261213X';
 const only = P.get('only');
 const frames = [...document.querySelectorAll('iframe')];
 if (only) {
@@ -152,6 +154,17 @@ async function stage(f, mode, kind) {
       st.players[2].pile = pile(['c29','c41'], ['c17','c21','c25','c33'], ['c14','c18','c26','c47'], ['c04','c08','c12','c16','c20','c24','c28','c32']);
       st.floor = st.floor.slice(0, 3);
       st.players[0].pile = pile(['c25','c37'], ['c21','c41','c45'], ['c46','c30'], ['c19','c23','c27','c31','c35']);
+    }
+    if (kind === 'gostop') {
+      st.players[0].score = 5;
+      st.phase = 'gostop';
+      st.pending = { type: 'gostop', seat: 0, score: 5 };
+    }
+    if (kind === 'select') {
+      const f = st.floor[0];
+      const c = st.players[0].hand[0];
+      st.phase = 'select';
+      st.pending = { type: 'select', seat: 0, cardId: c.id, options: [f.id] };
     }
     st.players.forEach((p) => { p.score = scorePile(p.pile).total; });
     table.render(publicState(st), 0, st.players[0].hand);

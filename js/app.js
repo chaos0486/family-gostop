@@ -1,12 +1,12 @@
 /* 앱 시작·화면 전환·게임 진행 */
 import {
   createGame, playHand, chooseFloor, declareGostop, playBonus, publicState, scorePile, MODES,
-} from './engine.js?v=20261213W';
-import { CARD_BY_ID } from './deck.js?v=20261213W';
-import { Table, escapeHtml } from './ui.js?v=20261213W';
-import * as sfx from './sound.js?v=20261213W';
-import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213W';
-import { Room } from './room.js?v=20261213W';
+} from './engine.js?v=20261213X';
+import { CARD_BY_ID } from './deck.js?v=20261213X';
+import { Table, escapeHtml } from './ui.js?v=20261213X';
+import * as sfx from './sound.js?v=20261213X';
+import { aiPickCard, aiPickFloor, aiGoStop } from './ai.js?v=20261213X';
+import { Room } from './room.js?v=20261213X';
 
 const $ = (id) => document.getElementById(id);
 const cfg = Object.assign(
@@ -287,6 +287,7 @@ function stopTimer() {
   if (t) t.remove();
   const bar = $('actionBar');
   /* 타이머를 지웠더니 안내 한 줄만 남으면 가로에서 다시 접는다 */
+  if (bar) bar.classList.remove('bar-timer');
   if (bar && bar.children.length === 1 && bar.firstElementChild.classList.contains('hintmsg')) bar.classList.add('bar-hintonly');
 }
 
@@ -303,8 +304,9 @@ function startMyTimer(view) {
   span.className = 'timer';
   span.textContent = `${sec}`;
   $('actionBar').appendChild(span);
-  /* 타이머가 떠 있는 동안은 가로에서도 액션 바를 펼친다 */
+  /* 타이머가 떠 있는 동안은 가로에서도 액션 바를 펼친다(타이머는 띄우지 않고 제자리에) */
   $('actionBar').classList.remove('bar-hintonly');
+  $('actionBar').classList.add('bar-timer');
   let left = sec;
   clockId = setInterval(() => {
     left -= 1;
